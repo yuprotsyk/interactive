@@ -130,7 +130,17 @@ var Comb = (function () {
     return out;
   }
 
-  return { fact: fact, perm: perm, permRep: permRep, comb: comb, combRep: combRep, multinomial: multinomial, count: count,
+  /** Рядок n трикутника Паскаля: [C(n,0), …, C(n,n)] (BigInt). */
+  function row(n) {
+    var out = [], k;
+    if (n < 0 || n !== Math.floor(n)) return out;
+    for (k = 0; k <= n; k++) out.push(comb(n, k));
+    return out;
+  }
+  /** C(n,k) непарне тоді й лише тоді, коли двійкові записи k і n − k не мають спільних одиниць (теорема Куммера для p = 2). */
+  function isOdd(n, k) { return k >= 0 && k <= n && (k & (n - k)) === 0; }
+
+  return { row: row, isOdd: isOdd, fact: fact, perm: perm, permRep: permRep, comb: comb, combRep: combRep, multinomial: multinomial, count: count,
            group: group, sci: sci, ratio: ratio, birthdayDistinct: birthdayDistinct, lotteryExact: lotteryExact,
            list: list, listMulti: listMulti };
 })();

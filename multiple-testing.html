@@ -1,0 +1,359 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Множинні перевірки та p-hacking</title>
+<meta name="description" content="Множинні перевірки гіпотез: імовірність хоча б однієї хибної значущості 1 − (1 − α)^m, поправки Бонферроні, Холма та Бенджаміні–Хохберга, FWER, FDR і потужність.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="common.css">
+<style>
+.app {
+  max-width: 1100px; margin: 0 auto; display: grid; gap: 16px;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas: "head" "choose" "charts" "readout" "explain";
+}
+.head { grid-area: head; }
+.backlink { display: inline-block; margin-bottom: 10px; font-size: 13px; }
+.choose { grid-area: choose; }
+.charts { grid-area: charts; min-width: 0; display: flex; flex-direction: column; gap: 16px; }
+.side { display: contents; }
+.readout { grid-area: readout; }
+.explain { grid-area: explain; }
+
+.statement { margin: 10px 0 0; font-size: 15px; max-width: 72ch; text-wrap: pretty; }
+.cfg { display: flex; flex-wrap: wrap; gap: 12px 24px; margin-top: 14px; align-items: end; }
+.fld { display: grid; gap: 4px; min-width: 150px; flex: 1 1 150px; max-width: 360px; }
+.fld .lab { font-size: 13.5px; }
+.fld .seg { display: flex; flex-wrap: wrap; }
+.fld .seg button { flex: 1 1 auto; min-height: 40px; }
+.fld .seg button:disabled { opacity: .45; cursor: not-allowed; }
+.btnrow { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+.btnrow button { min-height: 40px; }
+[hidden] { display: none !important; }
+
+.chart h2, .cmp h2 { margin: 0 0 8px; font-size: 16px; font-weight: 700; text-wrap: balance; }
+.chart canvas { display: block; width: 100%; background: var(--panel); border: 1px solid var(--grid-strong); border-radius: 6px; }
+#c1 { aspect-ratio: 16 / 9; max-height: 46vh; min-height: 200px; }
+#c2 { aspect-ratio: 16 / 8; max-height: 38vh; min-height: 170px; }
+.legend { margin: 8px 0 0; display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 13px; }
+.legend .sw { display: inline-block; width: 22px; height: 0; border-top: 2px solid var(--ink); vertical-align: middle; margin-right: 6px; }
+.legend .sw.dot { width: 9px; height: 9px; border: 0; border-radius: 50%; background: var(--muted); vertical-align: -1px; }
+.legend .sw.dia { width: 9px; height: 9px; border: 0; background: var(--pos); transform: rotate(45deg); vertical-align: -1px; }
+.legend .sw.m0 { border-color: var(--h1); } .legend .sw.m1 { border-color: var(--h2); border-top-style: dashed; }
+.legend .sw.m2 { border-color: var(--h3); border-top-style: dotted; border-top-width: 3px; } .legend .sw.m3 { border-color: var(--h4); border-top-style: dashed; border-top-width: 3px; }
+.cmsg { margin: 8px 0 0; font-size: 13.5px; color: var(--muted); max-width: 72ch; text-wrap: pretty; }
+
+.cmp table { width: 100%; border-collapse: collapse; font-size: 14px; }
+.cmp th, .cmp td { padding: 6px 8px; text-align: right; border-bottom: 1px solid var(--grid); vertical-align: top; }
+.cmp th:first-child, .cmp td:first-child { text-align: left; }
+.cmp th { font-size: 12.5px; color: var(--muted); font-weight: 500; }
+.cmp td { font-family: var(--font-data); font-variant-numeric: tabular-nums; }
+.cmp td:first-child { font-family: var(--font-body); }
+@media (max-width: 599px) {
+  .cmp thead { display: none; }
+  .cmp tr { display: block; padding: 8px 0; border-bottom: 1px solid var(--grid-strong); }
+  .cmp td { display: flex; justify-content: space-between; gap: 12px; border: 0; padding: 2px 0; text-align: right; }
+  .cmp td::before { content: attr(data-l); font-family: var(--font-body); color: var(--muted); text-align: left; font-size: 13px; }
+  .cmp td:first-child { font-weight: 700; }
+  .cmp td:first-child::before { content: none; }
+}
+
+.readout dl { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 14px; margin: 10px 0 0; }
+.readout dt { font-size: 12px; color: var(--muted); }
+.readout dd { margin: 0; font-family: var(--font-data); font-size: 17px; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.readout .wide { grid-column: 1 / -1; }
+.readout .big dd { font-size: clamp(22px, 6vw, 28px); color: var(--neg); }
+.warn { margin: 10px 0 0; font-size: 13.5px; color: var(--muted); text-wrap: pretty; }
+
+.explain h2 { margin: 0 0 8px; font-size: 16px; font-weight: 700; }
+.explain p { margin: 8px 0 0; font-size: 14.5px; max-width: 68ch; text-wrap: pretty; }
+.explain p.key { margin-top: 0; }
+
+@media (min-width: 900px) {
+  .app {
+    grid-template-columns: minmax(0, 1fr) 340px; column-gap: 24px;
+    grid-template-areas: "head head" "choose choose" "charts side";
+  }
+  .side { grid-area: side; display: flex; flex-direction: column; gap: 16px; align-self: start; min-width: 0; }
+}
+</style>
+</head>
+<body>
+<main class="app">
+  <header class="head g6">
+    <a class="backlink" href="index.html">← Усі сторінки</a>
+    <p class="kicker">Перевірка гіпотез</p>
+    <div class="titlerow">
+      <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/><path d="M3 8h18" stroke-dasharray="3 2"/></svg>
+      <h1>Множинні перевірки та p-hacking</h1>
+    </div>
+    <p class="lead">Якщо перевірити багато істинних H₀, то деякі з них будуть відхилені лише випадково. Задайте кількість перевірок і повторюйте дослідження: сторінка порівняє відхилення без поправки та з поправками Бонферроні, Холма й Бенджаміні–Хохберга.</p>
+  </header>
+
+  <section class="choose panel" aria-label="Параметри">
+    <p class="eyebrow">Дослідження</p>
+    <p class="statement" id="statement"></p>
+    <div class="cfg">
+      <div class="fld"><span class="lab" id="mLab">Кількість перевірок m</span><div class="seg" id="mSeg" role="group" aria-labelledby="mLab"></div></div>
+      <div class="fld"><span class="lab" id="eLab">Частка перевірок з істинним ефектом</span><div class="seg" id="eSeg" role="group" aria-labelledby="eLab"></div></div>
+      <div class="fld"><span class="lab" id="lLab">Сила ефекту λ</span><div class="seg" id="lSeg" role="group" aria-labelledby="lLab"></div></div>
+      <div class="fld"><span class="lab" id="aLab">Рівень значущості α</span><div class="seg" id="aSeg" role="group" aria-labelledby="aLab"></div></div>
+    </div>
+    <div class="btnrow">
+      <button type="button" class="btn" id="b1">Нове дослідження</button>
+      <button type="button" class="btn" id="b100">+100 досліджень</button>
+      <button type="button" class="btn" id="b1000">+1000 досліджень</button>
+      <button type="button" class="btn" id="reset">Скинути</button>
+    </div>
+    <p class="note" id="note"></p>
+  </section>
+
+  <div class="charts">
+    <section class="chart" aria-labelledby="h1">
+      <h2 id="h1">p-значення останнього дослідження</h2>
+      <canvas id="c1" role="img" aria-label="Відсортовані p-значення та пороги відхилення"></canvas>
+      <p class="legend" id="legend1"></p>
+      <p class="cmsg" id="c1msg"></p>
+    </section>
+    <section class="chart" aria-labelledby="h2">
+      <h2 id="h2">Імовірність хоча б однієї хибної значущості</h2>
+      <canvas id="c2" role="img" aria-label="Імовірність хоча б однієї хибної значущості залежно від кількості істинних H₀"></canvas>
+      <p class="legend" id="legend2"></p>
+    </section>
+    <section class="cmp panel" aria-labelledby="h3">
+      <h2 id="h3">Порівняння методів</h2>
+      <table id="tbl"></table>
+      <p class="cmsg" id="tmsg"></p>
+    </section>
+  </div>
+
+  <div class="side">
+    <section class="readout panel" aria-labelledby="rTitle">
+      <p class="eyebrow" id="rTitle">Результат</p>
+      <dl id="dl"></dl>
+      <p class="warn" id="warn"></p>
+    </section>
+
+    <section class="explain panel" aria-labelledby="eTitle">
+      <h2 id="eTitle">Що тут відбувається</h2>
+      <p class="key"><strong>Чому одного p ≤ α замало.</strong> Кожна істинна <span class="tex">H₀</span>&#8288; відхиляється з імовірністю <span class="tex">α</span>&#8288; (для точного критерію). Для <span class="tex" data-tex="m_0">m₀</span>&#8288; незалежних перевірок істинних <span class="tex">H₀</span>&#8288; імовірність відхилити хоча б одну дорівнює <span class="tex" data-tex="1-(1-\alpha)^{m_0}">1 − (1 − α)^m₀</span>&#8288;. За <span class="tex" data-tex="m_0=20">m₀ = 20</span>&#8288; і <span class="tex" data-tex="\alpha=0{,}05">α = 0,05</span>&#8288; це <span class="tex">0,64</span>&#8288;. Поправки зменшують кількість хибних відхилень, але зменшують і потужність.</p>
+      <details>
+        <summary>Докладніше: означення, поправки, умови</summary>
+        <p><strong>Означення.</strong> Нехай з <span class="tex">m</span>&#8288; гіпотез <span class="tex" data-tex="m_0">m₀</span>&#8288; істинні. Відхилено <span class="tex">R</span>&#8288; гіпотез, з них <span class="tex">V</span>&#8288; істинних. <em>FWER</em> — імовірність хоча б одного хибного відхилення, <span class="tex" data-tex="P(V\ge 1)">P(V ≥ 1)</span>&#8288;. <em>FDR</em> — сподівана частка хибних відхилень серед усіх відхилених гіпотез, <span class="tex" data-tex="\mathrm{E}\bigl(V/R\bigr)">E(V/R)</span>&#8288;, де частка вважається нулем, якщо <span class="tex" data-tex="R=0">R = 0</span>&#8288;. Завжди <span class="tex" data-tex="\mathrm{FDR}\le\mathrm{FWER}">FDR ≤ FWER</span>&#8288;, а коли всі <span class="tex">H₀</span>&#8288; істинні, <span class="tex" data-tex="\mathrm{FDR}=\mathrm{FWER}">FDR = FWER</span>&#8288;. <em>Потужність</em> тут — частка істинних ефектів, які знайдено.</p>
+        <p><strong>p-hacking.</strong> Так називають вибір аналізу, кількості перевірок або частини даних після того, як побачено результати, доти, доки не з'явиться <span class="tex" data-tex="p\le\alpha">p ≤ α</span>&#8288;. Це множинні перевірки, які не враховано в поправці: справжня кількість перевірок <span class="tex">m</span>&#8288; більша за ту, що її звітують.</p>
+        <p><strong>Бонферроні.</strong> Відхиляють <span class="tex">H_i</span>&#8288;, якщо <span class="tex" data-tex="p_i\le\alpha/m">pᵢ ≤ α/m</span>&#8288;. Тоді <span class="tex" data-tex="\mathrm{FWER}\le m_0\alpha/m\le\alpha">FWER ≤ m₀α/m ≤ α</span>&#8288; за будь-якої залежності між p-значеннями.</p>
+        <p><strong>Холм.</strong> Впорядкуйте p-значення: <span class="tex" data-tex="p_{(1)}\le\dots\le p_{(m)}">p₍₁₎ ≤ … ≤ p₍ₘ₎</span>&#8288;. Відхиляйте <span class="tex" data-tex="H_{(1)},H_{(2)},\dots">H₍₁₎, H₍₂₎, …</span>&#8288; доти, доки <span class="tex" data-tex="p_{(j)}\le\alpha/(m-j+1)">p₍ⱼ₎ ≤ α/(m − j + 1)</span>&#8288;; на першій невдачі зупиніться. Також <span class="tex" data-tex="\mathrm{FWER}\le\alpha">FWER ≤ α</span>&#8288; за будь-якої залежності, а відхилених гіпотез не менше, ніж за Бонферроні.</p>
+        <p><strong>Бенджаміні–Хохберг.</strong> Знайдіть найбільше <span class="tex">k</span>&#8288;, для якого <span class="tex" data-tex="p_{(k)}\le k\alpha/m">p₍ₖ₎ ≤ kα/m</span>&#8288;, і відхиліть <span class="tex" data-tex="H_{(1)},\dots,H_{(k)}">H₍₁₎, …, H₍ₖ₎</span>&#8288;. Для незалежних p-значень <span class="tex" data-tex="\mathrm{FDR}\le m_0\alpha/m">FDR ≤ m₀α/m</span>&#8288;. Ця процедура контролює FDR, а не FWER: умова <span class="tex" data-tex="\mathrm{FWER}\le\alpha">FWER ≤ α</span>&#8288; для неї виконується лише тоді, коли всі <span class="tex">H₀</span>&#8288; істинні. Тому вона відхиляє більше гіпотез і має більшу потужність, але допускає хибні відхилення.</p>
+        <p><strong>Умови цієї сторінки.</strong> Усі перевірки — двобічні <span class="tex">z</span>&#8288;-тести, незалежні між собою. У гіпотезі з істинним ефектом статистика дорівнює <span class="tex" data-tex="\lambda+Z">λ + Z</span>&#8288;, де <span class="tex" data-tex="Z\sim N(0;1)">Z ~ N(0; 1)</span>&#8288;. Формула <span class="tex" data-tex="1-(1-\alpha)^{m_0}">1 − (1 − α)^m₀</span>&#8288; потребує незалежності; для залежних тестів вона може бути хибною. Частоти у таблиці — оцінки за скінченною кількістю досліджень, тому вони коливаються навколо теоретичних значень.</p>
+      </details>
+    </section>
+  </div>
+</main>
+
+<div class="sr-only" id="sr" role="status" aria-live="polite"></div>
+
+<script src="common.js"></script>
+<script src="formulas.js"></script>
+<script src="distributions.js"></script>
+<script src="random.js"></script>
+<script src="multiple.js"></script>
+<script>
+(function () {
+  "use strict";
+  var S = Stat, fmt = S.fmt;
+  function $(id) { return document.getElementById(id); }
+  function clamp(v, a, b) { return Math.min(b, Math.max(a, v)); }
+
+  var SEED = 5, NMAX = 100000;
+  var MS = [5, 10, 20, 50, 100];
+  var FRACS = [{ v: 0, name: "Немає" }, { v: 0.1, name: "10 %" }, { v: 0.25, name: "25 %" }];
+  var LAMS = [2, 3, 4];
+  var ALPHAS = [0.05, 0.01];
+  var COLORS = ["--h1", "--h2", "--h3", "--h4"];
+
+  var st = { m: 20, frac: 0, lam: 3, alpha: 0.05 };
+  var run = { rng: null, N: 0, last: null, acc: {} };
+  var mEls = [], eEls = [], lEls = [], aEls = [];
+
+  function m1of() { return st.frac === 0 ? 0 : Math.max(1, Math.round(st.m * st.frac)); }
+  function reset() {
+    run.rng = Rand.create(SEED); run.N = 0; run.last = null; run.acc = {};
+    Multi.METHODS.forEach(function (q) { run.acc[q.id] = Multi.acc(); });
+  }
+  function addStudies(k) {
+    k = Math.min(k, NMAX - run.N); var m1 = m1of(), i;
+    for (i = 0; i < k; i++) {
+      var s = Multi.simulate(st.m, m1, st.lam, run.rng); run.N++; run.last = { p: s.p, alt: s.alt, t: {} };
+      Multi.METHODS.forEach(function (q) { var t = Multi.tally(s, q.id, st.alpha); run.last.t[q.id] = t; Multi.add(run.acc[q.id], t, m1); });
+    }
+  }
+  var srTimer = null;
+  function say(t) { clearTimeout(srTimer); srTimer = setTimeout(function () { $("sr").textContent = ""; $("sr").textContent = t; }, 400); }
+  function pct(v) { return v === null || v === undefined ? "—" : fmt(v, 3); }
+
+  function row(dl, label, value, cls) {
+    var d = document.createElement("div"); if (cls) d.className = cls;
+    var t = document.createElement("dt"), v = document.createElement("dd"); t.textContent = label; v.textContent = value;
+    d.appendChild(t); d.appendChild(v); dl.appendChild(d);
+  }
+  function el(tag, text, attrs) { var e = document.createElement(tag); if (text !== undefined) e.textContent = text; if (attrs) for (var k in attrs) e.setAttribute(k, attrs[k]); return e; }
+
+  function update() {
+    var m = st.m, m1 = m1of(), m0 = m - m1, a = st.alpha, dl = $("dl"); dl.textContent = "";
+    var mix = m1 > 0;
+    $("statement").textContent = "Перевіряють m = " + m + " гіпотез: істинних H₀ — m₀ = " + m0 + (mix ? ", гіпотез з істинним ефектом (зсув λ = " + fmt(st.lam, 0) + ") — m₁ = " + m1 + "." : ". Усі H₀ істинні, тому кожне відхилення хибне.") + " Рівень значущості α = " + fmt(a, 2) + ".";
+    $("note").textContent = "Кожне натискання «Нове дослідження» моделює m незалежних двобічних z-тестів. Зерно генератора фіксоване, тому результат відтворюється.";
+    row(dl, "Кількість досліджень", run.N.toLocaleString("uk-UA"));
+    row(dl, "Кількість істинних H₀ m₀", String(m0));
+    row(dl, "Без поправки: 1 − (1 − α)^m₀", fmt(Multi.fwerIndep(m0, a), 4), "wide big");
+    row(dl, "Межа FWER для Бонферроні й Холма: m₀α/m", fmt(m0 * a / m, 4));
+    row(dl, "Межа FDR для Бенджаміні–Хохберга: m₀α/m", fmt(m0 * a / m, 4));
+    if (mix) {
+      row(dl, "Потужність без поправки (теорія)", fmt(Multi.powerAt(st.lam, a), 3));
+      row(dl, "Потужність Бонферроні (теорія)", fmt(Multi.powerAt(st.lam, a / m), 3));
+    }
+    var w = "Частоти за малої кількості досліджень неточні. Додайте повторення.";
+    if (run.N >= 1000) w = "Частоти — оцінки за " + run.N.toLocaleString("uk-UA") + " досліджень і відрізняються від теорії на випадкову похибку.";
+    if (run.N >= NMAX) w += " Досягнуто межі " + NMAX.toLocaleString("uk-UA") + " досліджень. Натисніть «Скинути».";
+    if (mix) w += " Теоретична потужність Бонферроні точна, бо кожен тест перевіряють на порозі α/m; для Холма та Бенджаміні–Хохберга потужність обчислюють лише симуляцією.";
+    $("warn").textContent = w;
+    drawTable(m1); drawAll();
+    var L = run.last; say("Досліджень " + run.N + ". Без поправки відхилено " + (L ? L.t.none.R : 0) + ", з них хибно " + (L ? L.t.none.V : 0) + ".");
+  }
+
+  function drawTable(m1) {
+    var t = $("tbl"); t.textContent = "";
+    var head = el("tr"); ["Метод", "Відхилено в останньому дослідженні", "з них хибних", "FWER", "FDR"].concat(m1 > 0 ? ["Потужність"] : []).forEach(function (h) { head.appendChild(el("th", h)); });
+    var th = el("thead"); th.appendChild(head); t.appendChild(th);
+    var tb = el("tbody");
+    Multi.METHODS.forEach(function (q) {
+      var tr = el("tr"), r = Multi.res(run.acc[q.id]), L = run.last && run.last.t[q.id];
+      tr.appendChild(el("td", q.name));
+      tr.appendChild(el("td", L ? String(L.R) : "—", { "data-l": "Відхилено в останньому дослідженні" }));
+      tr.appendChild(el("td", L ? String(L.V) : "—", { "data-l": "з них хибних" }));
+      tr.appendChild(el("td", r ? pct(r.fwer) : "—", { "data-l": "FWER" }));
+      tr.appendChild(el("td", r ? pct(r.fdr) : "—", { "data-l": "FDR" }));
+      if (m1 > 0) tr.appendChild(el("td", r ? pct(r.power) : "—", { "data-l": "Потужність" }));
+      tb.appendChild(tr);
+    });
+    t.appendChild(tb);
+    $("tmsg").textContent = "FWER — частка досліджень, де є хоча б одне хибне відхилення. FDR — середня частка хибних серед відхилених. Потужність — середня частка знайдених істинних ефектів.";
+  }
+
+  /* ---------- Керування ---------- */
+  function sync() {
+    mEls.forEach(function (b, i) { b.setAttribute("aria-pressed", String(MS[i] === st.m)); });
+    eEls.forEach(function (b, i) { b.setAttribute("aria-pressed", String(FRACS[i].v === st.frac)); });
+    lEls.forEach(function (b, i) { b.setAttribute("aria-pressed", String(LAMS[i] === st.lam)); b.disabled = st.frac === 0; });
+    aEls.forEach(function (b, i) { b.setAttribute("aria-pressed", String(ALPHAS[i] === st.alpha)); });
+  }
+  function restart(n0) { reset(); addStudies(n0 === undefined ? 1 : n0); sync(); update(); }
+  function mk(parent, list, label, onClick, store) {
+    list.forEach(function (v, i) { var b = el("button", label(v)); b.type = "button"; b.addEventListener("click", function () { if (!b.disabled) onClick(v); }); $(parent).appendChild(b); store.push(b); });
+  }
+  mk("mSeg", MS, String, function (v) { st.m = v; restart(); }, mEls);
+  mk("eSeg", FRACS, function (v) { return v.name; }, function (v) { st.frac = v.v; restart(); }, eEls);
+  mk("lSeg", LAMS, String, function (v) { st.lam = v; restart(); }, lEls);
+  mk("aSeg", ALPHAS, function (v) { return fmt(v, 2); }, function (v) { st.alpha = v; restart(); }, aEls);
+  $("b1").addEventListener("click", function () { addStudies(1); update(); });
+  $("b100").addEventListener("click", function () { addStudies(100); update(); });
+  $("b1000").addEventListener("click", function () { addStudies(1000); update(); });
+  $("reset").addEventListener("click", function () { restart(); });
+
+  /* ---------- Малювання ---------- */
+  function cssVar(n) { return getComputedStyle(document.documentElement).getPropertyValue(n).trim(); }
+  function colors() {
+    var k = { panel: cssVar("--panel"), grid: cssVar("--grid"), muted: cssVar("--muted"), ink: cssVar("--ink"), pos: cssVar("--pos"), neg: cssVar("--neg"), data: cssVar("--font-data"), body: cssVar("--font-body") };
+    k.m = COLORS.map(cssVar); return k;
+  }
+  function setup(cv) {
+    var r = cv.getBoundingClientRect(), dpr = window.devicePixelRatio || 1;
+    cv.width = Math.max(1, Math.round(r.width * dpr)); cv.height = Math.max(1, Math.round(r.height * dpr));
+    var ctx = cv.getContext("2d"); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    return { ctx: ctx, W: r.width, H: r.height };
+  }
+  function legend(id, items) {
+    var h = $(id); h.textContent = "";
+    items.forEach(function (it) { var sp = el("span"), sw = el("span"); sw.className = "sw " + it[0]; sp.appendChild(sw); sp.appendChild(document.createTextNode(it[1])); h.appendChild(sp); });
+  }
+  var SUP = { "-": "⁻", "0": "⁰", "1": "¹", "2": "²", "3": "³", "4": "⁴", "5": "⁵", "6": "⁶", "7": "⁷", "8": "⁸", "9": "⁹" };
+  function pow10(k) { return "10" + String(k).split("").map(function (c) { return SUP[c] || c; }).join(""); }
+  function axisBox(ctx, k, M, pw, ph) { ctx.strokeStyle = k.ink; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(M.l + 0.5, M.t); ctx.lineTo(M.l + 0.5, M.t + ph + 0.5); ctx.lineTo(M.l + pw, M.t + ph + 0.5); ctx.stroke(); }
+  var DASH = [[], [7, 4], [2, 4], [10, 4, 2, 4]];
+
+  function drawAll() { drawP(); drawF(); }
+
+  function drawP() {
+    var c = setup($("c1")), ctx = c.ctx, W = c.W, H = c.H, k = colors(), M = { l: 54, r: 12, t: 12, b: 30 };
+    var pw = W - M.l - M.r, ph = H - M.t - M.b, L = run.last, m = st.m, a = st.alpha;
+    ctx.fillStyle = k.panel; ctx.fillRect(0, 0, W, H);
+    var items = L ? L.p.map(function (p, i) { return { p: p, alt: L.alt[i] }; }).sort(function (x, y) { return x.p - y.p; }) : [];
+    var pmin = items.length ? Math.max(items[0].p, 1e-12) : 1;
+    var lo = Math.floor(Math.log10(Math.min(pmin, a / m))) - 0; lo = clamp(lo, -12, -2); var hi = 0;
+    function px(i) { return M.l + (i - 0.5) / m * pw; }
+    function py(p) { return M.t + (Math.log10(clamp(p, Math.pow(10, lo), 1)) - hi) / (lo - hi) * ph; }
+    ctx.lineWidth = 1; ctx.fillStyle = k.muted; ctx.font = "11px " + k.data; ctx.textAlign = "right"; ctx.textBaseline = "middle";
+    for (var e = lo; e <= hi; e++) { var y = Math.round(py(Math.pow(10, e))) + 0.5; ctx.strokeStyle = k.grid; ctx.beginPath(); ctx.moveTo(M.l, y); ctx.lineTo(M.l + pw, y); ctx.stroke(); ctx.fillText(e === 0 ? "1" : pow10(e), M.l - 6, y); }
+    ctx.textAlign = "center"; ctx.textBaseline = "top";
+    var step = m <= 10 ? 1 : m <= 20 ? 5 : m <= 50 ? 10 : 20;
+    for (var i = step; i <= m; i += step) ctx.fillText(String(i), px(i), M.t + ph + 6);
+    ctx.fillStyle = k.ink; ctx.font = "500 12px " + k.body; ctx.textAlign = "right"; ctx.fillText("Номер гіпотези за зростанням p", M.l + pw, M.t + ph + 16 > H - 12 ? H - 14 : M.t + ph + 16);
+    ctx.save(); ctx.beginPath(); ctx.rect(M.l, M.t, pw, ph); ctx.clip();
+    Multi.METHODS.forEach(function (q, j) {
+      ctx.strokeStyle = k.m[j]; ctx.lineWidth = 2; ctx.setLineDash(DASH[j]); ctx.beginPath();
+      for (var i = 1; i <= m; i++) {
+        var th = Multi.threshold(q.id, m, i, a), x0 = M.l + (i - 1) / m * pw, x1 = M.l + i / m * pw;
+        if (q.id === "bh") { if (i === 1) ctx.moveTo(px(i), py(th)); else ctx.lineTo(px(i), py(th)); }
+        else if (q.id === "holm") { if (i === 1) ctx.moveTo(x0, py(th)); else ctx.lineTo(x0, py(th)); ctx.lineTo(x1, py(th)); }
+        else { ctx.moveTo(M.l, py(th)); ctx.lineTo(M.l + pw, py(th)); break; }
+      }
+      ctx.stroke();
+    });
+    ctx.setLineDash([]);
+    items.forEach(function (it, i) {
+      var x = px(i + 1), y = py(it.p);
+      if (it.alt) { ctx.fillStyle = k.pos; ctx.beginPath(); ctx.moveTo(x, y - 5); ctx.lineTo(x + 5, y); ctx.lineTo(x, y + 5); ctx.lineTo(x - 5, y); ctx.closePath(); ctx.fill(); }
+      else { ctx.fillStyle = k.muted; ctx.beginPath(); ctx.arc(x, y, 3.6, 0, 2 * Math.PI); ctx.fill(); }
+    });
+    ctx.restore(); axisBox(ctx, k, M, pw, ph);
+    var lg = Multi.METHODS.map(function (q, j) { return ["m" + j, q.name]; }); lg.push(["dot", "Істинна H₀"]); if (m1of() > 0) lg.push(["dia", "Істинний ефект"]);
+    legend("legend1", lg);
+    $("c1msg").textContent = "Гіпотезу відхиляють, якщо точка лежить не вище лінії методу (для Холма й Бенджаміні–Хохберга — за правилом з Докладніше). Вісь p логарифмічна." + (items.length && items[0].p < Math.pow(10, lo) ? " Найменші p нижче межі осі." : "");
+    $("c1").setAttribute("aria-label", "p-значення останнього дослідження: " + m + " гіпотез; відхилено без поправки " + (L ? L.t.none.R : 0));
+  }
+
+  function drawF() {
+    var c = setup($("c2")), ctx = c.ctx, W = c.W, H = c.H, k = colors(), M = { l: 44, r: 12, t: 12, b: 30 };
+    var pw = W - M.l - M.r, ph = H - M.t - M.b, a = st.alpha, m = st.m, m0 = m - m1of();
+    ctx.fillStyle = k.panel; ctx.fillRect(0, 0, W, H);
+    function px(x) { return M.l + (x - 1) / 99 * pw; } function py(y) { return M.t + (1 - y) * ph; }
+    ctx.lineWidth = 1; ctx.fillStyle = k.muted; ctx.font = "11px " + k.data; ctx.textAlign = "right"; ctx.textBaseline = "middle";
+    [0, 0.25, 0.5, 0.75, 1].forEach(function (v) { var y = Math.round(py(v)) + 0.5; ctx.strokeStyle = k.grid; ctx.beginPath(); ctx.moveTo(M.l, y); ctx.lineTo(M.l + pw, y); ctx.stroke(); ctx.fillText(fmt(v, 2), M.l - 6, y); });
+    ctx.textAlign = "center"; ctx.textBaseline = "top";
+    [1, 20, 40, 60, 80, 100].forEach(function (v) { ctx.fillText(String(v), px(v), M.t + ph + 6); });
+    ctx.fillStyle = k.ink; ctx.font = "500 12px " + k.body; ctx.textAlign = "right"; ctx.fillText("Кількість істинних H₀ (m₀)", M.l + pw, H - 14);
+    ctx.save(); ctx.beginPath(); ctx.rect(M.l, M.t - 4, pw + 6, ph + 8); ctx.clip();
+    ctx.strokeStyle = k.m[0]; ctx.lineWidth = 2.2; ctx.beginPath();
+    for (var x = 1; x <= 100; x++) { var y = py(Multi.fwerIndep(x, a)); if (x === 1) ctx.moveTo(px(x), y); else ctx.lineTo(px(x), y); } ctx.stroke();
+    ctx.strokeStyle = k.m[1]; ctx.setLineDash([7, 4]); ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(M.l, py(a)); ctx.lineTo(M.l + pw, py(a)); ctx.stroke(); ctx.setLineDash([]);
+    var cx = px(Math.max(1, m0));
+    ctx.fillStyle = k.m[0]; ctx.beginPath(); ctx.arc(cx, py(Multi.fwerIndep(Math.max(1, m0), a)), 5, 0, 2 * Math.PI); ctx.fill();
+    var rn = Multi.res(run.acc.none);
+    if (rn && m0 >= 1) { ctx.strokeStyle = k.ink; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(cx - 6, py(rn.fwer) - 6); ctx.lineTo(cx + 6, py(rn.fwer) + 6); ctx.moveTo(cx - 6, py(rn.fwer) + 6); ctx.lineTo(cx + 6, py(rn.fwer) - 6); ctx.stroke(); }
+    ctx.restore(); axisBox(ctx, k, M, pw, ph);
+    legend("legend2", [["m0", "1 − (1 − α)^m₀ без поправки"], ["m1", "α — верхня межа FWER за Бонферроні й Холма при m₀ = m"], ["dot", "Теорія для поточного m₀"], ["dia", "Симуляція без поправки (×)"]]);
+    $("c2").setAttribute("aria-label", "Імовірність хоча б однієї хибної значущості без поправки: " + fmt(Multi.fwerIndep(Math.max(1, m0), a), 3) + " для m0 = " + m0);
+  }
+
+  if (window.ResizeObserver) { var ro = new ResizeObserver(function () { drawAll(); }); ["c1", "c2"].forEach(function (id) { ro.observe($(id)); }); } else window.addEventListener("resize", drawAll);
+  new MutationObserver(drawAll).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+  if (window.matchMedia) { var mq = window.matchMedia("(prefers-color-scheme: dark)"); if (mq.addEventListener) mq.addEventListener("change", drawAll); }
+
+  restart(1);
+})();
+</script>
+</body>
+</html>

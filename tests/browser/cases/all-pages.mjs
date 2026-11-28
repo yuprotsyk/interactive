@@ -46,6 +46,16 @@ export default async function (h) {
       assert.ok(info.title.length > 3, `${page}: порожній title`);
       assert.equal(info.h1, 1, `${page}: має бути один h1`);
       assert.ok(!BAD.test(info.text), `${page}: у тексті ${info.text.match(BAD)}`);
+      const fb = await p.evaluate(() => { const a = document.querySelector(".feedback a"); return a ? { href: a.href, target: a.target, rel: a.rel, h1: document.querySelector("h1").textContent.trim() } : null; });
+      if (page === "index.html") assert.equal(fb, null, "на головній зворотного зв'язку немає");
+      else {
+        assert.ok(fb, `${page}: немає посилання зворотного зв'язку`);
+        const u = new URL(fb.href);
+        assert.equal(u.origin + u.pathname, "https://github.com/yuprotsyk/interactive/issues/new");
+        assert.equal(u.searchParams.get("title"), `[${fb.h1}] `, `${page}: заголовок issue`);
+        assert.equal(u.searchParams.get("page"), "https://yuprotsyk.github.io/interactive/" + page, `${page}: адреса сторінки`);
+        assert.equal(fb.target, "_blank"); assert.ok(/noopener/.test(fb.rel), `${page}: rel`);
+      }
       await ctx.close();
     }
   }

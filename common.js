@@ -227,6 +227,30 @@ var Stat = (function () {
     return { points: points, skipped: skipped, header: header, hadHeader: hadHeader };
   };
 
+  /* ---------- Зворотний зв'язок: посилання на нову issue у GitHub ---------- */
+  var REPO = "yuprotsyk/interactive";
+  var SITE = "https://yuprotsyk.github.io/interactive/";
+  /** Посилання на форму issue (.github/ISSUE_TEMPLATE/feedback.yml): назва сторінки в заголовку, адреса сторінки в полі «page». */
+  S.feedbackUrl = function (pageTitle, file) {
+    return "https://github.com/" + REPO + "/issues/new?template=feedback.yml" +
+      "&title=" + encodeURIComponent("[" + pageTitle + "] ") + "&page=" + encodeURIComponent(SITE + file);
+  };
+  function addFeedback() {
+    var h1 = document.querySelector("h1");
+    if (!h1 || !document.querySelector(".backlink") || document.querySelector(".feedback")) return;  // лише сторінки тем, не головна
+    var file = location.pathname.split("/").pop() || "index.html";
+    var foot = document.createElement("footer"), p = document.createElement("p"), a = document.createElement("a"), hide = document.createElement("span"), note = document.createElement("span");
+    foot.className = "feedback";
+    a.href = S.feedbackUrl(h1.textContent.trim(), file); a.target = "_blank"; a.rel = "noopener noreferrer"; a.textContent = "Повідомити на GitHub";
+    hide.className = "sr-only"; hide.textContent = " (відкриється в новій вкладці)";
+    note.className = "fb-note"; note.textContent = "Потрібен акаунт GitHub.";
+    p.appendChild(document.createTextNode("Знайшли опечатку чи неточність? ")); a.appendChild(hide); p.appendChild(a); p.appendChild(note);
+    foot.appendChild(p); document.body.appendChild(foot);
+  }
+  if (typeof document !== "undefined") {
+    if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", addFeedback); else addFeedback();
+  }
+
   return S;
 })();
 

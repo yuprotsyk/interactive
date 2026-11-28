@@ -59,6 +59,12 @@ h1 {
   text-wrap: balance;
 }
 a { color: var(--pos); }
+/* Зворотний зв'язок (додається з common.js на сторінках тем) */
+.feedback { max-width: 1100px; margin: 24px auto 0; padding-top: 12px; border-top: 1px solid var(--grid-strong); font-size: 13.5px; color: var(--muted); }
+.feedback p { margin: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 0 12px; }
+.feedback a { display: inline-block; padding: 10px 0; }
+.feedback .fb-note { font-size: 12.5px; }
+
 .lead { margin: 6px 0 0; color: var(--muted); max-width: 60ch; text-wrap: pretty; }
 .eyebrow {
   margin: 0;

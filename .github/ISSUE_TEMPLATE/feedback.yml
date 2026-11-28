@@ -1,0 +1,46 @@
+name: Помилка чи неточність на сторінці
+description: Опечатка, неточне формулювання, помилка в обчисленнях або проблема з інтерфейсом.
+title: "[Сторінка] "
+labels: ["documentation"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Дякуємо, що повідомляєте. Опишіть суть коротко й конкретно. Якщо йдеться про теорію, вкажіть джерело, яке підтверджує, як має бути.
+  - type: input
+    id: page
+    attributes:
+      label: Адреса сторінки
+      placeholder: https://yuprotsyk.github.io/interactive/…
+    validations:
+      required: true
+  - type: dropdown
+    id: kind
+    attributes:
+      label: Тип
+      options:
+        - Опечатка або стилістика
+        - Неточність чи помилка в теорії
+        - Помилка в обчисленнях або на графіку
+        - Проблема з інтерфейсом (телефон, тема, доступність)
+        - Інше
+    validations:
+      required: true
+  - type: textarea
+    id: where
+    attributes:
+      label: Де саме
+      description: Процитуйте речення або опишіть місце (розділ, графік, кнопка, значення параметрів).
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: Що не так
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Як має бути і джерело
+      description: Необов'язково. Підручник, стаття чи документація з посиланням.

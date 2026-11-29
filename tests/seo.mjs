@@ -3,7 +3,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readdirSync, readFileSync } from "node:fs";
 const dir = new URL("../", import.meta.url);
-const files = readdirSync(dir).filter((f) => f.endsWith(".html"));
+const files = readdirSync(dir).filter((f) => f.endsWith(".html") && !f.startsWith("google")); // google*.html: файл підтвердження власності
 const SUF = " | Ймовірність і статистика";
 const meta = (f) => {
   const s = readFileSync(new URL(f, dir), "utf8");

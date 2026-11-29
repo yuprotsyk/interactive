@@ -9,7 +9,7 @@ import { dirname, join } from "node:path";
 // createRequire, а не import: так знаходиться і локальний пакет, і глобальний (через NODE_PATH).
 const { chromium } = createRequire(import.meta.url)("playwright");
 const root = new URL("../../", import.meta.url);
-const pages = readdirSync(root).filter((f) => f.endsWith(".html") && f !== "index.html").sort();
+const pages = readdirSync(root).filter((f) => f.endsWith(".html") && f !== "index.html" && !f.startsWith("google")).sort();
 const cases = readdirSync(new URL("./cases/", import.meta.url)).filter((f) => f.endsWith(".mjs")).sort();
 
 // KaTeX на сторінках підключається з CDN; у тестах віддаємо його з локального пакета katex (та сама версія).

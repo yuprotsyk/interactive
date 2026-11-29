@@ -5,7 +5,7 @@ import re, glob, os
 SITE = "https://yuprotsyk.github.io/interactive/"
 START, END = "<!-- seo:start -->", "<!-- seo:end -->"
 urls = []
-for f in sorted(glob.glob("*.html")):
+for f in sorted(g for g in glob.glob("*.html") if not g.startswith("google")):  # google*.html: файл підтвердження власності
     s = open(f, encoding="utf-8").read()
     title = re.search(r"<title>([^<]*)</title>", s).group(1)
     desc = re.search(r'name="description" content="([^"]*)"', s).group(1)

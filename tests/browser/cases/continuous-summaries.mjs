@@ -44,6 +44,7 @@ export default async function (h) {
       r = await rows(); assert(num(r['Вибіркове середнє x̄'][0]) > num(r['Медіана Me'][0]));
       // підручник + drag
       await p.click('#chips .ml-chip:nth-child(1)');
+      await p.locator('#cv').scrollIntoViewIfNeeded();
       const bx = await p.locator('#cv').boundingBox();
       await p.mouse.click(bx.x+bx.width*0.5, bx.y+bx.height*0.4);
       // кількість інтервалів

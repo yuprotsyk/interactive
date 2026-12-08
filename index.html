@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="uk">
+<html lang="uk" data-ui="mathlab">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -16,57 +16,47 @@
 <!-- seo:end -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&family=Source+Serif+4:ital,wght@0,400;1,400&display=swap">
 <link rel="stylesheet" href="common.css">
+<link rel="stylesheet" href="mathlab-tokens.css">
+<link rel="stylesheet" href="mathlab-themes.css">
+<link rel="stylesheet" href="mathlab-typography.css">
+<link rel="stylesheet" href="mathlab-components.css">
 <style>
-main { max-width: 980px; margin: 0 auto; }
-.subject { margin-top: 36px; }
-.subject-title { margin: 0; font-size: 22px; font-weight: 700; letter-spacing: -0.01em; }
-.group { --c: var(--h1); margin-top: 22px; }
-.group.g2 { --c: var(--h2); }
-.group.g3 { --c: var(--h3); }
-.group.g4 { --c: var(--h4); }
-.group.g5 { --c: var(--h5); }
-.group.g6 { --c: var(--h6); }
-.group-title {
-  display: flex; align-items: center; flex-wrap: wrap; gap: 4px 10px; margin: 0;
-  font-size: 13px; font-weight: 500; letter-spacing: 0.09em; text-transform: uppercase; color: var(--muted);
-}
-.group-title::before { content: ""; width: 10px; height: 10px; border-radius: 3px; background: var(--c); flex: none; }
-.group-title .count { font-size: 12px; letter-spacing: 0; text-transform: none; padding: 1px 8px; border-radius: 10px; background: var(--soft); }
-.topics { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 12px; grid-template-columns: minmax(0, 1fr); }
+.ml-index { max-width: 1040px; margin: 0 auto; padding: 28px 20px 56px; }
+.ml-masthead { padding-bottom: 22px; border-bottom: 2px solid var(--ml-ink); }
+.subject { margin-top: 40px; }
+.subject-title { margin: 0; padding-top: 10px; border-top: 1px solid var(--ml-rule); font: 400 var(--ml-fs-h2)/1.15 var(--ml-font-display); letter-spacing: 0; color: var(--ml-ink); }
+.group { margin-top: 26px; }
+.group-title { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 10px; margin: 0; font: 500 var(--ml-fs-label)/1.4 var(--ml-font-mono) !important; letter-spacing: .1em; text-transform: uppercase; color: var(--ml-ink-2); }
+.group-title .count { font: 400 var(--ml-fs-label)/1 var(--ml-font-mono); letter-spacing: .04em; text-transform: none; padding: 3px 7px; border: 1px solid var(--ml-rule); border-radius: var(--ml-radius); color: var(--ml-ink-2); }
+.topics { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 12px; grid-template-columns: minmax(0, 1fr); }
 .topic { display: flex; }
-.topic a {
-  display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: 4px 14px; align-items: start; width: 100%;
-  text-decoration: none; color: var(--ink);
-  background: var(--panel); border: 1px solid var(--grid-strong); border-left: 4px solid var(--c); border-radius: 6px; padding: 14px 16px 14px 14px;
-  transition: border-color .15s, box-shadow .15s;
-}
-.topic a:hover { border-color: var(--c); box-shadow: 0 1px 0 var(--c); }
-.topic a:focus-visible { outline: 2px solid var(--c); outline-offset: 2px; }
-.ico {
-  width: 44px; height: 44px; padding: 8px; box-sizing: border-box; border-radius: 8px;
-  color: var(--c); background: var(--soft);
-  fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round;
-}
-.topic h4 { margin: 2px 0 4px; font-size: 17px; line-height: 1.25; text-wrap: balance; }
-.topic p { margin: 0; color: var(--muted); font-size: 14px; text-wrap: pretty; }
+.topic a { display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: 4px 14px; align-items: start; width: 100%; text-decoration: none; color: var(--ml-ink); background: var(--ml-surface); border: 1px solid var(--ml-rule); border-radius: var(--ml-radius); padding: 14px 16px; transition: border-color .15s, box-shadow .15s; }
+.topic a:hover { border-color: var(--ml-ink); box-shadow: 0 2px 0 var(--ml-ink); }
+.topic a:focus-visible { outline: 2px solid var(--ml-focus); outline-offset: 2px; }
+.ico { width: 44px; height: 44px; padding: 9px; box-sizing: border-box; border: 1px solid var(--ml-rule); border-radius: var(--ml-radius); color: var(--ml-ink); background: transparent; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.topic h4 { margin: 2px 0 4px; font: 600 16px/1.3 var(--ml-font-body) !important; text-wrap: balance; color: var(--ml-ink); }
+.topic p { margin: 0; color: var(--ml-ink-2); font-size: var(--ml-fs-small); text-wrap: pretty; }
 @media (min-width: 720px) { .topics { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 </style>
 </head>
 <body>
-<main>
-  <h1>Теорія ймовірностей і статистика</h1>
-  <p class="lead">Навчальні сторінки, на яких можна самостійно змінювати дані й одразу бачити результат.</p>
+<main class="ml-index">
+  <header class="ml-masthead">
+    <p class="ml-masthead__kicker eyebrow">Інтерактивні сторінки</p>
+    <h1>Теорія ймовірностей <em>і статистика</em></h1>
+    <p class="ml-masthead__lead">Навчальні сторінки, на яких можна самостійно змінювати дані й одразу бачити результат.</p>
+  </header>
 
   <!--
     Як додати сторінку: скопіюйте один блок <li class="topic"> у потрібну групу, змініть посилання, значок, назву й опис (одне речення).
-    Як додати групу: скопіюйте блок <div class="group g1"> і змініть клас кольору (g1–g6) та заголовок; лічильник тем оновіть вручну.
+    Як додати групу: скопіюйте блок <div class="group"> і змініть клас кольору (g1–g6) та заголовок; лічильник тем оновіть вручну.
     Як додати нову дисципліну: скопіюйте цілий блок <section class="subject"> і змініть заголовок.
   -->
   <section class="subject" aria-labelledby="s-prob">
     <h2 class="subject-title" id="s-prob">Теорія ймовірностей</h2>
-    <div class="group g3" role="group" aria-labelledby="g-comb">
+    <div class="group" role="group" aria-labelledby="g-comb">
       <h3 class="group-title" id="g-comb">Комбінаторика <span class="count">2 теми</span></h3>
       <ul class="topics">
         <li class="topic">
@@ -89,7 +79,7 @@ main { max-width: 980px; margin: 0 auto; }
         </li>
       </ul>
     </div>
-    <div class="group g1" role="group" aria-labelledby="g-dist">
+    <div class="group" role="group" aria-labelledby="g-dist">
       <h3 class="group-title" id="g-dist">Розподіли та граничні теореми <span class="count">4 теми</span></h3>
       <ul class="topics">
         <li class="topic">
@@ -130,7 +120,7 @@ main { max-width: 980px; margin: 0 auto; }
         </li>
       </ul>
     </div>
-    <div class="group g2" role="group" aria-labelledby="g-cond">
+    <div class="group" role="group" aria-labelledby="g-cond">
       <h3 class="group-title" id="g-cond">Умовна ймовірність <span class="count">3 теми</span></h3>
       <ul class="topics">
         <li class="topic">
@@ -162,7 +152,7 @@ main { max-width: 980px; margin: 0 auto; }
         </li>
       </ul>
     </div>
-    <div class="group g5" role="group" aria-labelledby="g-geom">
+    <div class="group" role="group" aria-labelledby="g-geom">
       <h3 class="group-title" id="g-geom">Геометрична ймовірність <span class="count">2 теми</span></h3>
       <ul class="topics">
         <li class="topic">
@@ -185,7 +175,7 @@ main { max-width: 980px; margin: 0 auto; }
         </li>
       </ul>
     </div>
-    <div class="group g4" role="group" aria-labelledby="g-proc">
+    <div class="group" role="group" aria-labelledby="g-proc">
       <h3 class="group-title" id="g-proc">Випадкові процеси <span class="count">1 тема</span></h3>
       <ul class="topics">
         <li class="topic">
@@ -203,7 +193,7 @@ main { max-width: 980px; margin: 0 auto; }
 
   <section class="subject" aria-labelledby="s-stat">
     <h2 class="subject-title" id="s-stat">Статистика</h2>
-    <div class="group g3" role="group" aria-labelledby="g-desc">
+    <div class="group" role="group" aria-labelledby="g-desc">
       <h3 class="group-title" id="g-desc">Описова статистика <span class="count">2 теми</span></h3>
       <ul class="topics">
         <li class="topic">
@@ -226,7 +216,7 @@ main { max-width: 980px; margin: 0 auto; }
         </li>
       </ul>
     </div>
-    <div class="group g4" role="group" aria-labelledby="g-est">
+    <div class="group" role="group" aria-labelledby="g-est">
       <h3 class="group-title" id="g-est">Оцінювання та залежність <span class="count">4 теми</span></h3>
       <ul class="topics">
         <li class="topic">
@@ -267,7 +257,7 @@ main { max-width: 980px; margin: 0 auto; }
         </li>
       </ul>
     </div>
-      <div class="group g6" role="group" aria-labelledby="g-hyp">
+      <div class="group" role="group" aria-labelledby="g-hyp">
       <h3 class="group-title" id="g-hyp">Перевірка гіпотез <span class="count">7 тем</span></h3>
       <ul class="topics">
         <li class="topic">

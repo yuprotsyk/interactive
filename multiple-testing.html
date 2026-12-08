@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="uk">
+<html lang="uk" data-ui="mathlab">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -16,22 +16,20 @@
 <!-- seo:end -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&family=Source+Serif+4:ital,wght@0,400;1,400&display=swap">
 <link rel="stylesheet" href="common.css">
+<link rel="stylesheet" href="mathlab-tokens.css">
+<link rel="stylesheet" href="mathlab-themes.css">
+<link rel="stylesheet" href="mathlab-typography.css">
+<link rel="stylesheet" href="mathlab-components.css">
 <style>
-.app {
-  max-width: 1100px; margin: 0 auto; display: grid; gap: 16px;
-  grid-template-columns: minmax(0, 1fr);
-  grid-template-areas: "head" "choose" "charts" "readout" "explain";
-}
-.head { grid-area: head; }
-.backlink { display: inline-block; margin-bottom: 10px; font-size: 13px; }
-.choose { grid-area: choose; }
-.charts { grid-area: charts; min-width: 0; display: flex; flex-direction: column; gap: 16px; }
-.side { display: contents; }
-.readout { grid-area: readout; }
-.explain { grid-area: explain; }
-
+[hidden] { display: none !important; }
+.ml-app { grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 900px) { .ml-app { grid-template-columns: minmax(0, 1fr) 360px; } }
+.ml-explain p, .ml-explain li { max-width: 68ch; text-wrap: pretty; }
+.fld .ml-seg { display: flex; flex-wrap: wrap; justify-self: start; }
+.fld .ml-seg button { flex: 1 1 auto; }
+.tablebox summary { cursor: pointer; font-weight: 500; }
 .statement { margin: 10px 0 0; font-size: 15px; max-width: 72ch; text-wrap: pretty; }
 .cfg { display: flex; flex-wrap: wrap; gap: 12px 24px; margin-top: 14px; align-items: end; }
 .fld { display: grid; gap: 4px; min-width: 150px; flex: 1 1 150px; max-width: 360px; }
@@ -42,7 +40,6 @@
 .btnrow { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
 .btnrow button { min-height: 40px; }
 [hidden] { display: none !important; }
-
 .chart h2, .cmp h2 { margin: 0 0 8px; font-size: 16px; font-weight: 700; text-wrap: balance; }
 .chart canvas { display: block; width: 100%; background: var(--panel); border: 1px solid var(--grid-strong); border-radius: 6px; }
 #c1 { aspect-ratio: 16 / 9; max-height: 46vh; min-height: 200px; }
@@ -50,11 +47,13 @@
 .legend { margin: 8px 0 0; display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 13px; }
 .legend .sw { display: inline-block; width: 22px; height: 0; border-top: 2px solid var(--ink); vertical-align: middle; margin-right: 6px; }
 .legend .sw.dot { width: 9px; height: 9px; border: 0; border-radius: 50%; background: var(--muted); vertical-align: -1px; }
-.legend .sw.dia { width: 9px; height: 9px; border: 0; background: var(--pos); transform: rotate(45deg); vertical-align: -1px; }
-.legend .sw.m0 { border-color: var(--h1); } .legend .sw.m1 { border-color: var(--h2); border-top-style: dashed; }
-.legend .sw.m2 { border-color: var(--h3); border-top-style: dotted; border-top-width: 3px; } .legend .sw.m3 { border-color: var(--h4); border-top-style: dashed; border-top-width: 3px; }
+.legend .sw.dia { width: 9px; height: 9px; border: 0; background: var(--ml-ink); transform: rotate(45deg); vertical-align: -1px; }
+.legend .sw.xmark { width: 12px; height: 12px; border: 0; border-radius: 0; background: linear-gradient(45deg, transparent 42%, var(--ml-ink) 42% 58%, transparent 58%), linear-gradient(-45deg, transparent 42%, var(--ml-ink) 42% 58%, transparent 58%); }
+.legend .sw.m0 { border-color: var(--ml-s1); }
+.legend .sw.m1 { border-color: var(--ml-s2); border-top-style: dashed; }
+.legend .sw.m2 { border-color: var(--ml-s3); border-top-style: dotted; border-top-width: 3px; }
+.legend .sw.m3 { border-color: var(--ml-s4); border-top-style: dashed; border-top-width: 3px; }
 .cmsg { margin: 8px 0 0; font-size: 13.5px; color: var(--muted); max-width: 72ch; text-wrap: pretty; }
-
 .cmp table { width: 100%; border-collapse: collapse; font-size: 14px; }
 .cmp th, .cmp td { padding: 6px 8px; text-align: right; border-bottom: 1px solid var(--grid); vertical-align: top; }
 .cmp th:first-child, .cmp td:first-child { text-align: left; }
@@ -69,87 +68,74 @@
   .cmp td:first-child { font-weight: 700; }
   .cmp td:first-child::before { content: none; }
 }
-
 .readout dl { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 14px; margin: 10px 0 0; }
 .readout dt { font-size: 12px; color: var(--muted); }
 .readout dd { margin: 0; font-family: var(--font-data); font-size: 17px; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
 .readout .wide { grid-column: 1 / -1; }
-.readout .big dd { font-size: clamp(22px, 6vw, 28px); color: var(--neg); }
+.readout .big dd { font-size: clamp(22px, 6vw, 28px); color: var(--ml-ink); }
 .warn { margin: 10px 0 0; font-size: 13.5px; color: var(--muted); text-wrap: pretty; }
-
 .explain h2 { margin: 0 0 8px; font-size: 16px; font-weight: 700; }
 .explain p { margin: 8px 0 0; font-size: 14.5px; max-width: 68ch; text-wrap: pretty; }
 .explain p.key { margin-top: 0; }
-
-@media (min-width: 900px) {
-  .app {
-    grid-template-columns: minmax(0, 1fr) 340px; column-gap: 24px;
-    grid-template-areas: "head head" "choose choose" "charts side";
-  }
-  .side { grid-area: side; display: flex; flex-direction: column; gap: 16px; align-self: start; min-width: 0; }
-}
 </style>
 </head>
 <body>
-<main class="app">
-  <header class="head g6">
-    <a class="backlink" href="index.html">← Усі сторінки</a>
-    <p class="kicker">Перевірка гіпотез</p>
-    <div class="titlerow">
-      <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/><path d="M3 8h18" stroke-dasharray="3 2"/></svg>
-      <h1>Множинні перевірки та p-hacking</h1>
-    </div>
-    <p class="lead">Якщо перевірити багато істинних H₀, то деякі з них будуть відхилені лише випадково. Задайте кількість перевірок і повторюйте дослідження: сторінка порівняє відхилення без поправки та з поправками Бонферроні, Холма й Бенджаміні–Хохберга.</p>
+<main class="ml-app">
+  <header class="ml-masthead">
+    <a class="backlink ml-masthead__back" href="index.html">← Усі сторінки</a>
+    <p class="ml-masthead__kicker eyebrow">Перевірка гіпотез</p>
+    <h1>Множинні перевірки та <em>p-hacking</em></h1>
+    <p class="ml-masthead__lead">Якщо перевірити багато істинних H₀, то деякі з них будуть відхилені лише випадково. Задайте кількість перевірок і повторюйте дослідження: сторінка порівняє відхилення без поправки та з поправками Бонферроні, Холма й Бенджаміні–Хохберга.</p>
   </header>
 
-  <section class="choose panel" aria-label="Параметри">
-    <p class="eyebrow">Дослідження</p>
+  <section class="ml-controls ml-block" aria-label="Параметри">
+    <div class="ml-block__head"><span class="ml-block__tag" aria-hidden="true">A</span><span class="ml-block__label">Дослідження</span></div>
     <p class="statement" id="statement"></p>
     <div class="cfg">
-      <div class="fld"><span class="lab" id="mLab">Кількість перевірок m</span><div class="seg" id="mSeg" role="group" aria-labelledby="mLab"></div></div>
-      <div class="fld"><span class="lab" id="eLab">Частка перевірок з істинним ефектом</span><div class="seg" id="eSeg" role="group" aria-labelledby="eLab"></div></div>
-      <div class="fld"><span class="lab" id="lLab">Сила ефекту λ</span><div class="seg" id="lSeg" role="group" aria-labelledby="lLab"></div></div>
-      <div class="fld"><span class="lab" id="aLab">Рівень значущості α</span><div class="seg" id="aSeg" role="group" aria-labelledby="aLab"></div></div>
+      <div class="fld"><span class="lab" id="mLab">Кількість перевірок m</span><div class="ml-seg" id="mSeg" role="group" aria-labelledby="mLab"></div></div>
+      <div class="fld"><span class="lab" id="eLab">Частка перевірок з істинним ефектом</span><div class="ml-seg" id="eSeg" role="group" aria-labelledby="eLab"></div></div>
+      <div class="fld"><span class="lab" id="lLab">Сила ефекту λ</span><div class="ml-seg" id="lSeg" role="group" aria-labelledby="lLab"></div></div>
+      <div class="fld"><span class="lab" id="aLab">Рівень значущості α</span><div class="ml-seg" id="aSeg" role="group" aria-labelledby="aLab"></div></div>
     </div>
     <div class="btnrow">
-      <button type="button" class="btn" id="b1">Нове дослідження</button>
-      <button type="button" class="btn" id="b100">+100 досліджень</button>
-      <button type="button" class="btn" id="b1000">+1000 досліджень</button>
-      <button type="button" class="btn" id="reset">Скинути</button>
+      <button type="button" class="ml-btn" id="b1">Нове дослідження</button>
+      <button type="button" class="ml-btn" id="b100">+100 досліджень</button>
+      <button type="button" class="ml-btn" id="b1000">+1000 досліджень</button>
+      <button type="button" class="ml-btn" id="reset">Скинути</button>
     </div>
     <p class="note" id="note"></p>
   </section>
 
-  <div class="charts">
-    <section class="chart" aria-labelledby="h1">
-      <h2 id="h1">p-значення останнього дослідження</h2>
-      <canvas id="c1" role="img" aria-label="Відсортовані p-значення та пороги відхилення"></canvas>
+  <div class="ml-main">
+    <section class="ml-chart" aria-labelledby="h1">
+      <h2 class="ml-chart__title" id="h1">p-значення останнього дослідження</h2>
+      <canvas class="ml-canvas" id="c1" role="img" aria-label="Відсортовані p-значення та пороги відхилення"></canvas>
       <p class="legend" id="legend1"></p>
       <p class="cmsg" id="c1msg"></p>
     </section>
-    <section class="chart" aria-labelledby="h2">
-      <h2 id="h2">Імовірність хоча б однієї хибної значущості</h2>
-      <canvas id="c2" role="img" aria-label="Імовірність хоча б однієї хибної значущості залежно від кількості істинних H₀"></canvas>
+    <section class="ml-chart" aria-labelledby="h2">
+      <h2 class="ml-chart__title" id="h2">Імовірність хоча б однієї хибної значущості</h2>
+      <canvas class="ml-canvas" id="c2" role="img" aria-label="Імовірність хоча б однієї хибної значущості залежно від кількості істинних H₀"></canvas>
       <p class="legend" id="legend2"></p>
     </section>
-    <section class="cmp panel" aria-labelledby="h3">
-      <h2 id="h3">Порівняння методів</h2>
+    <section class="cmp ml-chart" aria-labelledby="h3">
+      <h2 class="ml-chart__title" id="h3">Порівняння методів</h2>
       <table id="tbl"></table>
       <p class="cmsg" id="tmsg"></p>
     </section>
   </div>
 
-  <div class="side">
-    <section class="readout panel" aria-labelledby="rTitle">
-      <p class="eyebrow" id="rTitle">Результат</p>
+  <div class="ml-side">
+    <section class="ml-result ml-block readout" aria-labelledby="rTitle">
+      <div class="ml-block__head"><span class="ml-block__tag" aria-hidden="true">B</span><span class="ml-block__label" id="rTitle">Результат</span></div>
       <dl id="dl"></dl>
       <p class="warn" id="warn"></p>
     </section>
 
-    <section class="explain panel" aria-labelledby="eTitle">
-      <h2 id="eTitle">Що тут відбувається</h2>
+    <section class="ml-explain ml-block explain" aria-labelledby="eTitle">
+      <div class="ml-block__head"><span class="ml-block__tag" aria-hidden="true">C</span><span class="ml-block__label" id="eTitle">Що тут відбувається</span></div>
       <p class="key"><strong>Чому одного p ≤ α замало.</strong> Кожна істинна <span class="tex">H₀</span>&#8288; відхиляється з імовірністю <span class="tex">α</span>&#8288; (для точного критерію). Для <span class="tex" data-tex="m_0">m₀</span>&#8288; незалежних перевірок істинних <span class="tex">H₀</span>&#8288; імовірність відхилити хоча б одну дорівнює <span class="tex" data-tex="1-(1-\alpha)^{m_0}">1 − (1 − α)^m₀</span>&#8288;. За <span class="tex" data-tex="m_0=20">m₀ = 20</span>&#8288; і <span class="tex" data-tex="\alpha=0{,}05">α = 0,05</span>&#8288; це <span class="tex">0,64</span>&#8288;. Поправки зменшують кількість хибних відхилень, але зменшують і потужність.</p>
-      <details>
+      <details class="ml-details">
         <summary>Докладніше: означення, поправки, умови</summary>
         <p><strong>Означення.</strong> Нехай з <span class="tex">m</span>&#8288; гіпотез <span class="tex" data-tex="m_0">m₀</span>&#8288; істинні. Відхилено <span class="tex">R</span>&#8288; гіпотез, з них <span class="tex">V</span>&#8288; істинних. <em>FWER</em> — імовірність хоча б одного хибного відхилення, <span class="tex" data-tex="P(V\ge 1)">P(V ≥ 1)</span>&#8288;. <em>FDR</em> — сподівана частка хибних відхилень серед усіх відхилених гіпотез, <span class="tex" data-tex="\mathrm{E}\bigl(V/R\bigr)">E(V/R)</span>&#8288;, де частка вважається нулем, якщо <span class="tex" data-tex="R=0">R = 0</span>&#8288;. Завжди <span class="tex" data-tex="\mathrm{FDR}\le\mathrm{FWER}">FDR ≤ FWER</span>&#8288;, а коли всі <span class="tex">H₀</span>&#8288; істинні, <span class="tex" data-tex="\mathrm{FDR}=\mathrm{FWER}">FDR = FWER</span>&#8288;. <em>Потужність</em> тут — частка істинних ефектів, які знайдено.</p>
         <p><strong>p-hacking.</strong> Так називають вибір аналізу, кількості перевірок або частини даних після того, як побачено результати, доти, доки не з'явиться <span class="tex" data-tex="p\le\alpha">p ≤ α</span>&#8288;. Це множинні перевірки, які не враховано в поправці: справжня кількість перевірок <span class="tex">m</span>&#8288; більша за ту, що її звітують.</p>
@@ -168,6 +154,16 @@
 <script src="random.js"></script>
 <script src="multiple.js"></script>
 <script>
+/* Заповнена частина доріжки повзунків (--fill) для всіх input[type=range], зокрема коли значення задає код */
+(function () {
+  function setFill(el) { var lo = Number(el.min), hi = Number(el.max); el.style.setProperty("--fill", (hi > lo ? (Number(el.value) - lo) / (hi - lo) * 100 : 0) + "%"); }
+  var d = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value");
+  Object.defineProperty(HTMLInputElement.prototype, "value", { configurable: true, get: d.get, set: function (v) { d.set.call(this, v); if (this.type === "range") setFill(this); } });
+  document.addEventListener("input", function (e) { if (e.target && e.target.type === "range") setFill(e.target); }, true);
+  var rs = document.querySelectorAll('input[type="range"]'); for (var i = 0; i < rs.length; i++) setFill(rs[i]);
+})();
+</script>
+<script>
 (function () {
   "use strict";
   var S = Stat, fmt = S.fmt;
@@ -179,7 +175,7 @@
   var FRACS = [{ v: 0, name: "Немає" }, { v: 0.1, name: "10 %" }, { v: 0.25, name: "25 %" }];
   var LAMS = [2, 3, 4];
   var ALPHAS = [0.05, 0.01];
-  var COLORS = ["--h1", "--h2", "--h3", "--h4"];
+  var COLORS = ["--ml-s1", "--ml-s2", "--ml-s3", "--ml-s4"];
 
   var st = { m: 20, frac: 0, lam: 3, alpha: 0.05 };
   var run = { rng: null, N: 0, last: null, acc: {} };
@@ -273,7 +269,7 @@
   /* ---------- Малювання ---------- */
   function cssVar(n) { return getComputedStyle(document.documentElement).getPropertyValue(n).trim(); }
   function colors() {
-    var k = { panel: cssVar("--panel"), grid: cssVar("--grid"), muted: cssVar("--muted"), ink: cssVar("--ink"), pos: cssVar("--pos"), neg: cssVar("--neg"), data: cssVar("--font-data"), body: cssVar("--font-body") };
+    var k = { panel: cssVar("--panel"), grid: cssVar("--grid"), muted: cssVar("--muted"), ink: cssVar("--ink"), pos: cssVar("--ml-ink"), neg: cssVar("--ml-alert"), data: cssVar("--font-data"), body: cssVar("--font-body") };
     k.m = COLORS.map(cssVar); return k;
   }
   function setup(cv) {
@@ -351,7 +347,7 @@
     var rn = Multi.res(run.acc.none);
     if (rn && m0 >= 1) { ctx.strokeStyle = k.ink; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(cx - 6, py(rn.fwer) - 6); ctx.lineTo(cx + 6, py(rn.fwer) + 6); ctx.moveTo(cx - 6, py(rn.fwer) + 6); ctx.lineTo(cx + 6, py(rn.fwer) - 6); ctx.stroke(); }
     ctx.restore(); axisBox(ctx, k, M, pw, ph);
-    legend("legend2", [["m0", "1 − (1 − α)^m₀ без поправки"], ["m1", "α — верхня межа FWER за Бонферроні й Холма при m₀ = m"], ["dot", "Теорія для поточного m₀"], ["dia", "Симуляція без поправки (×)"]]);
+    legend("legend2", [["m0", "1 − (1 − α)^m₀ без поправки"], ["m1", "α — верхня межа FWER за Бонферроні й Холма при m₀ = m"], ["dot", "Теорія для поточного m₀"], ["xmark", "Симуляція без поправки (×)"]]);
     $("c2").setAttribute("aria-label", "Імовірність хоча б однієї хибної значущості без поправки: " + fmt(Multi.fwerIndep(Math.max(1, m0), a), 3) + " для m0 = " + m0);
   }
 

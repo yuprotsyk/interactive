@@ -25,7 +25,7 @@ var DataView = (function () {
 
   function render(host, spec) {
     host.textContent = "";
-    var dec = spec.dec === undefined ? 2 : spec.dec, d = el("details", "more dv"), i, j;
+    var dec = spec.dec === undefined ? 2 : spec.dec, d = el("details", "ml-details dv"), i, j;
     d.appendChild(el("summary", "", "Дані"));
     var body = el("div", "dv-body");
     /* підсумок */
@@ -55,7 +55,7 @@ var DataView = (function () {
     var w2 = el("div", "dv-wrap dv-scroll"); w2.setAttribute("tabindex", "0"); w2.setAttribute("role", "region"); w2.setAttribute("aria-label", "Значення набору даних");
     w2.appendChild(t2); body.appendChild(w2);
     /* CSV */
-    var btn = el("button", "btn", "Завантажити CSV"); btn.type = "button";
+    var btn = el("button", "ml-btn", "Завантажити CSV"); btn.type = "button";
     btn.addEventListener("click", function () {
       try {
         var blob = new Blob([csv(spec.cols)], { type: "text/csv;charset=utf-8" }), a = document.createElement("a");

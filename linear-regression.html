@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="uk">
+<html lang="uk" data-ui="mathlab">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -16,125 +16,102 @@
 <!-- seo:end -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&family=Source+Serif+4:ital,wght@0,400;1,400&display=swap">
 <link rel="stylesheet" href="common.css">
+<link rel="stylesheet" href="mathlab-tokens.css">
+<link rel="stylesheet" href="mathlab-themes.css">
+<link rel="stylesheet" href="mathlab-typography.css">
+<link rel="stylesheet" href="mathlab-components.css">
 <style>
-/* Розмітка: телефон — одна колонка; від 900 px графіки зліва, результати й пояснення справа. */
-.app {
-  max-width: 1100px; margin: 0 auto; display: grid; gap: 16px;
-  grid-template-columns: minmax(0, 1fr);
-  grid-template-areas: "head" "controls" "chart" "resid" "result" "point" "table" "explain";
-}
-.head { grid-area: head; }
-.backlink { display: inline-block; margin-bottom: 10px; font-size: 13px; }
-.controls { grid-area: controls; }
-.chart { grid-area: chart; min-width: 0; }
-.resid { grid-area: resid; min-width: 0; }
-.result { grid-area: result; }
-.point { grid-area: point; }
-.tablebox { grid-area: table; min-width: 0; }
-.explain { grid-area: explain; }
-.side { display: contents; }
-
+/* Лише те, чого немає в mathlab-*.css. Стандартна розкладка: керування, графіки й таблиця, результат, пояснення.
+   Колір: точки це дані (синій), пряма регресії чорнилом, пряма без виділеної точки сірим пунктиром, залишки червоним (відхилення);
+   виділена точка чорнилом, більша, з кільцем (колір не єдиний носій: розмір і кільце). */
+[hidden] { display: none !important; }
+.ml-app { grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 900px) { .ml-app { grid-template-columns: minmax(0, 1fr) 360px; } }
 .btnrow { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin-top: 14px; }
-.btnrow label { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; min-height: 40px; }
-.srcnote, .cmsg { margin: 8px 0 0; font-size: 13.5px; color: var(--muted); max-width: 72ch; text-wrap: pretty; }
-
-.chart h2, .resid h2 { margin: 0 0 8px; font-size: 16px; font-weight: 700; }
-canvas.cv {
-  display: block; width: 100%; aspect-ratio: 4 / 3; background: var(--panel);
-  border: 1px solid var(--grid-strong); border-radius: 6px; touch-action: none;
-}
-canvas.cv:focus-visible { outline: 2px solid var(--pos); outline-offset: 2px; }
+.srcnote, .cmsg { margin: 8px 0 0; font-size: var(--ml-fs-small); color: var(--ml-ink-2); max-width: 72ch; text-wrap: pretty; }
+canvas.cv { display: block; width: 100%; aspect-ratio: 4 / 3; touch-action: none; }
+canvas.cv:focus-visible { outline: 2px solid var(--ml-ink); outline-offset: 2px; }
 canvas.cv.small { aspect-ratio: 16 / 8; touch-action: auto; }
-
-.eq { margin: 6px 0 0; font-family: var(--font-data); font-size: clamp(20px, 6vw, 26px); font-variant-numeric: tabular-nums; color: var(--pos); overflow-wrap: anywhere; }
+.eq { margin: 6px 0 0; font-family: var(--ml-font-mono); font-size: clamp(20px, 6vw, 26px); font-variant-numeric: tabular-nums; color: var(--ml-ink); overflow-wrap: anywhere; }
 .stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 16px; margin: 14px 0 0; }
-.stats dt { font-size: 12px; color: var(--muted); }
-.stats dd { margin: 2px 0 0; font-family: var(--font-data); font-size: 15px; font-variant-numeric: tabular-nums; }
+.stats dt { font-size: var(--ml-fs-caption); color: var(--ml-ink-2); }
+.stats dd { margin: 2px 0 0; font-family: var(--ml-font-mono); font-size: 15px; font-variant-numeric: tabular-nums; }
 .verdict { margin: 12px 0 0; font-size: 14px; }
+.sub { margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--ml-rule); }
+.ml-result .sub h3 { margin: 0 0 4px; font: 400 var(--ml-fs-label)/1 var(--ml-font-mono) !important; font-size: 11px !important; letter-spacing: .08em; text-transform: uppercase; color: var(--ml-ink-2); }
 .cmp { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 13.5px; }
-.cmp th, .cmp td { padding: 5px 6px; text-align: right; border-bottom: 1px solid var(--grid); font-variant-numeric: tabular-nums; }
+.cmp th, .cmp td { padding: 5px 6px; text-align: right; border-bottom: 1px solid var(--ml-rule-soft); font-variant-numeric: tabular-nums; }
 .cmp th:first-child, .cmp td:first-child { text-align: left; }
-.cmp td { font-family: var(--font-data); }
+.cmp th { font: 500 12px/1.3 var(--ml-font-body); color: var(--ml-ink-2); }
+.cmp td { font-family: var(--ml-font-mono); }
 .pbtns { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
-
 .tablebox summary { cursor: pointer; font-weight: 500; min-height: 24px; }
-.tablescroll { overflow: auto; margin-top: 10px; max-height: 360px; }
-.tbl { border-collapse: collapse; width: 100%; font-size: 13.5px; }
-.tbl th, .tbl td { padding: 5px 8px; text-align: right; border-bottom: 1px solid var(--grid); font-variant-numeric: tabular-nums; white-space: nowrap; }
-.tbl td { font-family: var(--font-data); }
-.tbl th:first-child, .tbl td:first-child { text-align: left; }
-.tbl tr.sel td { background: color-mix(in srgb, var(--neg) 14%, transparent); }
-.tbl button { min-height: 32px; padding: 2px 10px; }
-
-.explain h2 { margin: 0 0 8px; font-size: 16px; font-weight: 700; }
-.explain p { margin: 8px 0 0; font-size: 14.5px; max-width: 68ch; text-wrap: pretty; }
-.explain p.key { margin-top: 0; }
-
-@media (min-width: 900px) {
-  .app {
-    grid-template-columns: minmax(0, 1fr) 360px; column-gap: 24px;
-    grid-template-areas: "head head" "controls controls" "chart side" "resid side" "table side" ". side";
-    grid-template-rows: auto auto auto auto auto 1fr;
-  }
-  .side { grid-area: side; display: flex; flex-direction: column; gap: 16px; align-self: start; min-width: 0; }
-}
+.tablescroll { margin-top: 10px; }
+.ml-table th:first-child, .ml-table td:first-child { text-align: left; }
+.ml-table td .ml-btn { min-height: 32px; padding: 2px 10px; }
+.ml-table tr.sel td { background: color-mix(in srgb, var(--ml-data) 14%, transparent); }
+.ml-explain p { margin: 8px 0 0; max-width: 68ch; text-wrap: pretty; }
+.ml-explain p.key { margin-top: 0; }
 </style>
 </head>
 <body>
-<main class="app">
-  <header class="head g4">
-    <a class="backlink" href="index.html">← Усі сторінки</a>
-    <p class="kicker">Оцінювання та залежність</p>
-    <div class="titlerow">
-      <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3v18h18"/><path d="M6 16 19 8"/><circle cx="8" cy="12" r="1.2" fill="currentColor"/><circle cx="12" cy="13.5" r="1.2" fill="currentColor"/><circle cx="15" cy="7.5" r="1.2" fill="currentColor"/><circle cx="18" cy="11" r="1.2" fill="currentColor"/></svg>
-      <h1>Лінійна регресія</h1>
-    </div>
-    <p class="lead">Ставте точки на полі, і пряма найменших квадратів перебудовується одразу. Виділіть точку й перетягніть її: побачите залишок і вплив на пряму. Почніть з готового набору.</p>
+<main class="ml-app">
+  <header class="ml-masthead">
+    <a class="backlink ml-masthead__back" href="index.html">← Усі сторінки</a>
+    <p class="ml-masthead__kicker eyebrow">Оцінювання та залежність</p>
+    <h1>Лінійна <em>регресія</em></h1>
+    <p class="ml-masthead__lead">Ставте точки на полі, і пряма найменших квадратів перебудовується одразу. Виділіть точку й перетягніть її: побачите залишок і вплив на пряму. Почніть з готового набору.</p>
   </header>
 
-  <section class="controls panel" aria-label="Параметри">
-    <p class="eyebrow">Готовий набір</p>
-    <div class="chips" id="chips"></div>
+  <section class="ml-controls ml-block" aria-labelledby="lbA">
+    <div class="ml-block__head"><span class="ml-block__tag" aria-hidden="true">A</span><span class="ml-block__label" id="lbA">Готовий набір</span></div>
+    <div class="ml-chips" id="chips"></div>
     <p class="srcnote" id="srcNote"></p>
     <div class="btnrow">
-      <label><input type="checkbox" id="showRes" checked> Залишки</label>
-      <label><input type="checkbox" id="showWithout" checked> Пряма без виділеної точки</label>
-      <button type="button" class="btn" id="undoBtn" disabled>Скасувати</button>
-      <button type="button" class="btn" id="clearBtn">Очистити</button>
+      <label class="ml-check"><input type="checkbox" id="showRes" checked> Залишки</label>
+      <label class="ml-check"><input type="checkbox" id="showWithout" checked> Пряма без виділеної точки</label>
+      <button type="button" class="ml-btn" id="undoBtn" disabled>Скасувати</button>
+      <button type="button" class="ml-btn" id="clearBtn">Очистити</button>
     </div>
   </section>
 
-  <section class="chart" aria-labelledby="chTitle">
-    <h2 id="chTitle">Діаграма розсіювання й пряма регресії</h2>
-    <canvas class="cv" id="c1" tabindex="0" role="img" aria-label="Діаграма розсіювання"></canvas>
-    <p class="cmsg" id="chNote">Клацніть по полю, щоб додати точку. Клацніть по точці, щоб виділити її, і перетягніть. З клавіатури: Tab до поля, [ і ] вибирають точку, стрілки рухають її (з Shift швидше), Delete видаляє.</p>
-  </section>
+  <div class="ml-main">
+    <section class="ml-chart" aria-labelledby="chTitle">
+      <h2 class="ml-chart__title" id="chTitle">Діаграма розсіювання й пряма регресії</h2>
+      <canvas class="ml-canvas cv" id="c1" tabindex="0" role="img" aria-label="Діаграма розсіювання"></canvas>
+      <p class="cmsg" id="chNote">Клацніть по полю, щоб додати точку. Клацніть по точці, щоб виділити її, і перетягніть. З клавіатури: Tab до поля, [ і ] вибирають точку, стрілки рухають її (з Shift швидше), Delete видаляє.</p>
+    </section>
 
-  <section class="resid" aria-labelledby="rsTitle">
-    <h2 id="rsTitle">Залишки</h2>
-    <canvas class="cv small" id="c2" role="img" aria-label="Графік залишків"></canvas>
-    <p class="cmsg" id="rsNote"></p>
-  </section>
+    <section class="ml-chart" aria-labelledby="rsTitle">
+      <h2 class="ml-chart__title" id="rsTitle">Залишки</h2>
+      <canvas class="ml-canvas cv small" id="c2" role="img" aria-label="Графік залишків"></canvas>
+      <p class="cmsg" id="rsNote"></p>
+    </section>
 
-  <div class="side">
-    <section class="result panel" aria-labelledby="rTitle">
-      <p class="eyebrow" id="rTitle">Пряма регресії</p>
+    <details class="tablebox ml-block" id="tbox">
+      <summary>Таблиця точок</summary>
+      <div class="ml-table-wrap tablescroll"><table class="ml-table" id="tbl"></table></div>
+    </details>
+  </div>
+
+  <div class="ml-side">
+    <section class="ml-result ml-block" aria-labelledby="rTitle">
+      <div class="ml-block__head"><span class="ml-block__tag" aria-hidden="true">B</span><span class="ml-block__label" id="rTitle">Пряма регресії</span></div>
       <p class="eq" id="eq">—</p>
       <dl class="stats" id="stats"></dl>
       <p class="cmsg" id="rNote"></p>
+      <div class="sub">
+        <h3 id="pTitle">Виділена точка</h3>
+        <div id="pBody"></div>
+      </div>
     </section>
 
-    <section class="point panel" aria-labelledby="pTitle">
-      <p class="eyebrow" id="pTitle">Виділена точка</p>
-      <div id="pBody"></div>
-    </section>
-
-    <section class="explain panel" aria-labelledby="eTitle">
-      <h2 id="eTitle">Що тут відбувається</h2>
+    <section class="ml-explain ml-block" aria-labelledby="eTitle">
+      <div class="ml-block__head"><span class="ml-block__tag" aria-hidden="true">C</span><span class="ml-block__label" id="eTitle">Що тут відбувається</span></div>
       <p class="key"><strong>Пряма найменших квадратів.</strong> Пряма <span class="tex" data-tex="\hat y=a+bx">ŷ = a + bx</span>&#8288; робить найменшою суму квадратів залишків. Залишок — це відстань по вертикалі від точки до прямої. Коефіцієнт детермінації <span class="tex" data-tex="R^2">R²</span>&#8288; показує, яку частку розкиду <span class="tex">y</span> пояснює пряма.</p>
-      <details>
+      <details class="ml-details">
         <summary>Докладніше: формули й пояснення</summary>
         <p><strong>Оцінки.</strong> Нехай <span class="tex" data-tex="S_{xx}=\sum (x_i-\bar x)^2">Sxx = Σ(xᵢ − x̄)²</span>&#8288; і <span class="tex" data-tex="S_{xy}=\sum (x_i-\bar x)(y_i-\bar y)">Sxy = Σ(xᵢ − x̄)(yᵢ − ȳ)</span>&#8288;. Тоді <span class="tex" data-tex="b=S_{xy}/S_{xx}">b = Sxy/Sxx</span>&#8288; і <span class="tex" data-tex="a=\bar y-b\bar x">a = ȳ − b·x̄</span>&#8288;. Пряма проходить через точку <span class="tex" data-tex="(\bar x,\bar y)">(x̄, ȳ)</span>&#8288;. Залишок <span class="tex" data-tex="e_i=y_i-\hat y_i">eᵢ = yᵢ − ŷᵢ</span>&#8288;, а сума залишків дорівнює нулю.</p>
         <p><strong>R² і s.</strong> <span class="tex" data-tex="R^2=1-\mathrm{SSE}/\mathrm{SST}">R² = 1 − SSE/SST</span>&#8288;, де <span class="tex" data-tex="\mathrm{SSE}=\sum e_i^2">SSE = Σeᵢ²</span>&#8288; і <span class="tex" data-tex="\mathrm{SST}=\sum (y_i-\bar y)^2">SST = Σ(yᵢ − ȳ)²</span>&#8288;. Для простої регресії <span class="tex" data-tex="R^2=r^2">R² = r²</span>&#8288;, де <span class="tex">r</span>&#8288; — коефіцієнт кореляції Пірсона (сторінка «<a href="correlation.html">Коефіцієнт кореляції</a>»). Стандартна похибка залишків <span class="tex" data-tex="s=\sqrt{\mathrm{SSE}/(n-2)}">s = √(SSE/(n − 2))</span>&#8288; оцінює σ.</p>
@@ -145,11 +122,6 @@ canvas.cv.small { aspect-ratio: 16 / 8; touch-action: auto; }
       </details>
     </section>
   </div>
-
-  <details class="tablebox panel" id="tbox">
-    <summary>Таблиця точок</summary>
-    <div class="tablescroll"><table class="tbl" id="tbl"></table></div>
-  </details>
 </main>
 <div class="sr-only" id="sr" role="status" aria-live="polite"></div>
 <script src="common.js"></script>
@@ -189,8 +161,8 @@ canvas.cv.small { aspect-ratio: 16 / 8; touch-action: auto; }
   /* ---------- Малювання ---------- */
   function cssVar(name) { return getComputedStyle(document.documentElement).getPropertyValue(name).trim(); }
   function K() {
-    return { panel: cssVar("--panel"), grid: cssVar("--grid"), gridS: cssVar("--grid-strong"), muted: cssVar("--muted"), ink: cssVar("--ink"),
-             pt: cssVar("--pt") || cssVar("--pos"), pos: cssVar("--pos"), neg: cssVar("--neg"), font: cssVar("--font-data") };
+    return { panel: cssVar("--ml-surface"), grid: cssVar("--ml-rule-soft"), gridS: cssVar("--ml-rule"), muted: cssVar("--ml-ink-2"), ink: cssVar("--ml-ink"),
+             pt: cssVar("--ml-data"), neg: cssVar("--ml-alert"), font: cssVar("--ml-font-mono") };
   }
   function setup(cv) {
     var rect = cv.getBoundingClientRect(), dpr = window.devicePixelRatio || 1;
@@ -247,8 +219,8 @@ canvas.cv.small { aspect-ratio: 16 / 8; touch-action: auto; }
     ctx.restore();
     pts.forEach(function (p, i) {
       ctx.beginPath(); ctx.arc(X(p.x), Y(p.y), i === sel ? 7 : 5, 0, 2 * Math.PI);
-      ctx.fillStyle = i === sel ? k.neg : k.pt; ctx.fill();
-      if (i === sel) { ctx.lineWidth = 2; ctx.strokeStyle = k.panel; ctx.stroke(); }
+      ctx.fillStyle = i === sel ? k.ink : k.pt; ctx.fill();
+      if (i === sel) { ctx.lineWidth = 2; ctx.strokeStyle = k.panel; ctx.stroke(); ctx.beginPath(); ctx.arc(X(p.x), Y(p.y), 11, 0, 2 * Math.PI); ctx.lineWidth = 1.6; ctx.strokeStyle = k.ink; ctx.stroke(); }
     });
     ctx.font = "12px " + k.font; ctx.textAlign = "right"; ctx.textBaseline = "alphabetic";
     halo(ctx, "x", s.W - geo.pad.r - 2, s.H - geo.pad.b - 6, k.muted, k.panel);
@@ -271,7 +243,8 @@ canvas.cv.small { aspect-ratio: 16 / 8; touch-action: auto; }
     if (m) {
       pts.forEach(function (p, i) {
         ctx.beginPath(); ctx.arc(xf(p.x), yf(m.res[i]), i === sel ? 6 : 4, 0, 2 * Math.PI);
-        ctx.fillStyle = i === sel ? k.neg : k.pt; ctx.fill();
+        ctx.fillStyle = i === sel ? k.ink : k.pt; ctx.fill();
+        if (i === sel) { ctx.beginPath(); ctx.arc(xf(p.x), yf(m.res[i]), 10, 0, 2 * Math.PI); ctx.lineWidth = 1.5; ctx.strokeStyle = k.ink; ctx.stroke(); }
       });
     }
     ctx.font = "12px " + k.font; ctx.textAlign = "right"; ctx.textBaseline = "alphabetic";
@@ -342,7 +315,7 @@ canvas.cv.small { aspect-ratio: 16 / 8; touch-action: auto; }
       host.appendChild(t);
     }
     var b = document.createElement("div"); b.className = "pbtns";
-    var del = document.createElement("button"); del.type = "button"; del.className = "btn"; del.textContent = "Видалити точку";
+    var del = document.createElement("button"); del.type = "button"; del.className = "ml-btn"; del.textContent = "Видалити точку";
     del.addEventListener("click", removeSel); b.appendChild(del); host.appendChild(b);
   }
 
@@ -358,7 +331,7 @@ canvas.cv.small { aspect-ratio: 16 / 8; touch-action: auto; }
                   m && m.cook[i] !== null ? fmt(m.cook[i], 3) : "—"];
       vals.forEach(function (v, j) {
         var td = document.createElement("td");
-        if (j === 0) { var b = document.createElement("button"); b.type = "button"; b.className = "btn"; b.textContent = String(i + 1); b.setAttribute("aria-label", "Виділити точку " + (i + 1)); b.setAttribute("aria-pressed", i === sel ? "true" : "false");
+        if (j === 0) { var b = document.createElement("button"); b.type = "button"; b.className = "ml-btn"; b.textContent = String(i + 1); b.setAttribute("aria-label", "Виділити точку " + (i + 1)); b.setAttribute("aria-pressed", i === sel ? "true" : "false");
           b.addEventListener("click", function () { sel = i; update(); }); td.appendChild(b); } else td.textContent = v;
         tr.appendChild(td);
       });
@@ -394,7 +367,7 @@ canvas.cv.small { aspect-ratio: 16 / 8; touch-action: auto; }
   function custom() { activePreset = -1; $("srcNote").textContent = ""; markChips(); }
 
   PRESETS.forEach(function (p, i) {
-    var b = document.createElement("button"); b.type = "button"; b.className = "chip"; b.textContent = p.name;
+    var b = document.createElement("button"); b.type = "button"; b.className = "ml-chip"; b.textContent = p.name;
     b.addEventListener("click", function () { loadPreset(i); }); $("chips").appendChild(b);
   });
   $("undoBtn").addEventListener("click", function () {

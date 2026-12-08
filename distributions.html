@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="uk">
+<html lang="uk" data-ui="mathlab">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -16,155 +16,123 @@
 <!-- seo:end -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&family=Source+Serif+4:ital,wght@0,400;1,400&display=swap">
 <link rel="stylesheet" href="common.css">
+<link rel="stylesheet" href="mathlab-tokens.css">
+<link rel="stylesheet" href="mathlab-themes.css">
+<link rel="stylesheet" href="mathlab-typography.css">
+<link rel="stylesheet" href="mathlab-components.css">
 <style>
-/* Розкладка: на телефоні один стовпчик (вибір, графік, параметри, ймовірність, показники, таблиця);
-   від 900px графік зліва, параметри й показники справа */
-.app {
-  max-width: 1100px;
-  margin: 0 auto;
-  display: grid;
-  gap: 16px;
-  grid-template-columns: minmax(0, 1fr);
-  grid-template-areas: "head" "choose" "plot" "params" "calc" "stats" "table" "explain";
-}
-.head { grid-area: head; }
-.backlink { display: inline-block; margin-bottom: 10px; font-size: 13px; }
-.choose { grid-area: choose; }
+/* Лише те, чого немає в mathlab-*.css. Розкладка: телефон один стовпчик (вибір, графік, параметри, ймовірність, показники, таблиця, пояснення);
+   від 900px графік і таблиця зліва, параметри й показники справа. Теорія це чорнило, вибрана ймовірність темніша заливка, наближення охра. */
+[hidden] { display: none !important; }
+.ml-app { grid-template-areas: "head" "controls" "plot" "params" "calc" "stats" "table" "explain"; }
 .plotwrap { grid-area: plot; min-width: 0; }
-.params { grid-area: params; }
-.calc { grid-area: calc; }
-.stats { grid-area: stats; }
-.tablebox { grid-area: table; }
-.explain { grid-area: explain; }
-.explain h2 { margin: 0 0 8px; font-size: 16px; font-weight: 700; }
-.explain p { margin: 8px 0 0; font-size: 14.5px; max-width: 68ch; text-wrap: pretty; }
-.explain p.key { margin-top: 0; }
-.side { display: contents; }
-
-.group + .group { margin-top: 14px; }
-
-.plothead { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; margin-bottom: 8px; }
-.plothead h2 { margin: 0; font-size: 18px; font-weight: 700; min-width: 0; text-wrap: balance; }
-#plot {
-  display: block; width: 100%; aspect-ratio: 4 / 3; max-height: 70vh;
-  background: var(--panel); border: 1px solid var(--grid-strong); border-radius: 6px;
-  cursor: crosshair; user-select: none; -webkit-user-select: none;
-}
-.caption { display: flex; justify-content: space-between; gap: 4px 12px; flex-wrap: wrap; margin-top: 6px; font-size: 12.5px; color: var(--muted); }
-.caption .hover { font-family: var(--font-data); font-variant-numeric: tabular-nums; min-height: 1.5em; }
-.legend { margin: 6px 0 0; display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 13px; }
-.legend .sw { display: inline-block; width: 22px; height: 0; border-top: 2px solid var(--pt); vertical-align: middle; margin-right: 6px; }
-.legend .sw.o { border-top: 2px dashed var(--neg); }
-.legend .sw.s { height: 10px; border: 0; background: var(--pos); opacity: .35; }
-.overlay { margin-top: 10px; }
-
-.prow { display: grid; grid-template-columns: minmax(0, 1fr) 96px; gap: 4px 12px; align-items: center; }
-.prow + .prow { margin-top: 12px; }
-.prow label { grid-column: 1 / -1; font-size: 13.5px; }
-.prow input[type="range"] { width: 100%; margin: 0; accent-color: var(--pos); }
-.prow input[type="number"], .prow output {
-  width: 100%; font-family: var(--font-data); font-size: 13.5px; font-variant-numeric: tabular-nums;
-  color: var(--ink); background: var(--bg); border: 1px solid var(--grid-strong); border-radius: 4px; padding: 5px 7px;
-}
-
-.calc .seg { margin: 8px 0 12px; flex-wrap: wrap; max-width: 100%; }
-.calc .seg button { font-family: var(--font-data); font-size: 13.5px; padding: 7px 11px; }
-.result { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--grid-strong); }
-.result .expr { font-family: var(--font-data); font-size: 14px; color: var(--muted); overflow-wrap: anywhere; }
-.result .pval { font-family: var(--font-data); font-weight: 500; font-size: clamp(30px, 8vw, 40px); line-height: 1.1; letter-spacing: -0.02em; color: var(--pos); font-variant-numeric: tabular-nums; margin-top: 2px; }
-.result .pct { font-size: 14px; color: var(--muted); font-family: var(--font-data); }
-
-.formula { margin: 8px 0 0; font-family: var(--font-data); font-size: 13px; overflow-wrap: anywhere; }
-.where { margin: 10px 0 0; font-size: 14px; color: var(--muted); text-wrap: pretty; }
-.stats dl { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px 14px; margin: 12px 0 0; }
-.stats dt { font-size: 12px; color: var(--muted); }
-.stats dd { margin: 0; font-family: var(--font-data); font-size: 16px; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
-.stats .note { margin: 10px 0 0; font-size: 13px; color: var(--muted); }
-
-.tablebox summary { cursor: pointer; font-weight: 500; }
-.tablebox .tnote { margin: 8px 0 10px; font-size: 13px; color: var(--muted); }
-.twrap { overflow: auto; max-height: 340px; border: 1px solid var(--grid-strong); border-radius: 6px; }
-table { border-collapse: collapse; width: 100%; font-size: 13.5px; font-family: var(--font-data); font-variant-numeric: tabular-nums; }
-th, td { padding: 4px 10px; text-align: right; border-bottom: 1px solid var(--grid); white-space: nowrap; }
-thead th { position: sticky; top: 0; background: var(--panel); font-weight: 500; color: var(--muted); border-bottom: 1px solid var(--grid-strong); }
-
+.ml-side { display: contents; }
+.params { grid-area: params; } .calc { grid-area: calc; } .stats { grid-area: stats; }
+.tablebox { grid-area: table; min-width: 0; }
+.ml-side > .ml-explain { grid-area: explain; }
 @media (min-width: 900px) {
-  .app {
-    grid-template-columns: minmax(0, 1fr) 360px;
-    column-gap: 24px;
-    grid-template-areas: "head head" "choose choose" "plot side" "table side" ". side";
-    grid-template-rows: auto auto auto auto 1fr;
-    align-items: start;
-  }
-  .app > :not(.side) { align-self: start; }
-  .side { grid-area: side; display: flex; flex-direction: column; gap: 16px; align-self: start; min-width: 0; }
+  .ml-app { grid-template-areas: "head head" "controls controls" "plot side" "table side" ". side"; grid-template-rows: auto auto auto auto 1fr; align-items: start; }
+  .ml-side { display: flex; }
 }
+.group + .group { margin-top: 14px; }
+.sub { margin: 0 0 8px; font: 400 var(--ml-fs-label)/1 var(--ml-font-mono); letter-spacing: .08em; text-transform: uppercase; color: var(--ml-ink-2); }
+.ml-chips { margin-top: 0; }
+.plothead { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; margin-bottom: 8px; }
+.plothead .ml-chart__title { margin: 0; min-width: 0; }
+#plot { aspect-ratio: 4 / 3; max-height: 70vh; cursor: crosshair; user-select: none; -webkit-user-select: none; }
+.caption { display: flex; justify-content: space-between; gap: 4px 12px; flex-wrap: wrap; margin-top: 6px; font-size: var(--ml-fs-caption); color: var(--ml-ink-2); }
+.caption .hover { font-family: var(--ml-font-mono); font-variant-numeric: tabular-nums; min-height: 1.5em; }
+.legend { margin: 6px 0 0; display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: var(--ml-fs-caption); color: var(--ml-ink-2); }
+.legend .sw { display: inline-block; width: 22px; height: 0; border-top: 2px solid var(--ml-ink); vertical-align: middle; margin-right: 6px; }
+.legend .sw.o { border-top: 2px dashed var(--ml-bound); }
+.legend .sw.s { height: 10px; border: 1px solid var(--ml-ink); background: color-mix(in srgb, var(--ml-ink) 35%, transparent); }
+.overlay { margin-top: 10px; }
+.ml-field.prow { grid-template-columns: minmax(0, 1fr) 96px; gap: 4px 12px; align-items: center; margin-top: 12px; }
+.ml-field.prow > label { grid-column: 1 / -1; }
+.ml-field.prow .ml-input { min-height: 36px; padding: 5px 7px; font-size: 13.5px; }
+.params .ml-field:first-of-type { margin-top: 0; }
+.calc .ml-seg { margin: 0 0 12px; max-width: 100%; }
+.calc .ml-seg button { font-size: 13.5px; }
+.result { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--ml-rule); }
+.result .expr { font-family: var(--ml-font-mono); font-size: 14px; color: var(--ml-ink-2); overflow-wrap: anywhere; }
+.result .pval { font: 500 clamp(30px, 8vw, 40px)/1.1 var(--ml-font-mono); letter-spacing: -.03em; color: var(--ml-ink); font-variant-numeric: tabular-nums; margin-top: 2px; }
+.result .pct { font: 400 14px/1.4 var(--ml-font-mono); color: var(--ml-ink-2); }
+.formula { margin: 8px 0 0; font-family: var(--ml-font-mono); font-size: 13px; overflow-wrap: anywhere; }
+.where { margin: 10px 0 0; font-size: var(--ml-fs-small); color: var(--ml-ink-2); text-wrap: pretty; }
+.stats dl { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px 14px; margin: 12px 0 0; }
+.stats dl > div { display: flex; flex-direction: column; }
+.stats dd { margin-top: auto !important; }
+.stats dt { font-size: var(--ml-fs-caption); color: var(--ml-ink-2); }
+.stats dd { margin: 0; font: 500 16px/1.3 var(--ml-font-mono); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.stats .note { margin: 10px 0 0; font-size: var(--ml-fs-caption); color: var(--ml-ink-2); }
+.tablebox summary { cursor: pointer; font-weight: 500; }
+.tablebox .tnote { margin: 8px 0 10px; font-size: var(--ml-fs-caption); color: var(--ml-ink-2); }
+.tablebox .ml-table-wrap { max-height: 340px; }
+.ml-table tbody th { position: static; text-align: right; font: 500 13px/1.3 var(--ml-font-mono); color: var(--ml-ink); border-bottom: 1px solid var(--ml-rule-soft); }
 </style>
 </head>
 <body>
-<main class="app">
-  <header class="head g1">
-    <a class="backlink" href="index.html">← Усі сторінки</a>
-    <p class="kicker">Розподіли та граничні теореми</p>
-    <div class="titlerow">
-      <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 19h20M3 19c3 0 4-13 9-13s6 13 9 13"/></svg>
-      <h1>Розподіли ймовірностей</h1>
-    </div>
-    <p class="lead">Оберіть розподіл і змінюйте його параметри. Графік оновлюється одразу. Нижче можна обчислити ймовірність потрапляння значення в потрібний проміжок.</p>
+<main class="ml-app">
+  <header class="ml-masthead">
+    <a class="backlink ml-masthead__back" href="index.html">← Усі сторінки</a>
+    <p class="ml-masthead__kicker eyebrow">Розподіли та граничні теореми</p>
+    <h1>Розподіли <em>ймовірностей</em></h1>
+    <p class="ml-masthead__lead">Оберіть розподіл і змінюйте його параметри. Графік оновлюється одразу. Нижче можна обчислити ймовірність потрапляння значення в потрібний проміжок.</p>
   </header>
 
-  <section class="choose panel" aria-label="Вибір розподілу">
+  <section class="ml-controls ml-block" aria-labelledby="lbA">
+    <div class="ml-block__head"><span class="ml-block__tag" aria-hidden="true">A</span><span class="ml-block__label" id="lbA">Вибір розподілу</span></div>
     <div class="group">
-      <p class="eyebrow">Дискретні</p>
-      <div class="chips" id="chipsDiscrete"></div>
+      <p class="sub">Дискретні</p>
+      <div class="ml-chips" id="chipsDiscrete"></div>
     </div>
     <div class="group">
-      <p class="eyebrow">Неперервні</p>
-      <div class="chips" id="chipsContinuous"></div>
+      <p class="sub">Неперервні</p>
+      <div class="ml-chips" id="chipsContinuous"></div>
     </div>
   </section>
 
-  <section class="plotwrap">
+  <section class="plotwrap ml-chart">
     <div class="plothead">
-      <h2 id="title">Розподіл</h2>
-      <div class="seg" role="group" aria-label="Що показувати">
+      <h2 class="ml-chart__title" id="title">Розподіл</h2>
+      <div class="ml-seg" role="group" aria-label="Що показувати">
         <button type="button" id="modeDens" aria-pressed="true">Щільність</button>
         <button type="button" id="modeCdf" aria-pressed="false">Функція розподілу</button>
       </div>
     </div>
-    <canvas id="plot" role="img" aria-label="Графік розподілу"></canvas>
+    <canvas class="ml-canvas" id="plot" role="img" aria-label="Графік розподілу"></canvas>
     <div class="caption">
       <span class="hover" id="hover">Наведіть вказівник на графік</span>
       <span id="outside"></span>
     </div>
     <p class="legend" id="legend"></p>
-    <label class="check overlay" id="overlayBox" hidden><input type="checkbox" id="overlay"> <span id="overlayLabel">Накласти нормальне наближення</span></label>
+    <label class="ml-check overlay" id="overlayBox" hidden><input type="checkbox" id="overlay"> <span id="overlayLabel">Накласти нормальне наближення</span></label>
   </section>
 
-  <div class="side">
-    <section class="params panel" aria-labelledby="pTitle">
-      <p class="eyebrow" id="pTitle">Параметри</p>
+  <div class="ml-side">
+    <section class="params ml-block" aria-labelledby="pTitle">
+      <div class="ml-block__head"><span class="ml-block__tag" aria-hidden="true">B</span><span class="ml-block__label" id="pTitle">Параметри</span></div>
       <div id="paramRows"></div>
     </section>
 
-    <section class="calc panel" aria-labelledby="cTitle">
-      <p class="eyebrow" id="cTitle">Ймовірність</p>
-      <div class="seg" role="group" aria-label="Тип ймовірності">
+    <section class="calc ml-block" aria-labelledby="cTitle">
+      <div class="ml-block__head"><span class="ml-block__tag" aria-hidden="true">C</span><span class="ml-block__label" id="cTitle">Ймовірність</span></div>
+      <div class="ml-seg" role="group" aria-label="Тип ймовірності">
         <button type="button" id="cLe" aria-pressed="true"><span class="tex">P(X ≤ a)</span></button>
         <button type="button" id="cGe" aria-pressed="false"><span class="tex">P(X ≥ a)</span></button>
         <button type="button" id="cBt" aria-pressed="false"><span class="tex">P(a ≤ X ≤ b)</span></button>
       </div>
-      <div class="prow">
+      <div class="ml-field prow">
         <label for="aRange" id="aLabel">a</label>
         <input type="range" id="aRange" min="0" max="1" step="any">
-        <input type="number" id="aNum" step="any" aria-labelledby="aLabel">
+        <input class="ml-input" type="number" id="aNum" step="any" aria-labelledby="aLabel">
       </div>
-      <div class="prow" id="bRow" hidden>
-        <label for="bRange" id="bLabel">b</label>
+      <div class="ml-field prow" id="bRow" hidden>
+        <label for="bRange" id="bLabel">b, права межа</label>
         <input type="range" id="bRange" min="0" max="1" step="any">
-        <input type="number" id="bNum" step="any" aria-labelledby="bLabel">
+        <input class="ml-input" type="number" id="bNum" step="any" aria-labelledby="bLabel">
       </div>
       <div class="result">
         <div class="expr" id="expr"><span class="tex">P(X ≤ a) =</span></div>
@@ -173,8 +141,8 @@ thead th { position: sticky; top: 0; background: var(--panel); font-weight: 500;
       </div>
     </section>
 
-    <section class="stats panel" aria-labelledby="sTitle">
-      <p class="eyebrow" id="sTitle">Про розподіл</p>
+    <section class="stats ml-block" aria-labelledby="sTitle">
+      <div class="ml-block__head"><span class="ml-block__tag" aria-hidden="true">D</span><span class="ml-block__label" id="sTitle">Про розподіл</span></div>
       <p class="formula" id="formula"></p>
       <p class="where" id="where"></p>
       <dl>
@@ -185,11 +153,10 @@ thead th { position: sticky; top: 0; background: var(--panel); font-weight: 500;
       <p class="note" id="sNote"></p>
     </section>
 
-
-    <section class="explain panel" aria-labelledby="eTitle">
-      <h2 id="eTitle">Що тут відбувається</h2>
+    <section class="ml-explain ml-block" aria-labelledby="eTitle">
+      <div class="ml-block__head"><span class="ml-block__tag" aria-hidden="true">E</span><span class="ml-block__label" id="eTitle">Що тут відбувається</span></div>
       <p class="key"><strong>Дискретні й неперервні розподіли.</strong> Дискретний розподіл задає функція ймовірності <span class="tex">P(X = k)</span>&#8288;: висота стовпчика — ймовірність значення <span class="tex">k</span>&#8288;. Неперервний розподіл задає щільність <span class="tex">f(x)</span>&#8288;: ймовірність проміжку — площа під кривою, а ймовірність одного значення дорівнює нулю. Функція розподілу <span class="tex" data-tex="F(x)=P(X\le x)">F(x) = P(X ≤ x)</span> є в обох випадках.</p>
-      <details>
+      <details class="ml-details">
         <summary>Докладніше: формули й пояснення</summary>
         <p><strong>Ймовірність проміжку.</strong> Для неперервного розподілу <span class="tex" data-tex="P(a\le X\le b)=F(b)-F(a)">P(a ≤ X ≤ b) = F(b) − F(a)</span>&#8288;. Для дискретного з цілими значеннями <span class="tex" data-tex="P(a\le X\le b)=F(b)-F(a-1)">P(a ≤ X ≤ b) = F(b) − F(a − 1)</span>&#8288;, бо значення <span class="tex">a</span> теж входить у проміжок. Калькулятор рахує саме так. Зафарбована частина графіка — вибрана ймовірність.</p>
         <p><strong>Математичне сподівання й дисперсія.</strong> Блок «Про розподіл» показує <span class="tex">E(X)</span>&#8288;, <span class="tex">D(X)</span> і стандартне відхилення. Для розподілу Стьюдента при <span class="tex" data-tex="\nu\le 1">ν ≤ 1</span> (<span class="tex" data-tex="\nu=1">ν = 1</span> — розподіл Коші) <span class="tex">E(X)</span>&#8288; не існує, а при <span class="tex" data-tex="1&lt;\nu\le 2">1 &lt; ν ≤ 2</span> дисперсія нескінченна. Для розподілу Фішера <span class="tex">E(X)</span>&#8288; нескінченне при <span class="tex" data-tex="d_2\le 2">d₂ ≤ 2</span>&#8288;, а <span class="tex">D(X)</span>&#8288; — при <span class="tex" data-tex="d_2\le 4">d₂ ≤ 4</span>&#8288;. Сторінка показує це в блоці «Про розподіл».</p>
@@ -199,12 +166,11 @@ thead th { position: sticky; top: 0; background: var(--panel); font-weight: 500;
     </section>
   </div>
 
-
-  <details class="tablebox panel" id="tableBox">
+  <details class="tablebox ml-block" id="tableBox">
     <summary>Таблиця значень</summary>
     <p class="tnote" id="tableNote"></p>
-    <div class="twrap">
-      <table>
+    <div class="ml-table-wrap">
+      <table class="ml-table">
         <caption class="sr-only">Значення розподілу</caption>
         <thead id="thead"></thead>
         <tbody id="tbody"></tbody>
@@ -351,7 +317,7 @@ thead th { position: sticky; top: 0; background: var(--panel); font-weight: 500;
     DEFS.forEach(function (d) {
       var b = document.createElement("button");
       b.type = "button";
-      b.className = "chip";
+      b.className = "ml-chip";
       b.textContent = d.name;
       b.setAttribute("aria-pressed", "false");
       b.addEventListener("click", function () { choose(d.id); });
@@ -377,14 +343,14 @@ thead th { position: sticky; top: 0; background: var(--panel); font-weight: 500;
     paramEls = {};
     def().params.forEach(function (sp) {
       var row = document.createElement("div");
-      row.className = "prow";
+      row.className = "ml-field prow";
       var label = document.createElement("label");
       Tex.text(label, sp.label);
       label.htmlFor = "r-" + sp.k;
       var range = document.createElement("input");
       range.type = "range"; range.id = "r-" + sp.k;
       var num = document.createElement("input");
-      num.type = "number"; num.id = "n-" + sp.k;
+      num.type = "number"; num.className = "ml-input"; num.id = "n-" + sp.k;
       num.setAttribute("aria-label", sp.label);
       row.appendChild(label); row.appendChild(range); row.appendChild(num);
       box.appendChild(row);
@@ -412,6 +378,11 @@ thead th { position: sticky; top: 0; background: var(--panel); font-weight: 500;
       p[sp.k] = clamp(p[sp.k], lim(sp.min), lim(sp.max));
     });
   }
+  /* Заповнена частина доріжки повзунка */
+  function setFill(el) {
+    var lo = Number(el.min), hi = Number(el.max);
+    el.style.setProperty("--fill", (hi > lo ? (Number(el.value) - lo) / (hi - lo) * 100 : 0) + "%");
+  }
   function syncParams() {
     var p = P();
     def().params.forEach(function (sp) {
@@ -420,6 +391,7 @@ thead th { position: sticky; top: 0; background: var(--panel); font-weight: 500;
       e.num.min = mn; e.num.max = mx; e.num.step = sp.step;
       e.range.value = p[sp.k];
       e.num.value = p[sp.k];
+      setFill(e.range);
     });
   }
 
@@ -564,9 +536,9 @@ thead th { position: sticky; top: 0; background: var(--panel); font-weight: 500;
   function draw() {
     if (!W || !model) return;
     var m = model, d = def(), disc = m.kind === "discrete", cdfMode = state.mode === "cdf";
-    var cPanel = cssVar("--panel"), cGrid = cssVar("--grid"), cStrong = cssVar("--grid-strong");
-    var cMuted = cssVar("--muted"), cInk = cssVar("--ink"), cPt = cssVar("--pt"), cPos = cssVar("--pos"), cNeg = cssVar("--neg");
-    var fData = cssVar("--font-data"), fBody = cssVar("--font-body");
+    var cPanel = cssVar("--ml-surface"), cGrid = cssVar("--ml-rule-soft"), cStrong = cssVar("--ml-rule");
+    var cMuted = cssVar("--ml-ink-2"), cInk = cssVar("--ml-ink"), cPt = cInk, cPos = cInk, cNeg = cssVar("--ml-bound");
+    var fData = cssVar("--ml-font-mono"), fBody = cssVar("--ml-font-body");
     var p = P(), sel = selection(m);
 
     vw.xmin = m.xmin; vw.xmax = m.xmax; vw.ymax = cdfMode ? 1.04 : m.ymax;
@@ -760,7 +732,7 @@ thead th { position: sticky; top: 0; background: var(--panel); font-weight: 500;
     var lo = disc ? m.lo : m.xmin, hi = disc ? m.hi : m.xmax, stp = disc ? 1 : m.step;
     [["aRange", "aNum"], ["bRange", "bNum"]].forEach(function (ids, i) {
       var r = $(ids[0]), nm = $(ids[1]), val = i === 0 ? state.a : state.b;
-      r.min = lo; r.max = hi; r.step = stp; r.value = val;
+      r.min = lo; r.max = hi; r.step = stp; r.value = val; setFill(r);
       nm.min = lo; nm.max = hi; nm.step = stp;
       if (document.activeElement !== nm) nm.value = disc ? String(val) : String(roundTo(val, stp));
     });

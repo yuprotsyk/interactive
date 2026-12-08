@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="uk">
+<html lang="uk" data-ui="mathlab">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -16,135 +16,90 @@
 <!-- seo:end -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&family=Source+Serif+4:ital,wght@0,400;1,400&display=swap">
 <link rel="stylesheet" href="common.css">
+<link rel="stylesheet" href="mathlab-tokens.css">
+<link rel="stylesheet" href="mathlab-themes.css">
+<link rel="stylesheet" href="mathlab-typography.css">
+<link rel="stylesheet" href="mathlab-components.css">
 <style>
-.app {
-  max-width: 1100px;
-  margin: 0 auto;
-  display: grid;
-  gap: 16px;
-  grid-template-columns: minmax(0, 1fr);
-  grid-template-areas: "head" "choose" "view" "chart" "result" "explain";
-}
-.head { grid-area: head; }
-.backlink { display: inline-block; margin-bottom: 10px; font-size: 13px; }
-.choose { grid-area: choose; }
-.viewbar { grid-area: view; display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: center; }
-.chart { grid-area: chart; min-width: 0; }
-.result { grid-area: result; }
-.explain { grid-area: explain; }
-.side { display: contents; }
-
-.srcnote { margin: 10px 0 0; font-size: 14px; color: var(--muted); max-width: 72ch; text-wrap: pretty; }
-.cfgbar { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; margin-top: 14px; }
-.cfgbar .lbl { font-size: 13.5px; }
-
+/* Лише те, чого немає в mathlab-*.css */
+.srcnote { margin: 10px 0 0; max-width: 72ch; font-size: var(--ml-fs-small); color: var(--ml-ink-2); text-wrap: pretty; }
+.ml-chips { margin-top: 0; }
+.ml-inline { font-size: var(--ml-fs-small); color: var(--ml-ink-2); }
+.ml-btnrow { align-items: center; }
+.ml-btnrow--top { margin: 12px 0 0; }
 .hrows { display: grid; gap: 10px; margin-top: 14px; }
-.hrow {
-  display: grid; gap: 6px 18px; align-items: end;
-  grid-template-columns: minmax(0, 1fr);
-  padding: 10px 12px; border: 1px solid var(--grid-strong); border-radius: 6px; background: var(--bg);
-}
-.hname { display: flex; align-items: baseline; gap: 8px; font-size: 14px; }
-.hname .sw { width: 12px; height: 12px; border-radius: 3px; flex: none; align-self: center; }
+.hrow { display: grid; gap: 4px 18px; align-items: end; grid-template-columns: minmax(0, 1fr); padding: 10px 12px; border: 1px solid var(--ml-rule); background: var(--ml-surface); }
+.hrow .ml-field { margin: 0; }
+@media (min-width: 700px) { .hrow { grid-template-columns: 170px minmax(0, 1fr) minmax(0, 1fr); } }
+.hname { display: flex; align-items: baseline; gap: 8px; font-size: var(--ml-fs-small); min-width: 0; }
 .hname strong { font-weight: 700; }
-.hname span.d { color: var(--muted); }
-.fld { display: grid; gap: 3px; min-width: 0; }
-.fld label { font-size: 13px; color: var(--muted); }
-.fld .row { display: grid; grid-template-columns: minmax(0, 1fr) 64px; gap: 10px; align-items: center; }
-.fld input[type="range"] { width: 100%; margin: 0; }
-.fld output {
-  font-family: var(--font-data); font-size: 13.5px; font-variant-numeric: tabular-nums; text-align: right;
-  color: var(--ink); background: var(--panel); border: 1px solid var(--grid-strong); border-radius: 4px; padding: 5px 7px;
-}
-@media (min-width: 700px) {
-  .hrow { grid-template-columns: 170px minmax(0, 1fr) minmax(0, 1fr); }
-}
-
-.chart h2 { margin: 0 0 8px; font-size: 16px; font-weight: 700; }
-.chart canvas {
-  display: block; width: 100%; aspect-ratio: 4 / 3; background: var(--panel);
-  border: 1px solid var(--grid-strong); border-radius: 6px;
-}
-.cmsg { margin: 8px 0 0; font-size: 13.5px; color: var(--muted); max-width: 72ch; text-wrap: pretty; }
-
-.result .big { margin: 6px 0 0; }
-.result .big dt { font-size: 12px; color: var(--muted); }
-.result .big dd { margin: 0; font-family: var(--font-data); font-size: clamp(30px, 8vw, 40px); line-height: 1.1; letter-spacing: -0.02em; color: var(--pos); font-variant-numeric: tabular-nums; }
-.formula { margin: 12px 0 0; font-family: var(--font-data); font-size: 13.5px; line-height: 1.9; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
-.formula .t { white-space: nowrap; font-weight: 500; }
-.twrap { margin-top: 12px; overflow: auto; border: 1px solid var(--grid-strong); border-radius: 6px; }
-table { border-collapse: collapse; width: 100%; font-size: 13.5px; font-family: var(--font-data); font-variant-numeric: tabular-nums; }
-th, td { padding: 4px 8px; text-align: right; border-bottom: 1px solid var(--grid); white-space: nowrap; }
-th:first-child, td:first-child { text-align: left; }
-thead th { background: var(--panel); font-weight: 500; color: var(--muted); border-bottom: 1px solid var(--grid-strong); }
-tbody tr:last-child td, tbody tr:last-child th { border-bottom: 0; }
-tfoot td, tfoot th { font-weight: 700; border-top: 1px solid var(--grid-strong); }
-
-.explain h2 { margin: 0 0 8px; font-size: 16px; font-weight: 700; }
-.explain p { margin: 8px 0 0; font-size: 14.5px; max-width: 68ch; text-wrap: pretty; }
-.explain p.key { margin-top: 0; }
-
-@media (min-width: 900px) {
-  .app {
-    grid-template-columns: minmax(0, 1fr) 360px;
-    column-gap: 24px;
-    grid-template-areas: "head head" "choose choose" "view view" "chart side";
-  }
-  .side { grid-area: side; display: flex; flex-direction: column; gap: 16px; align-self: start; min-width: 0; }
-  .chart canvas { aspect-ratio: 16 / 11; }
-}
+.hname .d { color: var(--ml-ink-2); }
+.sq { display: inline-block; width: 12px; height: 12px; border: 1px solid var(--ml-ink); flex: none; opacity: .85; align-self: center; }
+.ml-field__row { grid-template-columns: minmax(0, 1fr) 72px; }
+.ml-field output { font-size: 13px; padding: 5px 6px; white-space: nowrap; overflow: hidden; }
+#cv { aspect-ratio: 4 / 3; }
+@media (min-width: 900px) { #cv { aspect-ratio: 16 / 11; } }
+.cmsg { margin: 8px 0 0; }
+.ml-table tbody th, .ml-table tfoot th { position: static; text-align: left; font: 500 13px/1.3 var(--ml-font-mono); color: var(--ml-ink); }
+.ml-table tbody th { border-bottom: 1px solid var(--ml-rule-soft); }
+.ml-table tfoot th, .ml-table tfoot td { font-weight: 700; border-top: 1px solid var(--ml-ink); border-bottom: 0; }
+.ml-table thead th:first-child { text-align: left; }
+.thname { display: inline-flex; align-items: center; gap: 7px; }
+.formula { margin: 12px 0 0; font: 400 13.5px/1.9 var(--ml-font-mono); overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+.formula .t { white-space: nowrap; }
+.ml-metric { margin-top: 0; }
 </style>
 </head>
 <body>
-<main class="app">
-  <header class="head g2">
-    <a class="backlink" href="index.html">← Усі сторінки</a>
-    <p class="kicker">Умовна ймовірність</p>
-    <div class="titlerow">
-      <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="1"/><path d="M9 4v16M14 4v16M4 13h5M9 9h5M14 15h6"/></svg>
-      <h1>Формула повної ймовірності</h1>
-    </div>
-    <p class="lead">Подія може настати різними шляхами, які попарно несумісні й разом охоплюють усі можливості. Задайте ймовірність кожного шляху й ймовірність події на ньому. Сторінка обчислить повну ймовірність події.</p>
+<main class="ml-app">
+  <header class="ml-masthead">
+    <a class="backlink ml-masthead__back" href="index.html">← Усі сторінки</a>
+    <p class="ml-masthead__kicker eyebrow">Умовна ймовірність</p>
+    <h1>Формула <em>повної ймовірності</em></h1>
+    <p class="ml-masthead__lead">Подія може настати різними шляхами, які попарно несумісні й разом охоплюють усі можливості. Задайте ймовірність кожного шляху й ймовірність події на ньому. Сторінка обчислить повну ймовірність події.</p>
   </header>
 
-  <section class="choose panel" aria-label="Що рахуємо">
-    <p class="eyebrow">Приклад</p>
-    <div class="chips" id="chips"></div>
-    <p class="srcnote" id="srcNote"></p>
-    <div class="cfgbar">
-      <span class="lbl" id="kLbl">Скільки гіпотез</span>
-      <div class="seg" role="group" aria-labelledby="kLbl">
-        <button type="button" data-k="2" aria-pressed="false">2</button>
-        <button type="button" data-k="3" aria-pressed="false">3</button>
-        <button type="button" data-k="4" aria-pressed="false">4</button>
+  <div class="ml-controls">
+    <section class="ml-block" aria-labelledby="lbA">
+      <div class="ml-block__head"><span class="ml-block__tag" aria-hidden="true">A</span><span class="ml-block__label" id="lbA">Приклад</span></div>
+      <div class="ml-chips" id="chips" role="group" aria-labelledby="lbA"></div>
+      <p class="srcnote" id="srcNote"></p>
+      <div class="ml-btnrow ml-btnrow--top">
+        <span class="ml-inline" id="kLbl">Скільки гіпотез</span>
+        <div class="ml-seg" role="group" aria-labelledby="kLbl">
+          <button type="button" data-k="2" aria-pressed="false">2</button>
+          <button type="button" data-k="3" aria-pressed="false">3</button>
+          <button type="button" data-k="4" aria-pressed="false">4</button>
+        </div>
       </div>
-    </div>
-    <div class="hrows" id="hrows"></div>
-  </section>
-
-  <div class="viewbar">
-    <span class="lbl" id="vLbl">Як показати</span>
-    <div class="seg" role="group" aria-labelledby="vLbl">
-      <button type="button" id="vSq" aria-pressed="true">Квадрат</button>
-      <button type="button" id="vTree" aria-pressed="false">Дерево</button>
-    </div>
+      <div class="hrows" id="hrows"></div>
+    </section>
   </div>
 
-  <section class="chart" aria-labelledby="chTitle">
-    <h2 id="chTitle">Квадрат ймовірностей</h2>
-    <canvas id="cv" role="img" aria-label="Квадрат ймовірностей"></canvas>
-    <p class="cmsg" id="chNote"></p>
-  </section>
+  <div class="ml-main">
+    <section class="ml-chart" aria-labelledby="chTitle">
+      <h2 class="ml-chart__title" id="chTitle">Квадрат ймовірностей</h2>
+      <div class="ml-btnrow" style="margin:0 0 10px">
+        <span class="ml-inline" id="vLbl">Як показати</span>
+        <div class="ml-seg" role="group" aria-labelledby="vLbl">
+          <button type="button" id="vSq" aria-pressed="true">Квадрат</button>
+          <button type="button" id="vTree" aria-pressed="false">Дерево</button>
+        </div>
+      </div>
+      <canvas class="ml-canvas" id="cv" role="img" aria-label="Квадрат ймовірностей"></canvas>
+      <p class="ml-chart__note cmsg" id="chNote"></p>
+    </section>
+  </div>
 
-  <div class="side">
-    <section class="result panel" aria-labelledby="rTitle">
-      <p class="eyebrow" id="rTitle">Результат</p>
-      <dl style="margin:0"><div class="big"><dt id="rLbl">Повна ймовірність <span class="tex">P(A)</span></dt><dd id="rVal">—</dd></div></dl>
+  <div class="ml-side">
+    <section class="ml-result ml-block" aria-labelledby="lbR">
+      <div class="ml-block__head"><span class="ml-block__tag" aria-hidden="true">B</span><span class="ml-block__label" id="lbR">Результат</span></div>
+      <dl class="ml-metric ml-metric--live ml-metric--theory"><dt id="rLbl">Повна ймовірність <span class="tex">P(A)</span></dt><dd id="rVal">—</dd></dl>
       <p class="formula" id="formula"></p>
-      <div class="twrap">
-        <table>
+      <div class="ml-table-wrap">
+        <table class="ml-table">
           <caption class="sr-only">Внески гіпотез у повну ймовірність</caption>
           <thead><tr><th scope="col">Гіпотеза</th><th scope="col"><span class="tex">P(H)</span></th><th scope="col"><span class="tex">P(A|H)</span></th><th scope="col">Добуток</th></tr></thead>
           <tbody id="tbody"></tbody>
@@ -153,10 +108,10 @@ tfoot td, tfoot th { font-weight: 700; border-top: 1px solid var(--grid-strong);
       </div>
     </section>
 
-    <section class="explain panel" aria-labelledby="eTitle">
-      <h2 id="eTitle">Що тут відбувається</h2>
+    <section class="ml-explain ml-block" aria-labelledby="eTitle">
+      <div class="ml-block__head"><span class="ml-block__tag" aria-hidden="true">C</span><span class="ml-block__label" id="eTitle">Що тут відбувається</span></div>
       <p class="key"><strong>Гіпотези <span class="tex">H₁…Hₖ</span></strong> не перетинаються й разом охоплюють усі можливості, тому їхні ймовірності в сумі дають 1. Змінюєте одну, решта підлаштовується.</p>
-      <details>
+      <details class="ml-details">
         <summary>Докладніше: формули й пояснення</summary>
         <p><strong>Квадрат.</strong> Ширина стовпчика: <span class="tex">P(Hᵢ)</span>&#8288;. Висота заповненої частини: <span class="tex">P(A | Hᵢ)</span>&#8288;. Площа заповненої частини: <span class="tex">P(Hᵢ)·P(A | Hᵢ)</span>&#8288;. Справа всі ці площі складено в один стовпчик. Його висота — повна ймовірність <span class="tex">P(A)</span>&#8288;.</p>
         <p><strong>Дерево.</strong> Ймовірності вздовж шляху перемножуються. Шляхи, що закінчуються на A, додаються.</p>
@@ -207,7 +162,7 @@ tfoot td, tfoot th { font-weight: 700; border-top: 1px solid var(--grid-strong);
   var chipEls = {};
   PRESETS.forEach(function (p) {
     var b = document.createElement("button");
-    b.type = "button"; b.className = "chip"; b.textContent = p.name;
+    b.type = "button"; b.className = "ml-chip"; b.textContent = p.name;
     b.setAttribute("aria-pressed", "false");
     b.addEventListener("click", function () { choosePreset(p.id); });
     $("chips").appendChild(b);
@@ -243,19 +198,18 @@ tfoot td, tfoot th { font-weight: 700; border-top: 1px solid var(--grid-strong);
     for (var i = 0; i < state.k; i++) (function (i) {
       var row = document.createElement("div"); row.className = "hrow";
       var nm = document.createElement("div"); nm.className = "hname";
-      var sw = document.createElement("span"); sw.className = "sw"; sw.style.background = "var(--h" + (i + 1) + ")";
+      var sw = document.createElement("span"); sw.className = "sq"; sw.style.background = "var(--ml-s" + (i + 1) + ")"; sw.setAttribute("aria-hidden", "true");
       var st = document.createElement("strong"); st.textContent = hName(i);
       var d = document.createElement("span"); d.className = "d"; d.textContent = state.hyp[i] || "";
       nm.appendChild(sw); nm.appendChild(st); nm.appendChild(d);
       row.appendChild(nm);
       function field(label, aria, store, outStore, onInput) {
-        var f = document.createElement("div"); f.className = "fld";
+        var f = document.createElement("div"); f.className = "ml-field";
         var id = "s" + store.length + "_" + (outStore === priorOut ? "p" : "l") + i;
         var lb = document.createElement("label"); lb.setAttribute("for", id); Tex.set(lb, label);
-        var r = document.createElement("div"); r.className = "row";
+        var r = document.createElement("div"); r.className = "ml-field__row";
         var inp = document.createElement("input"); inp.type = "range"; inp.min = "0"; inp.max = "1"; inp.step = "0.001"; inp.id = id;
         inp.setAttribute("aria-label", aria);
-        inp.style.accentColor = "var(--h" + (i + 1) + ")";
         var out = document.createElement("output"); out.setAttribute("for", id);
         inp.addEventListener("input", function () { onInput(Number(inp.value)); });
         r.appendChild(inp); r.appendChild(out); f.appendChild(lb); f.appendChild(r);
@@ -271,10 +225,16 @@ tfoot td, tfoot th { font-weight: 700; border-top: 1px solid var(--grid-strong);
       box.appendChild(row);
     })(i);
   }
+  /* Заповнена частина доріжки повзунка */
+  function setFill(el) {
+    var lo = Number(el.min), hi = Number(el.max);
+    el.style.setProperty("--fill", (hi > lo ? (Number(el.value) - lo) / (hi - lo) * 100 : 0) + "%");
+  }
   function syncRows() {
     for (var i = 0; i < state.k; i++) {
       priorEls[i].value = String(state.prior[i]); priorOut[i].textContent = fmtSig(state.prior[i]);
       likEls[i].value = String(state.lik[i]); likOut[i].textContent = fmtSig(state.lik[i]);
+      setFill(priorEls[i]); setFill(likEls[i]);
     }
   }
 
@@ -288,13 +248,18 @@ tfoot td, tfoot th { font-weight: 700; border-top: 1px solid var(--grid-strong);
     draw();
   }
   function cssVar(name) { return getComputedStyle(document.documentElement).getPropertyValue(name).trim(); }
+  /* Гіпотези це категорії, не дані: беремо послідовні кольори серій s1…s4, а не кольори груп сторінок */
   function colors() {
-    var k = { panel: cssVar("--panel"), grid: cssVar("--grid"), strong: cssVar("--grid-strong"), muted: cssVar("--muted"),
-      ink: cssVar("--ink"), data: cssVar("--font-data"), body: cssVar("--font-body"), h: [] };
-    for (var i = 1; i <= 4; i++) k.h.push(cssVar("--h" + i));
+    var k = { panel: cssVar("--ml-surface"), grid: cssVar("--ml-rule-soft"), strong: cssVar("--ml-rule"), muted: cssVar("--ml-ink-2"),
+      ink: cssVar("--ml-ink"), data: cssVar("--ml-font-mono"), body: cssVar("--ml-font-body"), h: [] };
+    for (var i = 1; i <= 4; i++) k.h.push(cssVar("--ml-s" + i));
     return k;
   }
 
+  /* текст з ореолом кольору панелі, щоб лінії не заважали читати */
+  function halo(text, x, y, k) {
+    ctx.lineJoin = "round"; ctx.lineWidth = 4; ctx.strokeStyle = k.panel; ctx.strokeText(text, x, y); ctx.fillText(text, x, y);
+  }
   function drawSquare(k) {
     var n = state.k, pa = Prob.total(state.prior, state.lik);
     var L = 40, T = 20, B = 46, zone = clamp(W * 0.3, 90, 170);
@@ -310,13 +275,15 @@ tfoot td, tfoot th { font-weight: 700; border-top: 1px solid var(--grid-strong);
       var w = state.prior[i] * s, h = state.lik[i] * s, x = x0 + cum * s;
       cum += state.prior[i];
       if (w <= 0) continue;
-      ctx.fillStyle = k.h[i]; ctx.globalAlpha = 0.16; ctx.fillRect(x, y0, w, s - h);
-      ctx.globalAlpha = 0.9; ctx.fillRect(x, y0 + s - h, w, h);
+      ctx.fillStyle = k.h[i]; ctx.globalAlpha = 0.14; ctx.fillRect(x, y0, w, s - h);
+      ctx.globalAlpha = 0.55; ctx.fillRect(x, y0 + s - h, w, h);
       ctx.globalAlpha = 1;
-      ctx.strokeStyle = k.panel; ctx.lineWidth = 1.5; ctx.strokeRect(x, y0, w, s);
+      ctx.strokeStyle = k.ink; ctx.lineWidth = 1; ctx.strokeRect(x + 0.5, y0 + 0.5, w - 1, s - 1);
+      /* межа між «A» і «не A» усередині стовпчика не залежить від кольору */
+      if (h > 0 && h < s) { ctx.beginPath(); ctx.moveTo(x, y0 + s - h); ctx.lineTo(x + w, y0 + s - h); ctx.stroke(); }
       if (w >= 40 && h >= 16) {
-        ctx.fillStyle = "#fff"; ctx.textAlign = "center"; ctx.font = "500 11px " + k.data;
-        ctx.fillText(fmtSig(state.lik[i]), x + w / 2, y0 + s - h / 2);
+        ctx.fillStyle = k.ink; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.font = "500 11px " + k.data;
+        halo(fmtSig(state.lik[i]), x + w / 2, y0 + s - h / 2, k);
       }
       ctx.textAlign = "center"; ctx.textBaseline = "top"; ctx.fillStyle = k.ink; ctx.font = "500 12px " + k.body;
       if (w >= 20) ctx.fillText(hName(i), x + w / 2, y0 + s + 6);
@@ -331,9 +298,9 @@ tfoot td, tfoot th { font-weight: 700; border-top: 1px solid var(--grid-strong);
     for (i = 0; i < n; i++) {
       var seg = state.prior[i] * state.lik[i] * s;
       if (seg <= 0) continue;
-      ctx.fillStyle = k.h[i]; ctx.globalAlpha = 0.9;
+      ctx.fillStyle = k.h[i]; ctx.globalAlpha = 0.55;
       ctx.fillRect(bx, y0 + s - acc - seg, bw, seg); ctx.globalAlpha = 1;
-      ctx.strokeStyle = k.panel; ctx.lineWidth = 1; ctx.strokeRect(bx, y0 + s - acc - seg, bw, seg);
+      ctx.strokeStyle = k.ink; ctx.lineWidth = 1; ctx.strokeRect(bx + 0.5, y0 + s - acc - seg + 0.5, bw - 1, Math.max(0, seg - 1));
       acc += seg;
     }
     var yTop = y0 + s - acc;
@@ -345,15 +312,10 @@ tfoot td, tfoot th { font-weight: 700; border-top: 1px solid var(--grid-strong);
     ctx.moveTo(bx - 6, y0 + s + 0.5); ctx.lineTo(bx + bw + 6, y0 + s + 0.5); ctx.stroke();
     ctx.fillStyle = k.ink; ctx.textAlign = "left"; ctx.textBaseline = "middle"; ctx.font = "500 12px " + k.data;
     var lx = bx + bw + 10, ly = Math.min(yTop, y0 + s - 20);
-    ctx.fillText("P(A)", lx, ly - 8);
-    ctx.fillText("= " + fmtSig(pa), lx, ly + 8);
+    halo("P(A)", lx, ly - 8, k);
+    halo("= " + fmtSig(pa), lx, ly + 8, k);
   }
 
-  /* текст з ореолом кольору панелі, щоб лінії не заважали читати */
-  function halo(text, x, y, k) {
-    ctx.lineJoin = "round"; ctx.lineWidth = 4; ctx.strokeStyle = k.panel; ctx.strokeText(text, x, y);
-    ctx.lineWidth = 1.4;
-  }
   function drawTree(k) {
     var n = state.k, rows = 2 * n, top = 18, bottom = H - 14;
     var xr = 16, xh = W * 0.34, xl = W * 0.63, sp = (bottom - top) / (rows - 1 || 1), i, j;
@@ -362,31 +324,33 @@ tfoot td, tfoot th { font-weight: 700; border-top: 1px solid var(--grid-strong);
     for (i = 0; i < n; i++) {
       var ya = top + (2 * i) * sp, yn = top + (2 * i + 1) * sp, yh = (ya + yn) / 2;
       var p = state.prior[i], l = state.lik[i];
-      ctx.strokeStyle = k.h[i]; ctx.globalAlpha = 0.9;
+      ctx.strokeStyle = k.h[i]; ctx.globalAlpha = 1; ctx.lineWidth = 2;
       ctx.beginPath(); ctx.moveTo(xr, yRoot); ctx.lineTo(xh, yh); ctx.stroke();
       ctx.beginPath(); ctx.moveTo(xh, yh); ctx.lineTo(xl, ya); ctx.stroke();
-      ctx.globalAlpha = 0.35;
+      /* гілка «не A»: тонша й пунктирна, щоб відрізнялась не лише прозорістю */
+      ctx.lineWidth = 1.3; ctx.setLineDash([4, 3]); ctx.globalAlpha = 0.8;
       ctx.beginPath(); ctx.moveTo(xh, yh); ctx.lineTo(xl, yn); ctx.stroke();
-      ctx.globalAlpha = 1;
+      ctx.setLineDash([]); ctx.globalAlpha = 1; ctx.lineWidth = 1.4;
       ctx.fillStyle = k.ink; ctx.textBaseline = "bottom"; ctx.textAlign = "center";
-      halo(fmtSig(p), xr + (xh - xr) * 0.55, yRoot + (yh - yRoot) * 0.55 - 3, k); ctx.fillText(fmtSig(p), xr + (xh - xr) * 0.55, yRoot + (yh - yRoot) * 0.55 - 3);
-      halo(fmtSig(l), xh + (xl - xh) * 0.5, (yh + ya) / 2 - 3, k); ctx.fillText(fmtSig(l), xh + (xl - xh) * 0.5, (yh + ya) / 2 - 3);
+      halo(fmtSig(p), xr + (xh - xr) * 0.55, yRoot + (yh - yRoot) * 0.55 - 3, k);
+      halo(fmtSig(l), xh + (xl - xh) * 0.5, (yh + ya) / 2 - 3, k);
       ctx.fillStyle = k.muted; ctx.textBaseline = "top";
-      halo(fmtSig(1 - l), xh + (xl - xh) * 0.5, (yh + yn) / 2 + 3, k); ctx.fillText(fmtSig(1 - l), xh + (xl - xh) * 0.5, (yh + yn) / 2 + 3);
+      halo(fmtSig(1 - l), xh + (xl - xh) * 0.5, (yh + yn) / 2 + 3, k);
       /* вузли */
       ctx.fillStyle = k.h[i]; ctx.beginPath(); ctx.arc(xh, yh, 5, 0, 7); ctx.fill();
       ctx.textAlign = "center"; ctx.textBaseline = "bottom"; ctx.fillStyle = k.ink; ctx.font = "500 12px " + k.body;
-      halo(hName(i), xh, yh - 8, k); ctx.fillText(hName(i), xh, yh - 8);
+      halo(hName(i), xh, yh - 8, k);
       ctx.font = "11px " + k.data;
       ctx.fillStyle = k.h[i]; ctx.globalAlpha = 1; ctx.beginPath(); ctx.arc(xl, ya, 5, 0, 7); ctx.fill();
       ctx.globalAlpha = 1; ctx.fillStyle = k.panel; ctx.strokeStyle = k.h[i]; ctx.lineWidth = 1.4;
       ctx.beginPath(); ctx.arc(xl, yn, 4.5, 0, 7); ctx.fill(); ctx.stroke();
       ctx.textAlign = "left"; ctx.fillStyle = k.ink; ctx.font = "500 11.5px " + k.data;
-      ctx.fillText("A: " + fmtSig(p * l), xl + 11, ya);
+      halo("A: " + fmtSig(p * l), xl + 11, ya, k);
       ctx.fillStyle = k.muted; ctx.font = "11px " + k.data;
-      ctx.fillText("не A: " + fmtSig(p * (1 - l)), xl + 11, yn);
+      halo("не A: " + fmtSig(p * (1 - l)), xl + 11, yn, k);
     }
     ctx.fillStyle = k.ink; ctx.beginPath(); ctx.arc(xr, yRoot, 5, 0, 7); ctx.fill();
+    ctx.lineWidth = 1;
   }
 
   function draw() {
@@ -411,7 +375,7 @@ tfoot td, tfoot th { font-weight: 700; border-top: 1px solid var(--grid-strong);
       var d = document.createElement("div");
       parts.forEach(function (p) {
         var s = document.createElement("span");
-        if (p.i !== undefined) { s.className = "t"; s.style.color = "var(--h" + (p.i + 1) + ")"; }
+        if (p.i !== undefined) s.className = "t";
         s.textContent = p.t; if (/\S/.test(p.t)) s.classList.add("tex"); d.appendChild(s);
       });
       f.appendChild(d); Tex.render(d);
@@ -430,9 +394,14 @@ tfoot td, tfoot th { font-weight: 700; border-top: 1px solid var(--grid-strong);
       var tr = document.createElement("tr");
       [hName(i), fmtSig(state.prior[i]), fmtSig(state.lik[i]), fmtSig(tm[i])].forEach(function (t, j) {
         var c = document.createElement(j === 0 ? "th" : "td"); if (j === 0) { c.scope = "row"; }
-        if (j === 0) Tex.set(c, t); else c.textContent = t; tr.appendChild(c);
+        if (j === 0) {
+          var wrap = document.createElement("span"); wrap.className = "thname";
+          var sq = document.createElement("span"); sq.className = "sq"; sq.style.background = "var(--ml-s" + (i + 1) + ")"; sq.setAttribute("aria-hidden", "true");
+          var nm = document.createElement("span"); Tex.set(nm, t);
+          wrap.appendChild(sq); wrap.appendChild(nm); c.appendChild(wrap);
+        } else c.textContent = t;
+        tr.appendChild(c);
       });
-      tr.firstChild.style.color = "var(--h" + (i + 1) + ")";
       tb.appendChild(tr);
     }
     var tf = $("tfoot"); tf.textContent = "";

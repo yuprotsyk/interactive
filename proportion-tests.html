@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="uk">
+<html lang="uk" data-ui="mathlab">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -16,23 +16,20 @@
 <!-- seo:end -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&family=Source+Serif+4:ital,wght@0,400;1,400&display=swap">
 <link rel="stylesheet" href="common.css">
+<link rel="stylesheet" href="mathlab-tokens.css">
+<link rel="stylesheet" href="mathlab-themes.css">
+<link rel="stylesheet" href="mathlab-typography.css">
+<link rel="stylesheet" href="mathlab-components.css">
 <style>
-/* Розкладка: телефон — одна колонка; від 900 px графіки зліва, показники й пояснення справа. */
-.app {
-  max-width: 1100px; margin: 0 auto; display: grid; gap: 16px;
-  grid-template-columns: minmax(0, 1fr);
-  grid-template-areas: "head" "choose" "charts" "readout" "explain";
-}
-.head { grid-area: head; }
-.backlink { display: inline-block; margin-bottom: 10px; font-size: 13px; }
-.choose { grid-area: choose; }
-.charts { grid-area: charts; min-width: 0; display: flex; flex-direction: column; gap: 16px; }
-.side { display: contents; }
-.readout { grid-area: readout; }
-.explain { grid-area: explain; }
-
+[hidden] { display: none !important; }
+.ml-app { grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 900px) { .ml-app { grid-template-columns: minmax(0, 1fr) 360px; } }
+.ml-explain p, .ml-explain li { max-width: 68ch; text-wrap: pretty; }
+.fld .ml-seg { display: flex; flex-wrap: wrap; justify-self: start; }
+.fld .ml-seg button { flex: 1 1 auto; }
+.tablebox summary { cursor: pointer; font-weight: 500; }
 .statement { margin: 10px 0 0; font-size: 15px; max-width: 72ch; text-wrap: pretty; }
 .hyp { margin: 8px 0 0; font-size: 15px; font-weight: 500; }
 .cfg { display: flex; flex-wrap: wrap; gap: 12px 24px; margin-top: 14px; align-items: end; }
@@ -48,68 +45,54 @@
   font-family: var(--font-data); font-size: 15px; font-variant-numeric: tabular-nums; min-height: 40px; width: 100%;
   color: var(--ink); background: var(--panel); border: 1px solid var(--grid-strong); border-radius: 6px; padding: 6px 10px;
 }
-.fld input[aria-invalid="true"] { border-color: var(--neg); }
+.fld input[aria-invalid="true"] { border-color: var(--ml-alert); }
 .fld .seg { display: flex; flex-wrap: wrap; }
 .fld .seg button { flex: 1 1 auto; min-height: 40px; }
 .note { margin: 12px 0 0; font-size: 13.5px; color: var(--muted); max-width: 72ch; text-wrap: pretty; }
-.err { margin: 10px 0 0; font-size: 14px; color: var(--neg); font-weight: 500; }
+.err { margin: 10px 0 0; font-size: 14px; color: var(--ml-red-text); font-weight: 500; }
 [hidden] { display: none !important; }
-
 .chart h2 { margin: 0 0 8px; font-size: 16px; font-weight: 700; text-wrap: balance; }
 .chart canvas { display: block; width: 100%; background: var(--panel); border: 1px solid var(--grid-strong); border-radius: 6px; }
 #c1 { aspect-ratio: 16 / 9; max-height: 52vh; }
 #c2 { aspect-ratio: 16 / 7; max-height: 34vh; min-height: 150px; }
 .legend { margin: 8px 0 0; display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 13px; }
 .legend .sw { display: inline-block; width: 14px; height: 12px; border-radius: 2px; vertical-align: -1px; margin-right: 6px; }
-.legend .sw.tail { background: var(--neg); opacity: .8; }
-.legend .sw.line { width: 22px; height: 0; border-radius: 0; border-top: 2px dashed var(--neg); vertical-align: middle; }
+.legend .sw.tail { background: var(--ml-bound); opacity: .8; }
+.legend .sw.line { width: 22px; height: 0; border-radius: 0; border-top: 2px dashed var(--ml-bound); vertical-align: middle; }
 .legend .sw.obs { width: 0; height: 14px; border-radius: 0; border-left: 2.5px solid var(--ink); vertical-align: middle; }
-.legend .sw.bar { background: var(--pos); }
+.legend .sw.bar { background: var(--ml-data); }
 .legend .sw.ref { width: 22px; height: 0; border-radius: 0; border-top: 2px dashed var(--ink); vertical-align: middle; }
 .cmsg { margin: 8px 0 0; font-size: 13.5px; color: var(--muted); max-width: 72ch; text-wrap: pretty; }
-
 .readout dl { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 14px; margin: 10px 0 0; }
 .readout dt { font-size: 12px; color: var(--muted); }
 .readout dd { margin: 0; font-family: var(--font-data); font-size: 18px; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
 .readout .big { grid-column: 1 / -1; }
-.readout .big dd { font-size: clamp(30px, 8vw, 40px); line-height: 1.1; letter-spacing: -0.02em; color: var(--neg); }
+.readout .big dd { font-size: clamp(30px, 8vw, 40px); line-height: 1.1; letter-spacing: -0.02em; color: var(--ml-ink); }
 .readout .wide { grid-column: 1 / -1; }
 .readout .wide dd { font-size: 16px; }
 .verdict { margin: 12px 0 0; font-size: 15px; font-weight: 500; text-wrap: pretty; }
 .warn { margin: 10px 0 0; font-size: 13.5px; color: var(--muted); text-wrap: pretty; }
-
 .explain h2 { margin: 0 0 8px; font-size: 16px; font-weight: 700; }
 .explain p { margin: 8px 0 0; font-size: 14.5px; max-width: 68ch; text-wrap: pretty; }
 .explain p.key { margin-top: 0; }
-
-@media (min-width: 900px) {
-  .app {
-    grid-template-columns: minmax(0, 1fr) 340px; column-gap: 24px;
-    grid-template-areas: "head head" "choose choose" "charts side";
-  }
-  .side { grid-area: side; display: flex; flex-direction: column; gap: 16px; align-self: start; min-width: 0; }
-}
 </style>
 </head>
 <body>
-<main class="app">
-  <header class="head g6">
-    <a class="backlink" href="index.html">← Усі сторінки</a>
-    <p class="kicker">Перевірка гіпотез</p>
-    <div class="titlerow">
-      <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="7" cy="7" r="2.4"/><circle cx="17" cy="17" r="2.4"/><path d="M18 5 6 19"/></svg>
-      <h1>Перевірка гіпотез про частки</h1>
-    </div>
-    <p class="lead">Чи відрізняється частка успіхів від заданого значення? Чи відрізняються частки у двох групах? Оберіть приклад, змініть числа й дивіться, як зміняться статистика z, p-значення та рішення.</p>
+<main class="ml-app">
+  <header class="ml-masthead">
+    <a class="backlink ml-masthead__back" href="index.html">← Усі сторінки</a>
+    <p class="ml-masthead__kicker eyebrow">Перевірка гіпотез</p>
+    <h1>Перевірка гіпотез <em>про частки</em></h1>
+    <p class="ml-masthead__lead">Чи відрізняється частка успіхів від заданого значення? Чи відрізняються частки у двох групах? Оберіть приклад, змініть числа й дивіться, як зміняться статистика z, p-значення та рішення.</p>
   </header>
 
-  <section class="choose panel" aria-label="Задача і параметри">
-    <p class="eyebrow">Задача</p>
+  <section class="ml-controls ml-block" aria-label="Задача і параметри">
+    <div class="ml-block__head"><span class="ml-block__tag" aria-hidden="true">A</span><span class="ml-block__label">Задача</span></div>
     <div class="fld" style="max-width:none">
-      <div class="seg" id="modeSeg" role="group" aria-label="Задача"></div>
+      <div class="ml-seg" id="modeSeg" role="group" aria-label="Задача"></div>
     </div>
     <p class="eyebrow" style="margin-top:12px">Приклади</p>
-    <div class="chips" id="chips" role="group" aria-label="Приклади"></div>
+    <div class="ml-chips" id="chips" role="group" aria-label="Приклади"></div>
     <p class="statement" id="statement"></p>
     <p class="hyp" id="hyp"></p>
     <div class="cfg">
@@ -123,41 +106,41 @@
       <div class="fld" data-mode="two"><label for="x1">Успіхи в першій, x₁</label><input type="number" id="x1" min="0" step="1" inputmode="numeric"></div>
       <div class="fld" data-mode="two"><label for="n2">Обсяг другої вибірки n₂</label><input type="number" id="n2" min="1" max="100000" step="1" inputmode="numeric"></div>
       <div class="fld" data-mode="two"><label for="x2">Успіхи в другій, x₂</label><input type="number" id="x2" min="0" step="1" inputmode="numeric"></div>
-      <div class="fld"><span class="lab" id="altLab">Альтернатива</span><div class="seg" id="altSeg" role="group" aria-labelledby="altLab"></div></div>
-      <div class="fld"><span class="lab" id="alphaLab">Рівень значущості α</span><div class="seg" id="alphaSeg" role="group" aria-labelledby="alphaLab"></div></div>
+      <div class="fld"><span class="lab" id="altLab">Альтернатива</span><div class="ml-seg" id="altSeg" role="group" aria-labelledby="altLab"></div></div>
+      <div class="fld"><span class="lab" id="alphaLab">Рівень значущості α</span><div class="ml-seg" id="alphaSeg" role="group" aria-labelledby="alphaLab"></div></div>
     </div>
     <p class="err" id="err" role="alert" hidden></p>
     <p class="note" id="srcNote"></p>
     <p class="note">Альтернативу обирають до експерименту, виходячи з постановки задачі, а не після того, як побачили дані.</p>
   </section>
 
-  <div class="charts">
-    <section class="chart" aria-labelledby="h1">
-      <h2 id="h1">Нульовий розподіл статистики z</h2>
-      <canvas id="c1" role="img" aria-label="Нульовий розподіл статистики"></canvas>
+  <div class="ml-main">
+    <section class="ml-chart" aria-labelledby="h1">
+      <h2 class="ml-chart__title" id="h1">Нульовий розподіл статистики z</h2>
+      <canvas class="ml-canvas" id="c1" role="img" aria-label="Нульовий розподіл статистики"></canvas>
       <p class="legend" id="legend1"></p>
       <p class="cmsg" id="critMsg"></p>
     </section>
-    <section class="chart" aria-labelledby="h2">
-      <h2 id="h2">Частки у вибірці</h2>
-      <canvas id="c2" role="img" aria-label="Частки у вибірці"></canvas>
+    <section class="ml-chart" aria-labelledby="h2">
+      <h2 class="ml-chart__title" id="h2">Частки у вибірці</h2>
+      <canvas class="ml-canvas" id="c2" role="img" aria-label="Частки у вибірці"></canvas>
       <p class="legend" id="legend2"></p>
     </section>
   </div>
 
-  <div class="side">
-    <section class="readout panel" aria-labelledby="rTitle">
-      <p class="eyebrow" id="rTitle">Результат</p>
+  <div class="ml-side">
+    <section class="ml-result ml-block readout" aria-labelledby="rTitle">
+      <div class="ml-block__head"><span class="ml-block__tag" aria-hidden="true">B</span><span class="ml-block__label" id="rTitle">Результат</span></div>
       <dl id="dl"></dl>
       <p class="verdict" id="verdict"></p>
       <p class="warn" id="warn"></p>
     </section>
 
-    <section class="explain panel" aria-labelledby="eTitle">
-      <h2 id="eTitle">Що тут відбувається</h2>
+    <section class="ml-explain ml-block explain" aria-labelledby="eTitle">
+      <div class="ml-block__head"><span class="ml-block__tag" aria-hidden="true">C</span><span class="ml-block__label" id="eTitle">Що тут відбувається</span></div>
       <p class="key" data-modes="one"><strong>z-критерій для частки.</strong> Статистика <span class="tex">z</span>&#8288; показує, на скільки стандартних похибок вибіркова частка <span class="tex" data-tex="\hat p">p̂</span>&#8288; відхиляється від <span class="tex" data-tex="p_0">p₀</span>&#8288;. Якщо H₀ правильна, <span class="tex">z</span>&#8288; наближено має розподіл <span class="tex" data-tex="N(0;1)">N(0; 1)</span>&#8288;. p-значення — це ймовірність отримати таке чи ще більше відхилення за умови, що H₀ правильна.</p>
       <p class="key" data-modes="two"><strong>Порівняння двох часток.</strong> Статистика <span class="tex">z</span>&#8288; показує, на скільки стандартних похибок різниця <span class="tex" data-tex="\hat p_1-\hat p_2">p̂₁ − p̂₂</span>&#8288; відхиляється від нуля. Якщо H₀ правильна, <span class="tex">z</span>&#8288; наближено має розподіл <span class="tex" data-tex="N(0;1)">N(0; 1)</span>&#8288;. p-значення — це ймовірність отримати таку чи ще більшу різницю за умови, що H₀ правильна.</p>
-      <details>
+      <details class="ml-details">
         <summary>Докладніше: формули й пояснення</summary>
         <p data-modes="one"><strong>Статистика.</strong> <span class="tex" data-tex="z=\dfrac{\hat p-p_0}{\sqrt{p_0(1-p_0)/n}}">z = (p̂ − p₀) / √(p₀(1 − p₀)/n)</span>&#8288;, де <span class="tex" data-tex="\hat p=x/n">p̂ = x/n</span>&#8288;. Стандартну похибку рахують за <span class="tex" data-tex="p_0">p₀</span>&#8288;, бо H₀ задає значення частки.</p>
         <p data-modes="two"><strong>Статистика.</strong> <span class="tex" data-tex="z=\dfrac{\hat p_1-\hat p_2}{\sqrt{\hat p(1-\hat p)\left(\frac1{n_1}+\frac1{n_2}\right)}}">z = (p̂₁ − p̂₂) / √(p̂(1 − p̂)(1/n₁ + 1/n₂))</span>&#8288;, де <span class="tex" data-tex="\hat p=\dfrac{x_1+x_2}{n_1+n_2}">p̂ = (x₁ + x₂)/(n₁ + n₂)</span>&#8288; — загальна частка. Її використовують, бо H₀ стверджує, що частки однакові.</p>
@@ -175,6 +158,16 @@
 <script src="formulas.js"></script>
 <script src="distributions.js"></script>
 <script src="hypotheses.js"></script>
+<script>
+/* Заповнена частина доріжки повзунків (--fill) для всіх input[type=range], зокрема коли значення задає код */
+(function () {
+  function setFill(el) { var lo = Number(el.min), hi = Number(el.max); el.style.setProperty("--fill", (hi > lo ? (Number(el.value) - lo) / (hi - lo) * 100 : 0) + "%"); }
+  var d = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value");
+  Object.defineProperty(HTMLInputElement.prototype, "value", { configurable: true, get: d.get, set: function (v) { d.set.call(this, v); if (this.type === "range") setFill(this); } });
+  document.addEventListener("input", function (e) { if (e.target && e.target.type === "range") setFill(e.target); }, true);
+  var rs = document.querySelectorAll('input[type="range"]'); for (var i = 0; i < rs.length; i++) setFill(rs[i]);
+})();
+</script>
 <script>
 (function () {
   "use strict";
@@ -300,7 +293,7 @@
   function buildChips() {
     var host = $("chips"); host.textContent = ""; chipEls = [];
     scenariosOf(state.mode).forEach(function (o) {
-      var b = document.createElement("button"); b.type = "button"; b.className = "chip"; b.textContent = o.sc.name;
+      var b = document.createElement("button"); b.type = "button"; b.className = "ml-chip"; b.textContent = o.sc.name;
       b.addEventListener("click", function () { loadScenario(o.i); }); host.appendChild(b); chipEls.push({ el: b, i: o.i });
     });
   }
@@ -350,7 +343,7 @@
   function cssVar(name) { return getComputedStyle(document.documentElement).getPropertyValue(name).trim(); }
   function colors() {
     return { panel: cssVar("--panel"), grid: cssVar("--grid"), strong: cssVar("--grid-strong"), muted: cssVar("--muted"), ink: cssVar("--ink"),
-             pos: cssVar("--pos"), neg: cssVar("--neg"), data: cssVar("--font-data"), body: cssVar("--font-body") };
+             pos: cssVar("--ml-ink"), neg: cssVar("--ml-bound"), blue: cssVar("--ml-data"), data: cssVar("--font-data"), body: cssVar("--font-body") };
   }
   function setup(cv) {
     var r = cv.getBoundingClientRect(), dpr = window.devicePixelRatio || 1;
@@ -430,7 +423,7 @@
     var bw = Math.min(90, pw / (vals.length * 2 + 1));
     vals.forEach(function (o, i) {
       var cx = M.l + pw * (i + 1) / (vals.length + 1);
-      ctx.fillStyle = k.pos; ctx.fillRect(cx - bw / 2, py(o.v), bw, py(0) - py(o.v));
+      ctx.fillStyle = k.blue; ctx.fillRect(cx - bw / 2, py(o.v), bw, py(0) - py(o.v));
       ctx.fillStyle = k.ink; ctx.font = "500 12px " + k.body; ctx.textAlign = "center"; ctx.textBaseline = "bottom";
       halo(ctx, k, fmt(o.v, 3), cx, py(o.v) - 3);
       ctx.textBaseline = "top"; ctx.fillStyle = k.muted; ctx.fillText(o.n, cx, M.t + ph + 6);

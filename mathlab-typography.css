@@ -1,0 +1,60 @@
+/*
+ * MathLab: типографіка Inkworks.
+ *   Instrument Serif: h1, h2, h3, великі акцентні числа (немає кирилиці: кирилицю бере Source Serif 4).
+ *   Geist: текст, пояснення, підписи, керування.
+ *   Geist Mono: числа, показники, осі, технічні позначення (font-variant-numeric: tabular-nums).
+ *
+ * Підключення шрифтів у <head> сторінки (замість Onest і JetBrains Mono):
+ *   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&family=Source+Serif+4:ital,wght@0,400;1,400&display=swap">
+ *
+ * Правила застосовуються лише з <html data-ui="mathlab"> (див. mathlab-themes.css).
+ */
+:root[data-ui="mathlab"] body {
+  font-family: var(--ml-font-body);
+  font-size: var(--ml-fs-body);
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+:root[data-ui="mathlab"] h1 {
+  font-family: var(--ml-font-display);
+  font-weight: 400;
+  font-size: var(--ml-fs-display);
+  line-height: 1.05;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+:root[data-ui="mathlab"] h1 em { font-style: italic; color: var(--ml-red); }
+:root[data-ui="mathlab"] h2 {
+  font-family: var(--ml-font-display);
+  font-weight: 400;
+  font-size: var(--ml-fs-h2);
+  line-height: 1.15;
+  text-wrap: balance;
+}
+:root[data-ui="mathlab"] h3 {
+  font-family: var(--ml-font-display);
+  font-weight: 400;
+  font-size: var(--ml-fs-h3);
+  line-height: 1.2;
+}
+/* Старі заголовки блоків (.chart h2, .explain h2 у шаблоні interactive) мають бути компактними. */
+:root[data-ui="mathlab"] .chart h2,
+:root[data-ui="mathlab"] .explain h2 { font-size: var(--ml-fs-h3); font-weight: 400; }
+:root[data-ui="mathlab"] .lead { color: var(--ml-ink-2); font-size: var(--ml-fs-body); }
+:root[data-ui="mathlab"] .eyebrow,
+:root[data-ui="mathlab"] .head .kicker {
+  font-family: var(--ml-font-mono);
+  font-size: var(--ml-fs-label);
+  font-weight: 400;
+  letter-spacing: .08em;
+}
+
+/* Утиліти. Число: моно й табличні цифри. Мітка: моно, великі літери. */
+.ml-num { font-family: var(--ml-font-mono); font-variant-numeric: tabular-nums; }
+.ml-label {
+  font-family: var(--ml-font-mono); font-size: var(--ml-fs-label); line-height: 1;
+  letter-spacing: .08em; text-transform: uppercase; color: var(--ml-ink-2);
+}
+.ml-serif { font-family: var(--ml-font-display); font-weight: 400; }
+/* Мова українська: переноси лише там, де їх ставить браузер за lang="uk". */
+.ml-text { max-width: 68ch; text-wrap: pretty; hyphens: manual; }

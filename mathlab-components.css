@@ -1,0 +1,283 @@
+/*
+ * MathLab: компоненти. Усі класи мають префікс .ml-, тому з класами common.css (.panel, .btn, .chip, .seg…) не конфліктують.
+ * Вигляд: аркуш технічного креслення. Блоки відкриті, без тіней і градієнтів; межі тонкі, але помітні; акцент стриманий.
+ * Потрібні: mathlab-tokens.css, mathlab-themes.css, mathlab-typography.css.
+ *
+ * Зміст: 1 Розкладка · 2 Структурні · 3 Керування · 4 Навчальні · 5 Результати · 6 Візуалізації · 7 Стани й доступність
+ */
+
+/* ============ 1. Розкладка (та сама схема, що в templates/template.html interactive) ============ */
+.ml-app {
+  max-width: 1100px; margin: 0 auto; display: grid; gap: var(--ml-gap);
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas: "head" "controls" "chart" "result" "explain";
+}
+.ml-app > .ml-masthead { grid-area: head; }
+.ml-app > .ml-controls { grid-area: controls; }
+.ml-app > .ml-main { grid-area: chart; min-width: 0; display: flex; flex-direction: column; gap: var(--ml-gap); }
+.ml-app > .ml-side { display: contents; }
+.ml-side > .ml-result { grid-area: result; }
+.ml-side > .ml-explain { grid-area: explain; }
+@media (min-width: 900px) {
+  .ml-app {
+    grid-template-columns: minmax(0, 1fr) 360px; column-gap: 24px;
+    grid-template-areas: "head head" "controls controls" "chart side";
+  }
+  .ml-app > .ml-side { grid-area: side; display: flex; flex-direction: column; gap: var(--ml-gap); align-self: start; min-width: 0; }
+}
+
+/* ============ 2. Структурні ============ */
+/* Masthead: мітка розділу, заголовок із одним червоним курсивним словом, вступ. */
+.ml-masthead { min-width: 0; }
+.ml-masthead__back { display: inline-block; margin-bottom: 10px; font-size: var(--ml-fs-small); color: var(--ml-blue-text); }
+.ml-masthead__kicker { margin: 0 0 8px; }
+.ml-masthead h1 { margin: 0; }
+.ml-masthead__lead { margin: 10px 0 0; max-width: 62ch; color: var(--ml-ink-2); text-wrap: pretty; }
+
+/* Block: відкритий розділ креслення. Товста верхня лінія, літерна мітка, підпис великими літерами. */
+.ml-block { position: relative; min-width: 0; border-top: 2px solid var(--ml-ink); padding-top: 10px; }
+.ml-block__head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; min-height: 22px; margin-bottom: 12px; }
+.ml-block__tag {
+  width: 18px; height: 18px; border: 1px solid var(--ml-ink); display: grid; place-items: center;
+  font: 400 10px/1 var(--ml-font-mono); color: var(--ml-ink); flex: none;
+}
+.ml-block__label { font: 400 var(--ml-fs-label)/1 var(--ml-font-mono); letter-spacing: .08em; text-transform: uppercase; color: var(--ml-ink-2); }
+.ml-block__aside { margin-left: auto; font: 400 var(--ml-fs-caption)/1.2 var(--ml-font-mono); color: var(--ml-ink-2); }
+
+/* Panel: обрамлений кластер керувань або показників. Без заокруглення й тіні. */
+.ml-panel { min-width: 0; background: var(--ml-surface); border: 1px solid var(--ml-rule); padding: 14px 16px; }
+.ml-panel--ink { border-color: var(--ml-ink); }
+
+/* Datasheet: пари «назва — значення» з тонкими роздільниками (дані умови, параметри, довідка). */
+.ml-datasheet { margin: 0; }
+.ml-datasheet > div { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 6px 0; border-bottom: 1px solid var(--ml-rule-soft); }
+.ml-datasheet dt { font-size: var(--ml-fs-small); color: var(--ml-ink-2); }
+.ml-datasheet dd { margin: 0; font: 500 var(--ml-fs-readout)/1.2 var(--ml-font-mono); font-variant-numeric: tabular-nums; text-align: right; overflow-wrap: anywhere; }
+
+/* Information block / Callout: смуга ліворуч + м'яка заливка. Колір = роль із tokens. */
+.ml-callout {
+  --_c: var(--ml-info); margin: 0; padding: 10px 14px; font-size: var(--ml-fs-small); max-width: 72ch;
+  border-left: 3px solid var(--_c); background: color-mix(in srgb, var(--_c) 8%, var(--ml-surface));
+}
+.ml-callout--ok { --_c: var(--ml-ok); }
+.ml-callout--warn { --_c: var(--ml-warn); }
+.ml-callout--danger { --_c: var(--ml-danger); }
+.ml-callout__title { display: block; margin-bottom: 2px; font-weight: 600; }
+.ml-callout p { margin: 0; }
+.ml-callout p + p { margin-top: 6px; }
+
+.ml-divider { border: 0; border-top: 1px solid var(--ml-rule); margin: var(--ml-gap) 0; }
+.ml-divider--heavy { border-top: 2px solid var(--ml-ink); }
+
+/* ============ 3. Керування ============ */
+.ml-btn {
+  font: 500 var(--ml-fs-small)/1 var(--ml-font-body); color: var(--ml-ink); background: var(--ml-surface);
+  border: 1px solid var(--ml-ink); border-radius: var(--ml-radius); padding: 0 14px; min-height: var(--ml-touch); cursor: pointer;
+}
+.ml-btn:hover { background: color-mix(in srgb, var(--ml-ink) 6%, var(--ml-surface)); }
+.ml-btn--primary { background: var(--ml-ink); color: var(--ml-paper); }
+.ml-btn--primary:hover { background: color-mix(in srgb, var(--ml-ink) 88%, var(--ml-paper)); }
+.ml-btn--ghost { border-color: var(--ml-rule); }
+.ml-btn:disabled { opacity: .45; cursor: default; }
+.ml-btnrow { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+
+/* Segmented control: кнопки з aria-pressed. Активна заливається чорнилом. */
+.ml-seg { display: inline-flex; flex-wrap: wrap; border: 1px solid var(--ml-ink); border-radius: var(--ml-radius); overflow: hidden; background: var(--ml-surface); }
+.ml-seg button {
+  font: 500 12.5px/1 var(--ml-font-mono); color: var(--ml-ink-2); background: transparent; border: 0;
+  padding: 0 12px; min-height: var(--ml-touch); cursor: pointer;
+}
+.ml-seg button + button { border-left: 1px solid var(--ml-rule); }
+.ml-seg button[aria-pressed="true"] { background: var(--ml-ink); color: var(--ml-paper); }
+.ml-seg--wide { display: flex; } .ml-seg--wide button { flex: 1; }
+
+/* Checkbox (нативний input, квадратний вигляд Inkworks) і Toggle (button з aria-pressed). */
+.ml-check, .ml-toggle {
+  display: inline-flex; align-items: center; gap: 8px; min-height: var(--ml-touch); cursor: pointer;
+  font: 500 var(--ml-fs-small)/1.2 var(--ml-font-body); color: var(--ml-ink-2);
+}
+.ml-toggle { background: none; border: 0; padding: 0; }
+.ml-check input { appearance: none; -webkit-appearance: none; margin: 0; width: 14px; height: 14px; border: 1.3px solid var(--ml-ink); background: transparent; flex: none; cursor: pointer; }
+.ml-check input:checked { background: var(--ml-ink); box-shadow: inset 0 0 0 2px var(--ml-paper); }
+.ml-toggle::before { content: ""; width: 14px; height: 14px; border: 1.3px solid var(--ml-ink); flex: none; }
+.ml-toggle[aria-pressed="true"]::before { background: var(--ml-ink); box-shadow: inset 0 0 0 2px var(--ml-paper); }
+.ml-check:has(input:checked), .ml-toggle[aria-pressed="true"] { color: var(--ml-ink); }
+
+/* Slider (field): підпис, повзунок, поле значення. Заповнену частину можна фарбувати змінною --fill (необов'язково, з JS). */
+.ml-field { display: grid; gap: 4px; min-width: 0; margin-top: 14px; }
+.ml-field > label { font-size: var(--ml-fs-small); color: var(--ml-ink-2); }
+.ml-field__row { display: grid; grid-template-columns: minmax(0, 1fr) 72px; gap: 12px; align-items: center; }
+.ml-field input[type="range"] {
+  -webkit-appearance: none; appearance: none; width: 100%; height: 28px; margin: 0; background: transparent; cursor: pointer;
+}
+.ml-field input[type="range"]::-webkit-slider-runnable-track { height: 4px; background: linear-gradient(90deg, var(--ml-ink) 0 var(--fill, 0%), var(--ml-rule) var(--fill, 0%)); }
+.ml-field input[type="range"]::-moz-range-track { height: 4px; background: var(--ml-rule); }
+.ml-field input[type="range"]::-moz-range-progress { height: 4px; background: var(--ml-ink); }
+.ml-field input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none; width: 18px; height: 18px; margin-top: -7px; border-radius: 50%;
+  background: var(--ml-paper); border: 2px solid var(--ml-ink);
+}
+.ml-field input[type="range"]::-moz-range-thumb { width: 14px; height: 14px; border-radius: 50%; background: var(--ml-paper); border: 2px solid var(--ml-ink); }
+.ml-field output, .ml-input, .ml-select {
+  font: 500 var(--ml-fs-readout)/1.2 var(--ml-font-mono); font-variant-numeric: tabular-nums; color: var(--ml-ink);
+  background: var(--ml-surface); border: 1px solid var(--ml-rule); border-radius: var(--ml-radius); padding: 6px 8px;
+}
+.ml-field output { text-align: right; min-width: 0; }
+/* Numeric input / Select */
+.ml-input { min-height: var(--ml-touch); width: 100%; }
+.ml-input[aria-invalid="true"] { border-color: var(--ml-danger); }
+.ml-select { min-height: var(--ml-touch); font-family: var(--ml-font-body); max-width: 100%; }
+.ml-field__msg { margin: 2px 0 0; font-size: var(--ml-fs-caption); color: var(--ml-red-text); }
+
+/* Tabs: роль tablist; активна вкладка підкреслена чорнилом. */
+.ml-tabs { display: flex; gap: 0; border-bottom: 1px solid var(--ml-rule); overflow-x: auto; }
+.ml-tabs [role="tab"] {
+  font: 500 var(--ml-fs-small)/1 var(--ml-font-body); color: var(--ml-ink-2); background: none; border: 0;
+  border-bottom: 2px solid transparent; margin-bottom: -1px; padding: 0 14px; min-height: var(--ml-touch); cursor: pointer; white-space: nowrap;
+}
+.ml-tabs [role="tab"][aria-selected="true"] { color: var(--ml-ink); border-bottom-color: var(--ml-ink); }
+
+/* Chip: готовий приклад, набір даних, режим. */
+.ml-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+.ml-chip {
+  font: 500 var(--ml-fs-small)/1 var(--ml-font-body); color: var(--ml-ink); background: var(--ml-surface);
+  border: 1px solid var(--ml-rule); border-radius: var(--ml-radius); padding: 0 12px; min-height: var(--ml-touch); cursor: pointer;
+  display: inline-flex; align-items: center; gap: 8px;
+}
+.ml-chip .ml-num { font-size: 12px; color: var(--ml-ink-2); }
+.ml-chip[aria-pressed="true"] { background: var(--ml-ink); color: var(--ml-paper); border-color: var(--ml-ink); }
+.ml-chip[aria-pressed="true"] .ml-num { color: var(--ml-paper); opacity: .8; }
+
+/* Transport: кругла кнопка «Запустити/Пауза» залита, решта з контуром. Використовувати для симуляцій. */
+.ml-transport { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.ml-tbtn {
+  width: var(--ml-touch); height: var(--ml-touch); border: 1px solid var(--ml-ink); border-radius: 50%; background: transparent;
+  color: var(--ml-ink); cursor: pointer; display: grid; place-items: center; font: 500 12px/1 var(--ml-font-mono);
+}
+.ml-tbtn:hover { background: color-mix(in srgb, var(--ml-ink) 6%, transparent); }
+.ml-tbtn--play { width: 48px; height: 48px; background: var(--ml-ink); color: var(--ml-paper); }
+.ml-tbtn svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linejoin: round; stroke-linecap: round; }
+.ml-tbtn--play svg { fill: currentColor; }
+
+/* ============ 4. Навчальні ============ */
+/* Formula block: формула окремим рядком. Широка формула прокручується всередині, а не розширює сторінку. */
+.ml-formula {
+  margin: 10px 0; padding: 10px 14px; max-width: 100%; overflow-x: auto;
+  border-left: 2px solid var(--ml-ink); background: var(--ml-surface);
+}
+.ml-formula__note { display: block; margin-top: 4px; font-size: var(--ml-fs-caption); color: var(--ml-ink-2); }
+
+/* Definition / Theorem / Example / Hint / Warning: один базовий клас, роль задає модифікатор.
+   Перший рядок .ml-note__label — мітка українською («Означення», «Теорема», «Приклад», «Підказка», «Увага»). */
+.ml-note { --_c: var(--ml-ink); margin: 12px 0 0; padding: 10px 14px; max-width: 72ch; border: 1px solid var(--ml-rule); border-top: 2px solid var(--_c); background: var(--ml-surface); font-size: var(--ml-fs-small); }
+.ml-note__label { display: block; margin-bottom: 4px; font: 400 var(--ml-fs-label)/1 var(--ml-font-mono); letter-spacing: .08em; text-transform: uppercase; color: var(--_c); }
+.ml-note p { margin: 0; } .ml-note p + p { margin-top: 6px; }
+.ml-note--definition { --_c: var(--ml-ink); }
+.ml-note--theorem { --_c: var(--ml-blue-text); }
+.ml-note--example { --_c: var(--ml-green-text); }
+.ml-note--hint { --_c: var(--ml-ochre-text); }
+.ml-note--warning { --_c: var(--ml-red-text); }
+
+/* Explanation: «Що тут відбувається». Ключовий абзац видно завжди, решта в <details> (стандарт 5а interactive). */
+.ml-explain p { margin: 8px 0 0; max-width: 68ch; text-wrap: pretty; }
+.ml-explain p.key { margin-top: 0; }
+.ml-details { margin-top: 12px; border-top: 1px solid var(--ml-rule); padding-top: 8px; }
+.ml-details > summary { cursor: pointer; font-weight: 600; font-size: var(--ml-fs-small); min-height: 32px; display: flex; align-items: center; }
+.ml-details[open] > summary { margin-bottom: 2px; }
+
+/* ============ 5. Результати ============ */
+/* Metric / Readout. Велике число: serif для статичних значень, mono для тих, що часто змінюються (немає стрибків ширини). */
+.ml-metric { margin: 6px 0 0; }
+.ml-metric dt { font-size: var(--ml-fs-caption); color: var(--ml-ink-2); }
+.ml-metric dd { margin: 0; font: 400 var(--ml-fs-metric)/1.05 var(--ml-font-display); letter-spacing: -.01em; color: var(--ml-ink); font-variant-numeric: lining-nums tabular-nums; }
+.ml-metric--live dd { font-family: var(--ml-font-mono); font-weight: 500; letter-spacing: -.03em; font-size: clamp(26px, 7vw, 36px); }
+.ml-metric--data dd { color: var(--ml-blue-text); }
+.ml-metric--theory dd { color: var(--ml-ink); }
+.ml-metric--alert dd { color: var(--ml-red-text); }
+.ml-readout { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 14px; margin: 10px 0 0; }
+.ml-readout dt { font-size: var(--ml-fs-caption); color: var(--ml-ink-2); }
+.ml-readout dd { margin: 0; font: 500 18px/1.2 var(--ml-font-mono); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.ml-readout .wide { grid-column: 1 / -1; }
+
+/* Result card: одне порівняння «теорія / симуляція» з різницею. */
+.ml-result-card { border: 1px solid var(--ml-ink); background: var(--ml-surface); }
+.ml-result-card__head { padding: 7px 12px; border-bottom: 1px solid var(--ml-ink); font: 400 var(--ml-fs-label)/1 var(--ml-font-mono); letter-spacing: .08em; text-transform: uppercase; color: var(--ml-ink-2); }
+.ml-result-card__body { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.ml-result-card__body > div { padding: 8px 12px; min-width: 0; }
+.ml-result-card__body > div + div { border-left: 1px solid var(--ml-rule); }
+.ml-result-card span { display: block; font: 400 10px/1 var(--ml-font-mono); letter-spacing: .1em; text-transform: uppercase; color: var(--ml-ink-2); margin-bottom: 4px; }
+.ml-result-card b { font: 500 var(--ml-fs-readout)/1.2 var(--ml-font-mono); font-variant-numeric: tabular-nums; }
+
+/* Statistics table: числа праворуч, mono, липкий заголовок. Обгортка прокручується. */
+.ml-table-wrap { overflow: auto; max-height: 340px; border: 1px solid var(--ml-rule); background: var(--ml-surface); }
+.ml-table { border-collapse: collapse; width: 100%; font: 400 13px/1.3 var(--ml-font-mono); font-variant-numeric: tabular-nums; }
+.ml-table th, .ml-table td { padding: 5px 10px; text-align: right; white-space: nowrap; border-bottom: 1px solid var(--ml-rule-soft); }
+.ml-table th { position: sticky; top: 0; background: var(--ml-surface); font: 500 12px/1.3 var(--ml-font-body); color: var(--ml-ink-2); border-bottom: 1px solid var(--ml-ink); }
+.ml-table .l { text-align: left; }
+.ml-table caption { caption-side: bottom; text-align: left; padding: 6px 10px; font: 400 var(--ml-fs-caption)/1.4 var(--ml-font-body); color: var(--ml-ink-2); }
+
+/* Legend: позначка + одне речення. Позначка повторює вигляд лінії на графіку (суцільна, штрих, крапки, смуга). */
+.ml-legend { display: flex; flex-wrap: wrap; gap: 4px 16px; margin: 8px 0 0; padding: 0; list-style: none; font-size: var(--ml-fs-caption); color: var(--ml-ink-2); }
+.ml-legend li { display: flex; align-items: center; gap: 6px; }
+.ml-sw { --_c: var(--ml-data); display: inline-block; width: 22px; height: 0; border-top: 2px solid var(--_c); flex: none; }
+.ml-sw--theory { --_c: var(--ml-theory); border-top-width: 2px; }
+.ml-sw--dashed { border-top-style: dashed; }
+.ml-sw--dotted { border-top-style: dotted; border-top-width: 3px; }
+.ml-sw--thick { border-top-width: 3px; }
+.ml-sw--data { --_c: var(--ml-data); }
+.ml-sw--bound { --_c: var(--ml-bound); }
+.ml-sw--alert { --_c: var(--ml-alert); }
+.ml-sw--context { --_c: var(--ml-context); }
+.ml-sw--band { height: 10px; border: 0; background: var(--_c); opacity: .25; }
+.ml-sw--dot { width: 9px; height: 9px; border: 0; border-radius: 50%; background: var(--_c); }
+
+/* Status indicator: точка + слово. Колір ніколи не єдиний носій: завжди є текст. */
+.ml-status { --_c: var(--ml-context); display: inline-flex; align-items: center; gap: 6px; font: 400 var(--ml-fs-caption)/1.2 var(--ml-font-mono); color: var(--ml-ink-2); }
+.ml-status::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--_c); flex: none; }
+.ml-status--run { --_c: var(--ml-info); } .ml-status--ok { --_c: var(--ml-ok); }
+.ml-status--warn { --_c: var(--ml-warn); } .ml-status--error { --_c: var(--ml-danger); }
+
+/* ============ 6. Візуалізації ============ */
+/* Папір у клітинку: лише для полотен і сцен, не для тексту. */
+.ml-grid {
+  background-color: var(--ml-surface);
+  background-image:
+    linear-gradient(var(--ml-grid-major) 1px, transparent 1px), linear-gradient(90deg, var(--ml-grid-major) 1px, transparent 1px),
+    linear-gradient(var(--ml-grid) 1px, transparent 1px), linear-gradient(90deg, var(--ml-grid) 1px, transparent 1px);
+  background-size: 100px 100px, 100px 100px, 20px 20px, 20px 20px;
+  background-position: -1px -1px;
+}
+/* Chart panel: заголовок, полотно, легенда, примітка. Полотно саме малює осі з токенів (див. design-system.md, розділ «Полотно»). */
+.ml-chart { min-width: 0; }
+.ml-chart__title { margin: 0 0 8px; font: 400 var(--ml-fs-h3)/1.2 var(--ml-font-display); text-wrap: balance; }
+.ml-canvas { display: block; width: 100%; background: var(--ml-surface); border: 1px solid var(--ml-rule); }
+.ml-chart__note { margin: 8px 0 0; font-size: var(--ml-fs-small); color: var(--ml-ink-2); max-width: 70ch; text-wrap: pretty; }
+.ml-canvas[data-edit] { touch-action: none; cursor: crosshair; }
+/* Simulation stage: ширша сцена з папером у клітинку (геометричні експерименти, випадкові точки, блукання). */
+.ml-stage { border: 1px solid var(--ml-ink); }
+.ml-stage canvas { display: block; width: 100%; background: transparent; }
+/* Diagram: SVG-схема. Лінії чорнилом, підписи mono. */
+.ml-diagram { margin: 0; border: 1px solid var(--ml-rule); background: var(--ml-surface); padding: 8px; }
+.ml-diagram svg { display: block; width: 100%; max-width: 640px; height: auto; font-family: var(--ml-font-mono); fill: currentColor; color: var(--ml-ink); }
+/* Timeline / кроки алгоритму: нумеровані пункти з квадратною міткою. */
+.ml-timeline { list-style: none; margin: 0; padding: 0; counter-reset: ml-step; }
+.ml-timeline li { counter-increment: ml-step; display: grid; grid-template-columns: 24px minmax(0, 1fr); gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--ml-rule-soft); font-size: var(--ml-fs-small); }
+.ml-timeline li::before { content: counter(ml-step); width: 20px; height: 20px; border: 1px solid var(--ml-ink); display: grid; place-items: center; font: 400 10px/1 var(--ml-font-mono); }
+.ml-timeline li[aria-current="step"] { background: color-mix(in srgb, var(--ml-blue) 8%, transparent); }
+.ml-timeline li[aria-current="step"]::before { background: var(--ml-ink); color: var(--ml-paper); }
+/* Parameter panel: група повзунків із заголовком; на ≥ 600 px у два стовпці. */
+.ml-params { display: grid; gap: 0 24px; grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 600px) { .ml-params { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+/* ============ 7. Стани й доступність ============ */
+.ml-btn:focus-visible, .ml-seg button:focus-visible, .ml-chip:focus-visible, .ml-toggle:focus-visible, .ml-tbtn:focus-visible,
+.ml-tabs [role="tab"]:focus-visible, .ml-check input:focus-visible, .ml-input:focus-visible, .ml-select:focus-visible,
+.ml-field input[type="range"]:focus-visible, .ml-details > summary:focus-visible, .ml-canvas:focus-visible {
+  outline: 2px solid var(--ml-focus); outline-offset: 2px;
+}
+.ml-empty { margin: 0; padding: 14px; text-align: center; color: var(--ml-ink-2); font-size: var(--ml-fs-small); border: 1px dashed var(--ml-rule); }
+@media (prefers-reduced-motion: reduce) { .ml-btn, .ml-chip, .ml-seg button, .ml-tbtn { transition: none; } }
+@media (max-width: 600px) {
+  .ml-result-card__body { grid-template-columns: 1fr; }
+  .ml-result-card__body > div + div { border-left: 0; border-top: 1px solid var(--ml-rule); }
+}

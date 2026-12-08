@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="uk">
+<html lang="uk" data-ui="mathlab">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -16,186 +16,122 @@
 <!-- seo:end -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&family=Source+Serif+4:ital,wght@0,400;1,400&display=swap">
 <link rel="stylesheet" href="common.css">
+<link rel="stylesheet" href="mathlab-tokens.css">
+<link rel="stylesheet" href="mathlab-themes.css">
+<link rel="stylesheet" href="mathlab-typography.css">
+<link rel="stylesheet" href="mathlab-components.css">
 <style>
-.app {
-  max-width: 1100px;
-  margin: 0 auto;
-  display: grid;
-  gap: 16px;
-  grid-template-columns: minmax(0, 1fr);
-  grid-template-areas: "head" "choose" "chart" "result" "own" "explain";
-}
-.head { grid-area: head; }
-.backlink { display: inline-block; margin-bottom: 10px; font-size: 13px; }
-.choose { grid-area: choose; }
-.viewbar { grid-area: view; display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: center; }
-.chart { grid-area: chart; min-width: 0; align-self: start; }
-.result { grid-area: result; }
-.explain { grid-area: explain; }
-.side { display: contents; }
-
-.srcnote { margin: 10px 0 0; font-size: 14px; color: var(--muted); max-width: 72ch; text-wrap: pretty; }
-.cfgbar { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; margin-top: 14px; }
-.cfgbar .lbl { font-size: 13.5px; }
-
-.hrows { display: grid; gap: 10px; margin-top: 14px; }
-.hrow {
-  display: grid; gap: 6px 18px; align-items: end;
-  grid-template-columns: minmax(0, 1fr);
-  padding: 10px 12px; border: 1px solid var(--grid-strong); border-radius: 6px; background: var(--bg);
-}
-.hname { display: flex; align-items: baseline; gap: 8px; font-size: 14px; }
-.hname .sw { width: 12px; height: 12px; border-radius: 3px; flex: none; align-self: center; }
-.hname strong { font-weight: 700; }
-.hname span.d { color: var(--muted); }
-.fld { display: grid; gap: 3px; min-width: 0; }
-.fld label { font-size: 13px; color: var(--muted); }
-.fld .row { display: grid; grid-template-columns: minmax(0, 1fr) 64px; gap: 10px; align-items: center; }
-.fld input[type="range"] { width: 100%; margin: 0; }
-.fld output {
-  font-family: var(--font-data); font-size: 13.5px; font-variant-numeric: tabular-nums; text-align: right;
-  color: var(--ink); background: var(--panel); border: 1px solid var(--grid-strong); border-radius: 4px; padding: 5px 7px;
-}
-@media (min-width: 700px) {
-  .hrow { grid-template-columns: 170px minmax(0, 1fr) minmax(0, 1fr); }
-}
-
-.chart h2 { margin: 0 0 8px; font-size: 16px; font-weight: 700; }
-.chart canvas {
-  display: block; width: 100%; aspect-ratio: 4 / 3.2; background: var(--panel);
-  border: 1px solid var(--grid-strong); border-radius: 6px;
-}
-.cmsg { margin: 8px 0 0; font-size: 13.5px; color: var(--muted); max-width: 72ch; text-wrap: pretty; }
-
-.result .big { margin: 6px 0 0; }
-.result .big dt { font-size: 12px; color: var(--muted); }
-.result .big dd { margin: 0; font-family: var(--font-data); font-size: clamp(30px, 8vw, 40px); line-height: 1.1; letter-spacing: -0.02em; color: var(--pos); font-variant-numeric: tabular-nums; }
-.formula { margin: 12px 0 0; font-family: var(--font-data); font-size: 13.5px; line-height: 1.9; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
-.formula .t { white-space: nowrap; font-weight: 500; }
-.twrap { margin-top: 12px; overflow: auto; border: 1px solid var(--grid-strong); border-radius: 6px; }
-table { border-collapse: collapse; width: 100%; font-size: 13.5px; font-family: var(--font-data); font-variant-numeric: tabular-nums; }
-th, td { padding: 4px 8px; text-align: right; border-bottom: 1px solid var(--grid); white-space: nowrap; }
-th:first-child, td:first-child { text-align: left; }
-thead th { background: var(--panel); font-weight: 500; color: var(--muted); border-bottom: 1px solid var(--grid-strong); }
-tbody tr:last-child td, tbody tr:last-child th { border-bottom: 0; }
-tfoot td, tfoot th { font-weight: 700; border-top: 1px solid var(--grid-strong); }
-
-.explain h2 { margin: 0 0 8px; font-size: 16px; font-weight: 700; }
-.explain p { margin: 8px 0 0; font-size: 14.5px; max-width: 68ch; text-wrap: pretty; }
-.explain p.key { margin-top: 0; }
-
-@media (min-width: 900px) {
-  .app {
-    grid-template-columns: minmax(0, 1fr) 360px;
-    column-gap: 24px;
-    grid-template-areas: "head head" "choose choose" "chart side";
-  }
-  .side { grid-area: side; display: flex; flex-direction: column; gap: 16px; align-self: start; min-width: 0; }
-  .chart canvas { aspect-ratio: 16 / 11; }
-}
-
-.ctrl { display: grid; gap: 10px; margin-top: 14px; }
-.ctrl .row3 { display: grid; gap: 10px 18px; grid-template-columns: minmax(0, 1fr); }
+/* Лише те, чого немає в mathlab-*.css. Стандартна розкладка: керування, графік і власні дані, результат, пояснення.
+   Колір: інтервал, що накрив μ, синій (дані симуляції), що не накрив, червоний; μ чорнилом пунктиром (теорія).
+   Колір не єдиний носій: накрив = заповнена точка x̄, не накрив = порожня точка й товща лінія; у легенді так само. */
+[hidden] { display: none !important; }
+.ml-app { grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 900px) { .ml-app { grid-template-columns: minmax(0, 1fr) 360px; } }
+.srcnote { margin: 10px 0 0; font-size: var(--ml-fs-small); color: var(--ml-ink-2); max-width: 72ch; text-wrap: pretty; }
+.ctrl { display: grid; gap: 10px; margin-top: 4px; }
+.ctrl .row3 { display: grid; gap: 10px 18px; grid-template-columns: minmax(0, 1fr); align-items: start; }
 @media (min-width: 700px) { .ctrl .row3 { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
-.fld .row { grid-template-columns: minmax(0, 1fr) 88px; }
-.fld output { font-size: 13px; padding: 5px 6px; white-space: nowrap; overflow: hidden; }
-.fld .seg { justify-self: start; }
-.jnote { margin: 0; font-size: 12.5px; color: var(--muted); }
+.fld { display: grid; gap: 4px; min-width: 0; margin-top: 14px; }
+.fld > .lbl, .fld > label { font-size: var(--ml-fs-small); color: var(--ml-ink-2); }
+.fld .ml-seg { justify-self: start; }
+.ctrl .ml-field { margin-top: 14px; }
+.lbl { font-size: var(--ml-fs-small); }
+.jnote { margin: 0; font-size: var(--ml-fs-caption); color: var(--ml-ink-2); }
 .btnrow { display: flex; flex-wrap: wrap; gap: 8px 10px; align-items: center; }
-.verdict { margin: 0 0 8px; font-size: 15px; font-weight: 700; text-wrap: balance; }
-.verdict.ok { color: var(--pos); }
-.rt td, .rt th { white-space: normal; }
-.legend { margin: 8px 0 0; display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 13px; }
-.legend .sw { display: inline-block; width: 12px; height: 12px; border-radius: 3px; vertical-align: -1px; margin-right: 6px; border: 1px solid var(--grid-strong); }
-.own { grid-area: own; }
-.own h2 { margin: 0 0 8px; font-size: 16px; font-weight: 700; }
-.own textarea { width: 100%; min-height: 70px; resize: vertical; font-family: var(--font-data); font-size: 13.5px; color: var(--ink); background: var(--bg); border: 1px solid var(--grid-strong); border-radius: 6px; padding: 8px 10px; }
-.own .sigrow { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; margin: 8px 0; font-size: 13.5px; }
-.numin { width: 80px; font-family: var(--font-data); font-size: 13.5px; text-align: right; color: var(--ink); background: var(--bg); border: 1px solid var(--grid-strong); border-radius: 6px; padding: 6px 8px; }
-.stats { margin: 10px 0 0; display: grid; gap: 4px; font-size: 14px; }
-.stats div { display: flex; justify-content: space-between; gap: 12px; border-bottom: 1px solid var(--grid); padding: 3px 0; }
-.stats dt { color: var(--muted); } .stats dd { margin: 0; font-family: var(--font-data); font-variant-numeric: tabular-nums; text-align: right; }
-.stats .big dd { font-size: 20px; color: var(--pos); }
-.ivrow { display: flex; flex-wrap: wrap; gap: 6px 14px; margin-top: 8px; font-size: 13px; }
+canvas.cv { display: block; width: 100%; aspect-ratio: 4 / 3.2; }
+@media (min-width: 900px) { canvas.cv { aspect-ratio: 16 / 11; } }
+.cmsg { margin: 8px 0 0; font-size: var(--ml-fs-small); color: var(--ml-ink-2); max-width: 72ch; text-wrap: pretty; }
+.ivrow { display: flex; flex-wrap: wrap; gap: 6px 16px; margin: 8px 0 0; font-size: var(--ml-fs-small); color: var(--ml-ink-2); }
 .ivrow .sw { display: inline-block; width: 22px; height: 0; border-top: 3px solid; vertical-align: middle; margin-right: 6px; }
+.ivrow .sw.thick { border-top-width: 5px; }
+.stats { margin: 10px 0 0; display: grid; gap: 4px; font-size: 14px; }
+.stats div { display: flex; justify-content: space-between; gap: 12px; border-bottom: 1px solid var(--ml-rule-soft); padding: 3px 0; }
+.stats dt { color: var(--ml-ink-2); } .stats dd { margin: 0; font-family: var(--ml-font-mono); font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap; }
+.stats .big dd { font-size: 22px; color: var(--ml-blue-text); }
+.own textarea { width: 100%; min-height: 70px; resize: vertical; font-family: var(--ml-font-mono); font-size: 13.5px; color: var(--ml-ink); background: var(--ml-surface); border: 1px solid var(--ml-rule); border-radius: var(--ml-radius); padding: 8px 10px; }
+.own .sigrow { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; margin: 8px 0; font-size: var(--ml-fs-small); }
+.numin { width: 80px; text-align: right; font-family: var(--ml-font-mono); }
+.formula { margin: 12px 0 0; font-family: var(--ml-font-mono); font-size: 13.5px; line-height: 1.9; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+.formula .t { white-space: nowrap; font-weight: 500; }
+.ml-explain p { margin: 8px 0 0; max-width: 68ch; text-wrap: pretty; }
+.ml-explain p.key { margin-top: 0; }
 </style>
 </head>
 <body>
-<main class="app">
-  <header class="head g4">
-    <a class="backlink" href="index.html">← Усі сторінки</a>
-    <p class="kicker">Оцінювання та залежність</p>
-    <div class="titlerow">
-      <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M13 3v18" stroke-dasharray="2 2.5"/><path d="M4 7h12M4 5v4M16 5v4M8 12h13M8 10v4M21 10v4M5 17h11M5 15v4M16 15v4"/></svg>
-      <h1>Довірчі інтервали для математичного сподівання</h1>
-    </div>
-    <p class="lead">Комп'ютер бере багато вибірок із сукупності, де математичне сподівання <span class="tex">μ</span> відоме, і для кожної будує довірчий інтервал. Дивіться, скільки інтервалів справді накриває <span class="tex">μ</span> і від чого залежить їхня ширина.</p>
+<main class="ml-app">
+  <header class="ml-masthead">
+    <a class="backlink ml-masthead__back" href="index.html">← Усі сторінки</a>
+    <p class="ml-masthead__kicker eyebrow">Оцінювання та залежність</p>
+    <h1>Довірчі інтервали для <em>математичного сподівання</em></h1>
+    <p class="ml-masthead__lead">Комп'ютер бере багато вибірок із сукупності, де математичне сподівання <span class="tex">μ</span> відоме, і для кожної будує довірчий інтервал. Дивіться, скільки інтервалів справді накриває <span class="tex">μ</span> і від чого залежить їхня ширина.</p>
   </header>
 
-  <section class="choose panel" aria-label="Налаштування">
-    <p class="eyebrow">Сукупність</p>
-    <div class="chips" id="chips"></div>
+  <section class="ml-controls ml-block" aria-labelledby="lbA">
+    <div class="ml-block__head"><span class="ml-block__tag" aria-hidden="true">A</span><span class="ml-block__label" id="lbA">Сукупність і налаштування</span></div>
+    <div class="ml-chips" id="chips"></div>
     <p class="srcnote" id="srcNote"></p>
     <div class="ctrl">
       <div class="row3">
-        <div class="fld"><label for="nRange">Обсяг вибірки n</label><div class="row"><input type="range" id="nRange" min="2" max="100" step="1" value="10"><output id="nOut" for="nRange">10</output></div></div>
-        <div class="fld"><span class="lbl" id="lvLbl" style="font-size:13px;color:var(--muted)">Рівень довіри</span>
-          <div class="seg" role="group" aria-labelledby="lvLbl" id="levels"></div></div>
-        <div class="fld"><span class="lbl" id="kLbl" style="font-size:13px;color:var(--muted)">Інтервалів у серії</span>
-          <div class="seg" role="group" aria-labelledby="kLbl" id="ks"></div></div>
+        <div class="ml-field"><label for="nRange">Обсяг вибірки n</label><div class="ml-field__row"><input type="range" id="nRange" min="2" max="100" step="1" value="10"><output id="nOut" for="nRange">10</output></div></div>
+        <div class="fld"><span class="lbl" id="lvLbl">Рівень довіри</span>
+          <div class="ml-seg" role="group" aria-labelledby="lvLbl" id="levels"></div></div>
+        <div class="fld"><span class="lbl" id="kLbl">Інтервалів у серії</span>
+          <div class="ml-seg" role="group" aria-labelledby="kLbl" id="ks"></div></div>
       </div>
       <div class="btnrow">
         <span class="lbl" id="mLbl">Метод</span>
-        <div class="seg" role="group" aria-labelledby="mLbl">
+        <div class="ml-seg" role="group" aria-labelledby="mLbl">
           <button type="button" id="mT" aria-pressed="true"><span class="tex">t</span>: <span class="tex">σ</span> невідома</button>
           <button type="button" id="mZ" aria-pressed="false"><span class="tex">z</span>: <span class="tex">σ</span> відома</button>
           <button type="button" id="mZs" aria-pressed="false"><span class="tex">z</span> із <span class="tex">s</span> (хибно)</button>
         </div>
       </div>
       <p class="jnote" id="mNote"></p>
-      <div class="btnrow">
-        <button type="button" class="btn primary" id="again">Нова серія</button>
-        <button type="button" class="btn" id="batch">+1 000 інтервалів без малювання</button>
-        <button type="button" class="btn" id="resetCnt">Скинути лічильник</button>
+      <div class="ml-btnrow">
+        <button type="button" class="ml-btn ml-btn--primary" id="again">Нова серія</button>
+        <button type="button" class="ml-btn" id="batch">+1 000 інтервалів без малювання</button>
+        <button type="button" class="ml-btn" id="resetCnt">Скинути лічильник</button>
       </div>
     </div>
   </section>
 
-  <section class="chart panel" aria-labelledby="chTitle">
-    <h2 id="chTitle">Серія довірчих інтервалів</h2>
-    <canvas id="cv" role="img" aria-label="Серія довірчих інтервалів"></canvas>
-    <p class="ivrow" id="legend"></p>
-    <p class="cmsg">Кожен рядок — довірчий інтервал за окремою вибіркою, точка — вибіркове середнє <span class="tex">x̄</span>. Вертикальна лінія — справжнє математичне сподівання <span class="tex">μ</span>. Інтервал, що виходить за межі графіка, позначено стрілкою.</p>
-  </section>
+  <div class="ml-main">
+    <section class="ml-chart" aria-labelledby="chTitle">
+      <h2 class="ml-chart__title" id="chTitle">Серія довірчих інтервалів</h2>
+      <canvas class="ml-canvas cv" id="cv" role="img" aria-label="Серія довірчих інтервалів"></canvas>
+      <p class="ivrow" id="legend"></p>
+      <p class="cmsg">Кожен рядок — довірчий інтервал за окремою вибіркою, точка — вибіркове середнє <span class="tex">x̄</span>. Вертикальна лінія — справжнє математичне сподівання <span class="tex">μ</span>. Інтервал, що виходить за межі графіка, позначено стрілкою.</p>
+    </section>
 
-  <div class="side">
-    <section class="result panel" aria-labelledby="rTitle">
-      <p class="eyebrow" id="rTitle">Результат</p>
+    <section class="own ml-block" aria-labelledby="oTitle">
+      <div class="ml-block__head"><span class="ml-block__tag" aria-hidden="true">B</span><span class="ml-block__label" id="oTitle">Інтервал за власними даними</span></div>
+      <label class="sr-only" for="dataTa">Список чисел</label>
+      <textarea id="dataTa" spellcheck="false" placeholder="наприклад: 4,1 5,3 6,2 5,8 4,9 5,5 6,0 5,1"></textarea>
+      <div class="sigrow"><label for="sigIn">Відома <span class="tex">σ</span> (необов'язково)</label><input class="ml-input numin" id="sigIn" type="text" inputmode="decimal" autocomplete="off" placeholder="—"></div>
+      <p class="cmsg" id="oMsg" style="margin-top:0">Числа через пробіл, крапку з комою чи новий рядок. Рівень довіри береться з налаштувань вище. Без <span class="tex">σ</span> рахується t-інтервал.</p>
+      <p class="formula" id="oOut"></p>
+    </section>
+  </div>
+
+  <div class="ml-side">
+    <section class="ml-result ml-block" aria-labelledby="rTitle">
+      <div class="ml-block__head"><span class="ml-block__tag" aria-hidden="true">C</span><span class="ml-block__label" id="rTitle">Результат</span></div>
       <dl class="stats">
         <div class="big"><dt>Ця серія накрила <span class="tex">μ</span></dt><dd id="rSet">—</dd></div>
-        <div><dt>Накопичено</dt><dd id="rAcc">—</dd></div>
-        <div><dt>Заявлений рівень довіри</dt><dd id="rLvl">—</dd></div>
+        <div><dt>Накопичено (симуляція)</dt><dd id="rAcc">—</dd></div>
+        <div><dt>Заявлений рівень довіри (теорія)</dt><dd id="rLvl">—</dd></div>
         <div><dt>Середня ширина інтервалу (серія)</dt><dd id="rW">—</dd></div>
         <div><dt>Орієнтовна 2·крит.·σ/√n</dt><dd id="rWT">—</dd></div>
       </dl>
       <p class="cmsg" id="rNote"></p>
     </section>
 
-    <section class="own panel" aria-labelledby="oTitle">
-      <h2 id="oTitle">Інтервал за власними даними</h2>
-      <label class="sr-only" for="dataTa">Список чисел</label>
-      <textarea id="dataTa" spellcheck="false" placeholder="наприклад: 4,1 5,3 6,2 5,8 4,9 5,5 6,0 5,1"></textarea>
-      <div class="sigrow"><label for="sigIn">Відома <span class="tex">σ</span> (необов'язково)</label><input class="numin" id="sigIn" type="text" inputmode="decimal" autocomplete="off" placeholder="—"></div>
-      <p class="cmsg" id="oMsg" style="margin-top:0">Числа через пробіл, крапку з комою чи новий рядок. Рівень довіри береться з налаштувань вище. Без <span class="tex">σ</span> рахується t-інтервал.</p>
-      <p class="formula" id="oOut"></p>
-    </section>
-
-    <section class="explain panel" aria-labelledby="eTitle">
-      <h2 id="eTitle">Що тут відбувається</h2>
+    <section class="ml-explain ml-block" aria-labelledby="eTitle">
+      <div class="ml-block__head"><span class="ml-block__tag" aria-hidden="true">D</span><span class="ml-block__label" id="eTitle">Що тут відбувається</span></div>
       <p class="key"><strong>Що означає «95 %».</strong> Це властивість методу: якщо багато разів брати вибірки й будувати інтервали, приблизно 95 % з них накриють <span class="tex">μ</span>&#8288;. Конкретний інтервал або накриває <span class="tex">μ</span>&#8288;, або ні. Не можна сказати, що в ньому <span class="tex">μ</span> «з імовірністю 95 %».</p>
-      <details>
+      <details class="ml-details">
         <summary>Докладніше: формули й пояснення</summary>
         <p><strong>Ширина.</strong> Більше n дає вужчий інтервал, приблизно як <span class="tex">1/√n</span>&#8288;. Вищий рівень довіри дає ширший інтервал: щоб рідше помилятися, інтервал має бути довшим.</p>
         <p><strong>Навіщо <span class="tex">t</span>&#8288;.</strong> Якщо <span class="tex">σ</span> невідома, її замінюють на <span class="tex">s</span>&#8288;. Тоді відношення вже не нормальне, і потрібен розподіл Стьюдента з <span class="tex">n − 1</span> ступенями свободи. Метод «<span class="tex">z</span> із <span class="tex">s</span>&#8288;» цього не враховує. При малих <span class="tex">n</span> він накриває <span class="tex">μ</span> рідше заявленого. Виберіть його й <span class="tex">n = 5</span>&#8288;, щоб побачити.</p>
@@ -230,10 +166,17 @@ tfoot td, tfoot th { font-weight: 700; border-top: 1px solid var(--grid-strong);
   var LEVELS = [0.8, 0.9, 0.95, 0.99], KS = [10, 20, 50, 100];
   var state = { src: "normal", n: 10, level: 0.95, K: 30, method: "t", total: 0, hits: 0, run: 0, seed: 2026, cur: null };
 
+  /* Заповнена частина доріжки повзунка */
+  function setFill(el) {
+    var lo = Number(el.min), hi = Number(el.max);
+    el.style.setProperty("--fill", (hi > lo ? (Number(el.value) - lo) / (hi - lo) * 100 : 0) + "%");
+  }
+  setFill($("nRange"));
+
   /* ---------- Елементи керування ---------- */
   var chipEls = {};
   SOURCES.forEach(function (s) {
-    var b = document.createElement("button"); b.type = "button"; b.className = "chip"; b.textContent = s.name; b.setAttribute("aria-pressed", "false");
+    var b = document.createElement("button"); b.type = "button"; b.className = "ml-chip"; b.textContent = s.name; b.setAttribute("aria-pressed", "false");
     b.addEventListener("click", function () { state.src = s.id; resetAndRun(); });
     $("chips").appendChild(b); chipEls[s.id] = b;
   });
@@ -248,7 +191,7 @@ tfoot td, tfoot th { font-weight: 700; border-top: 1px solid var(--grid-strong);
     b.addEventListener("click", function () { state.K = k; newSeries(true); });
     $("ks").appendChild(b); kEls[k] = b;
   });
-  $("nRange").addEventListener("input", function (e) { state.n = +e.target.value; $("nOut").textContent = String(state.n); resetAndRun(); });
+  $("nRange").addEventListener("input", function (e) { setFill(e.target); state.n = +e.target.value; $("nOut").textContent = String(state.n); resetAndRun(); });
   function setMethod(m) { state.method = m; resetAndRun(); }
   $("mT").addEventListener("click", function () { setMethod("t"); });
   $("mZ").addEventListener("click", function () { setMethod("z"); });
@@ -319,7 +262,7 @@ tfoot td, tfoot th { font-weight: 700; border-top: 1px solid var(--grid-strong);
   function halo(t, x, y, k) { ctx.lineJoin = "round"; ctx.lineWidth = 4; ctx.strokeStyle = k.panel; ctx.strokeText(t, x, y); ctx.fillText(t, x, y); }
   function draw() {
     if (!(W > 40 && H > 40) || !state.cur) return;
-    var k = { panel: cssVar("--panel"), ink: cssVar("--ink"), muted: cssVar("--muted"), grid: cssVar("--grid"), pos: cssVar("--pos"), neg: cssVar("--neg"), data: cssVar("--font-data") };
+    var k = { panel: cssVar("--ml-surface"), ink: cssVar("--ml-ink"), muted: cssVar("--ml-ink-2"), grid: cssVar("--ml-rule-soft"), pos: cssVar("--ml-data"), neg: cssVar("--ml-alert"), data: cssVar("--ml-font-mono") };
     var src = BY_ID[state.src], M = { l: 14, r: 14, t: 26, b: 26 }, PW = W - M.l - M.r, PH = H - M.t - M.b;
     var half = 3.4 * src.sigma / Math.sqrt(state.n), x0 = src.mu - half, x1 = src.mu + half;
     function px(v) { return M.l + (v - x0) / (x1 - x0) * PW; }
@@ -333,19 +276,19 @@ tfoot td, tfoot th { font-weight: 700; border-top: 1px solid var(--grid-strong);
     items.forEach(function (it, i) {
       var y = M.t + rowH * (i + 0.5), a = px(it.lo), b = px(it.hi), col = it.hit ? k.pos : k.neg;
       var ca = Math.max(M.l, a), cb = Math.min(W - M.r, b);
-      ctx.strokeStyle = col; ctx.fillStyle = col; ctx.lineWidth = lw; ctx.beginPath(); ctx.moveTo(ca, y); ctx.lineTo(cb, y); ctx.stroke();
+      ctx.strokeStyle = col; ctx.fillStyle = col; ctx.lineWidth = it.hit ? lw : lw * 1.6; ctx.beginPath(); ctx.moveTo(ca, y); ctx.lineTo(cb, y); ctx.stroke();
       if (a < M.l) { ctx.beginPath(); ctx.moveTo(M.l, y); ctx.lineTo(M.l + 6, y - 3.5); ctx.lineTo(M.l + 6, y + 3.5); ctx.closePath(); ctx.fill(); }
       if (b > W - M.r) { ctx.beginPath(); ctx.moveTo(W - M.r, y); ctx.lineTo(W - M.r - 6, y - 3.5); ctx.lineTo(W - M.r - 6, y + 3.5); ctx.closePath(); ctx.fill(); }
-      var mx = px(it.mean); if (mx >= M.l && mx <= W - M.r) { ctx.beginPath(); ctx.arc(mx, y, rr, 0, 7); ctx.fill(); }
+      var mx = px(it.mean); if (mx >= M.l && mx <= W - M.r) { ctx.beginPath(); ctx.arc(mx, y, rr, 0, 7); if (it.hit) ctx.fill(); else { ctx.save(); ctx.fillStyle = k.panel; ctx.fill(); ctx.restore(); ctx.lineWidth = Math.max(1.4, rr * 0.6); ctx.stroke(); } }
     });
     ctx.strokeStyle = k.ink; ctx.lineWidth = 1.6; ctx.setLineDash([5, 4]); ctx.beginPath(); ctx.moveTo(px(src.mu), M.t - 4); ctx.lineTo(px(src.mu), M.t + PH); ctx.stroke(); ctx.setLineDash([]);
     ctx.fillStyle = k.ink; ctx.font = "500 12px " + k.data; ctx.textAlign = "center"; ctx.textBaseline = "bottom"; halo("μ = " + f4(src.mu), px(src.mu), M.t - 6, k);
   }
   function renderLegend() {
     var el = $("legend"); el.textContent = "";
-    var k = { pos: cssVar("--pos"), neg: cssVar("--neg") };
-    [["накрив μ", k.pos], ["не накрив μ", k.neg]].forEach(function (it) {
-      var s = document.createElement("span"), sw = document.createElement("span"); sw.className = "sw"; sw.style.borderTopColor = it[1];
+    var k = { pos: cssVar("--ml-data"), neg: cssVar("--ml-alert") };
+    [["накрив μ (заповнена точка)", k.pos, ""], ["не накрив μ (порожня точка, товща лінія)", k.neg, " thick"]].forEach(function (it) {
+      var s = document.createElement("span"), sw = document.createElement("span"); sw.className = "sw" + it[2]; sw.style.borderTopColor = it[1];
       s.appendChild(sw); var lt = document.createElement("span"); Tex.text(lt, it[0]); s.appendChild(lt); el.appendChild(s);
     });
   }

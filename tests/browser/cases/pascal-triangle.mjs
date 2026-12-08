@@ -13,7 +13,7 @@ export default async function (h) {
     await p.goto(U("pascal-triangle.html"));
     await p.waitForTimeout(500);
     const info = await p.evaluate(() => ({ over: document.documentElement.scrollWidth - innerWidth, h1: document.querySelectorAll("h1").length,
-      open: document.querySelector("#eTitle ~ details").open }));
+      open: document.querySelector(".ml-explain details").open }));
     assert.ok(info.over <= 0, `${w}px: горизонтальне прокручування`);
     assert.equal(info.h1, 1); assert.equal(info.open, false, "«Докладніше» має бути згорнутим");
 

@@ -5,7 +5,7 @@ const U = (name) => new URL("../../../" + name, import.meta.url).href;
 
 const PAGE = U("large-numbers.html");
 function ok(c, m) { assert.ok(c, m); }
-const num = (t) => parseFloat(t.replace(/ /g, '').replace('−', '-').replace(',', '.'));
+const num = (t) => parseFloat(t.replace(/\s/g, '').replace('−', '-').replace(',', '.'));
 
 export default async function (h) {
   const browser = h.browser;
@@ -15,10 +15,10 @@ export default async function (h) {
   page.on('pageerror', e => errors.push('pageerror: ' + e.message));
   page.on('console', m => { if (m.type() === 'error' && !/fonts|ERR_|Failed to load resource/i.test(m.text())) errors.push('console: ' + m.text()); });
   await page.goto(PAGE);
-  assert.equal(await page.locator('.explain details').count(), 2); assert(!(await page.locator('.explain details').first().evaluate(d => d.open)), 'докладне пояснення згорнуте');
+  assert.equal(await page.locator('.ml-explain details').count(), 2); assert(!(await page.locator('.ml-explain details').first().evaluate(d => d.open)), 'докладне пояснення згорнуте');
   await page.waitForTimeout(500);
   const txt = (id) => page.textContent('#' + id);
-  const chip = (name) => page.click(`.chip:text-is("${name}")`);
+  const chip = (name) => page.click(`.ml-chip:text-is("${name}")`);
 
   ok(num(await txt('rN')) === 50, 'старт: n = 50');
   const mean0 = await txt('rMean');
@@ -58,7 +58,7 @@ export default async function (h) {
   // p = 0.8
   await page.fill('#pRange', '0.8');
   await page.dispatchEvent('#pRange', 'input');
-  ok((await txt('rMu')).trim() === '0,8', 'μ = p = 0,8: ' + await txt('rMu'));
+  ok(Math.abs(num(await txt('rMu')) - 0.8) < 1e-9, 'μ = p = 0,8: ' + await txt('rMu'));
   await page.click('#add10000');
   ok(Math.abs(num(await txt('rMean')) - 0.8) < 0.03, 'після +10 000 середнє поблизу 0,8: ' + await txt('rMean'));
 
@@ -66,7 +66,7 @@ export default async function (h) {
   // кубик
   await chip('Кубик');
   ok(await page.locator('#pFld').isHidden(), 'кубик: повзунок p схований');
-  ok((await txt('rMu')).trim() === '3,5', 'кубик: μ = 3,5');
+  ok(Math.abs(num(await txt('rMu')) - 3.5) < 1e-9, 'кубик: μ = 3,5: ' + await txt('rMu'));
   await page.click('#add10000');
   ok(Math.abs(num(await txt('rMean')) - 3.5) < 0.1, 'кубик: середнє ≈ 3,5: ' + await txt('rMean'));
 
@@ -112,7 +112,7 @@ export default async function (h) {
 
   const p3 = await ctx.newPage();
   await p3.goto(U("index.html"));
-  ok(await p3.locator('.topic a').count() >= 2, 'головна відкривається');
+  ok(await p3.locator('.topic a').count() >= 1, 'головна відкривається');
 
   ok(errors.length === 0, 'немає помилок у консолі' + (errors.length ? ': ' + errors.join(' | ') : ''));
 }

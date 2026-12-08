@@ -10,11 +10,11 @@ export default async function (h) {
     const p = await (await b.newContext({ viewport: vp, colorScheme: dark?'dark':'light' })).newPage();
     p.on('pageerror', e => errs.push(name+': '+String(e))); p.on('console', m => { if (m.type()==='error' && !/fonts|ERR_/.test(m.text())) errs.push(name+': '+m.text()); });
     await p.route(/fonts\.(googleapis|gstatic)/, r=>r.abort());
-    await p.goto(U("conditional.html")); await p.waitForSelector('#chips .chip');
-    assert.equal(await p.locator('#eTitle ~ details').count(), 1); assert(!(await p.locator('#eTitle ~ details').evaluate(d => d.open)), 'докладне пояснення згорнуте');
+    await p.goto(U("conditional.html")); await p.waitForSelector('#chips .ml-chip');
+    assert.equal(await p.locator('.ml-explain details').count(), 1); assert(!(await p.locator('.ml-explain details').evaluate(d => d.open)), 'докладне пояснення згорнуте');
     const rows = async () => p.evaluate(() => Object.fromEntries([...document.querySelectorAll('#rBody tr')].map(tr => [tr.children[0].textContent, tr.children[1].textContent])));
     const check = async l => { await p.waitForTimeout(50); const t = await p.evaluate(() => document.body.innerText); const m = t.match(/.{25}(NaN|undefined|null|Infinity).{15}/); if (m) bad.push(name+' '+l+': '+m[0].replace(/\n/g,' ')); };
-    const chip = i => p.locator('#chips .chip').nth(i).click();
+    const chip = i => p.locator('#chips .ml-chip').nth(i).click();
     if (name === 'desktop') {
       let r = await rows(); assert.equal(r['P(A | B)'], '0,75'); assert.equal(r['P(B | A)'], '0,6');
       assert(/залежні/.test(await p.textContent('#verdict')));

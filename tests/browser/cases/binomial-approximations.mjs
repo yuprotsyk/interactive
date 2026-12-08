@@ -11,8 +11,8 @@ export default async function (h) {
   p.on("pageerror", (e) => errors.push(String(e)));
   p.on("console", (m) => { if (m.type() === "error" && !/fonts|ERR_/.test(m.text())) errors.push(m.text()); });
   await p.goto(PAGE);
-  assert.equal(await p.locator('#xTitle ~ details').count(), 1); assert(!(await p.locator('#xTitle ~ details').evaluate(d => d.open)), 'докладне пояснення згорнуте');
-  await p.waitForSelector("#chips .chip");
+  assert.equal(await p.locator('.ml-explain details').count(), 1); assert(!(await p.locator('.ml-explain details').evaluate(d => d.open)), 'докладне пояснення згорнуте');
+  await p.waitForSelector("#chips .ml-chip");
 
   const q = () => p.evaluate(() => ({
     d: [...document.querySelectorAll(".qd")].map((e) => e.textContent),
@@ -36,15 +36,15 @@ export default async function (h) {
   assert.ok(err(s.rows[1]) < err(s.rows[2]), "з поправкою похибка менша");
 
   // приклади: рідкісна подія — Пуассон кращий; n = 100, p = 0,3 — нормальне краще
-  await p.click("#chips .chip:nth-child(2)");
+  await p.click("#chips .ml-chip:nth-child(2)");
   s = await q(); assert.match(s.verdict, /Пуассон наближає краще/);
-  await p.click("#chips .chip:nth-child(3)");
+  await p.click("#chips .ml-chip:nth-child(3)");
   s = await q(); assert.match(s.verdict, /Нормальне наближає краще/); assert.equal(s.n, "100");
-  await p.click("#chips .chip:nth-child(5)");
+  await p.click("#chips .ml-chip:nth-child(5)");
   s = await q(); assert.match(s.verdict, /Обидва наближення грубі/);
 
   // режим «λ = np»: при зміні n значення np лишається сталим
-  await p.click("#chips .chip:nth-child(4)");
+  await p.click("#chips .ml-chip:nth-child(4)");
   await p.click("#lockL");
   const lam0 = await p.evaluate(() => document.getElementById("derived").textContent);
   await p.fill("#nRange", "250"); await p.dispatchEvent("#nRange", "input");   // n ≈ 316, p = λ/n
@@ -54,7 +54,7 @@ export default async function (h) {
 
   // подія a ≤ X ≤ b: переставлення меж, вихід за межі n
   await p.click("#lockP");
-  await p.click("#chips .chip:nth-child(1)");
+  await p.click("#chips .ml-chip:nth-child(1)");
   await p.fill("#aIn", "30"); await p.fill("#bIn", "10");
   s = await q();
   await p.fill("#aIn", "-5"); await p.fill("#bIn", "999");
@@ -72,7 +72,7 @@ export default async function (h) {
   await p.click("#showN"); await p.click("#showP"); await p.click("#showN"); await p.click("#showP");
 
   // анімація: n зростає, потім зупинка
-  await p.click("#chips .chip:nth-child(5)");
+  await p.click("#chips .ml-chip:nth-child(5)");
   await p.click("#play");
   await p.waitForTimeout(500);
   const n1 = Number((await q()).n);

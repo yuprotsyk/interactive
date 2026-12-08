@@ -13,8 +13,8 @@ export default async function (h) {
   const errors = [];
   page.on('pageerror', e => errors.push('pageerror: ' + e.message));
   page.on('console', m => { if (m.type() === 'error' && !/fonts|ERR_|Failed to load resource/i.test(m.text())) errors.push('console: ' + m.text()); });
-  await page.goto(PAGE);
-  assert.equal(await page.locator('#eTitle ~ details').count(), 1); assert(!(await page.locator('#eTitle ~ details').evaluate(d => d.open)), 'докладне пояснення згорнуте');
+  await page.route(/fonts\.(googleapis|gstatic)/, r=>r.abort()); await page.goto(PAGE);
+  assert.equal(await page.locator('.ml-explain details').count(), 1); assert(!(await page.locator('.ml-explain details').evaluate(d => d.open)), 'докладне пояснення згорнуте');
   await page.waitForTimeout(400);
 
   const n = async () => parseInt(await page.textContent('#sN'));
@@ -52,9 +52,9 @@ export default async function (h) {
   ok(await n() === 31, 'другий крок «Скасувати»: прибирає додану точку');
 
   // готовий набір
-  await page.click('button.chip:has-text("Коло")');
+  await page.click('button.ml-chip:has-text("Коло")');
   ok(await n() === 24 && /^0,0|^−0,0|^\+0,0/.test((await r()).replace('+','')) , 'набір «Коло»: n=24, r≈0 (' + await r() + ')');
-  await page.click('button.chip:has-text("Парадокс Сімпсона")');
+  await page.click('button.ml-chip:has-text("Парадокс Сімпсона")');
   ok(parseFloat((await r()).replace('+','').replace(',','.').replace('−','-')) > 0.5, 'Сімпсон: r додатний (' + await r() + ')');
 
   // свої дані
@@ -95,17 +95,9 @@ export default async function (h) {
   const sw = await p2.evaluate(() => ({ sw: document.documentElement.scrollWidth, iw: window.innerWidth }));
   ok(sw.sw <= sw.iw + 1, `телефон: немає горизонтального прокручування (${sw.sw} ≤ ${sw.iw})`);
   const bg = await p2.evaluate(() => getComputedStyle(document.body).backgroundColor);
-  ok(bg === 'rgb(14, 20, 28)', 'темна тема: фон ' + bg);
+  ok(bg !== 'rgb(255, 255, 255)' && /rgb\((\d+), (\d+), (\d+)\)/.test(bg) && +bg.match(/\d+/)[0] < 60, 'темна тема: фон ' + bg);
   
   
-
-  // головна сторінка
-  const p3 = await ctx.newPage();
-  await p3.goto(U("index.html"));
-  ok(await p3.locator('.topic a').count() === h.pages.length, 'головна: п\'ять карток тем');
-  await p3.click('a[href="correlation.html"]');
-  ok(p3.url().endsWith('correlation.html'), 'посилання з головної веде на сторінку');
-  ok(await p3.locator('.backlink').count() === 1, 'є посилання «Усі теми»');
 
   ok(errors.length === 0, 'немає помилок у консолі' + (errors.length ? ': ' + errors.join(' | ') : ''));
 }

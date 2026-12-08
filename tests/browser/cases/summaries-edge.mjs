@@ -23,7 +23,7 @@ export default async function (h) {
   const b = h.browser; const errs = [];
   const mk = async url => { const p = await (await b.newContext({ viewport: {width:1280,height:900} })).newPage();
     p.on('pageerror', e => errs.push(String(e))); p.on('console', m => { if (m.type()==='error' && !/fonts|ERR_/.test(m.text())) errs.push(m.text()); });
-    await p.route(/fonts\.(googleapis|gstatic)/, r=>r.abort()); await p.goto(base+url); await p.waitForSelector('#chips .chip'); return p; };
+    await p.route(/fonts\.(googleapis|gstatic)/, r=>r.abort()); await p.goto(base+url); await p.waitForSelector('#chips .ml-chip'); return p; };
   // ---- дискретна
   let p = await mk('discrete-summaries.html');
   await p.click('details.list summary');
@@ -66,7 +66,7 @@ export default async function (h) {
   // n = 1 не допустимо, 'abc'
   await build('5'); assert(/хоча б два/.test(await p.textContent('#dMsg')));
   // підручник: усе узгоджено
-  await p.click('#chips .chip:nth-child(1)'); await inv(p, 'book', 50);
+  await p.click('#chips .ml-chip:nth-child(1)'); await inv(p, 'book', 50);
   assert(!(await p.locator('#boxWrap').isVisible()));
   assert.deepEqual(errs, []);
 }

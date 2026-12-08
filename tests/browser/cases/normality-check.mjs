@@ -13,10 +13,10 @@ export default async function (h) {
   page.on("pageerror", (e) => errors.push("pageerror: " + e.message));
   page.on("console", (m) => { if (m.type() === "error" && !/fonts|ERR_|Failed to load resource/i.test(m.text())) errors.push("console: " + m.text()); });
   await page.goto(PAGE);
-  assert.equal(await page.locator('#eTitle ~ details').count(), 1); assert(!(await page.locator('#eTitle ~ details').evaluate(d => d.open)), 'докладне пояснення згорнуте');
+  assert.equal(await page.locator('.ml-explain details').count(), 1); assert(!(await page.locator('.ml-explain details').evaluate(d => d.open)), 'докладне пояснення згорнуте');
   await page.waitForTimeout(400);
   const txt = (id) => page.textContent("#" + id);
-  const chip = (name) => page.click(`.chip:text-is("${name}")`);
+  const chip = (name) => page.click(`.ml-chip:text-is("${name}")`);
   const setRange = (id, v) => page.evaluate(([i, val]) => { const e = document.getElementById(i); e.value = val; e.dispatchEvent(new Event("input", { bubbles: true })); }, [id, v]);
 
   // початковий стан: усі показники обчислені, ступені свободи K − 3

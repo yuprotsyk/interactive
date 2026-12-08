@@ -15,10 +15,10 @@ export default async function (h) {
   page.on('pageerror', e => errors.push('pageerror: ' + e.message));
   page.on('console', m => { if (m.type() === 'error' && !/fonts|ERR_|Failed to load resource/i.test(m.text())) errors.push('console: ' + m.text()); });
   await page.goto(PAGE);
-  assert.equal(await page.locator('#eTitle ~ details').count(), 1); assert(!(await page.locator('#eTitle ~ details').evaluate(d => d.open)), 'докладне пояснення згорнуте');
+  assert.equal(await page.locator('.ml-explain details').count(), 1); assert(!(await page.locator('.ml-explain details').evaluate(d => d.open)), 'докладне пояснення згорнуте');
   await page.waitForTimeout(400);
   const txt = (id) => page.textContent('#' + id);
-  const chip = (name) => page.click(`.chip:text-is("${name}")`);
+  const chip = (name) => page.click(`.ml-chip:text-is("${name}")`);
 
   ok((await txt('title')).includes('Біноміальний розподіл B(20; 0,4)'), 'старт: ' + await txt('title'));
   ok(Math.abs(num(await txt('pval')) - 0.5956) < 1e-4, 'B(20; 0,4): P(X ≤ 8) = ' + await txt('pval') + ' (scipy 0,5956)');
@@ -96,7 +96,7 @@ export default async function (h) {
   const p2 = await c2.newPage();
   p2.on('pageerror', e => errors.push('pageerror(phone): ' + e.message));
   await p2.goto(PAGE); await p2.waitForTimeout(400);
-  await p2.click('.chip:text-is("Гіпергеометричний")');
+  await p2.click('.ml-chip:text-is("Гіпергеометричний")');
   const sw = await p2.evaluate(() => ({ sw: document.documentElement.scrollWidth, iw: window.innerWidth }));
   ok(sw.sw <= sw.iw + 1, `телефон: немає горизонтального прокручування (${sw.sw} ≤ ${sw.iw})`);
   

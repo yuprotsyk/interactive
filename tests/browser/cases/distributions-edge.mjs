@@ -8,8 +8,8 @@ export default async function (h) {
   const p = await (await b.newContext({ viewport: {width:1280,height:900} })).newPage();
   p.on('pageerror', e => errs.push(String(e))); p.on('console', m => { if (m.type()==='error' && !/fonts|ERR_/.test(m.text())) errs.push(m.text()); });
   await p.route(/fonts\.(googleapis|gstatic)/, r=>r.abort());
-  await p.goto(U("distributions.html")); await p.waitForSelector('#chipsDiscrete .chip');
-  const chips = await p.locator('#chipsDiscrete .chip, #chipsContinuous .chip').count();
+  await p.goto(U("distributions.html")); await p.waitForSelector('#chipsDiscrete .ml-chip');
+  const chips = await p.locator('#chipsDiscrete .ml-chip, #chipsContinuous .ml-chip').count();
   const check = async (label) => {
     await p.waitForTimeout(60);
     const t = await p.evaluate(() => document.body.innerText + ' ' + document.getElementById('plot').getAttribute('aria-label'));
@@ -18,7 +18,7 @@ export default async function (h) {
     if (isFinite(v) && (v < 0 || v > 1)) bad.push(label + ' pval ' + pv);
   };
   for (let i = 0; i < chips; i++) {
-    await p.locator('#chipsDiscrete .chip, #chipsContinuous .chip').nth(i).click();
+    await p.locator('#chipsDiscrete .ml-chip, #chipsContinuous .ml-chip').nth(i).click();
     const name = await p.textContent('#title'); await check(name);
     const n = await p.locator('#paramRows input[type=range]').count();
     for (let j = 0; j < n; j++) for (const which of ['min', 'max', 'mid']) {

@@ -16,7 +16,7 @@ export default async function (h) {
     const info = await p.evaluate(() => ({
       over: document.documentElement.scrollWidth - innerWidth,
       h1: document.querySelectorAll("h1").length,
-      open: document.querySelector("#eTitle ~ details").open,
+      open: document.querySelector(".ml-explain details").open,
       live: !!document.querySelector('[aria-live="polite"]')
     }));
     assert.ok(info.over <= 0, `шаблон ${w}px: горизонтальне прокручування`);

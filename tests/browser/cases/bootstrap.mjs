@@ -11,10 +11,11 @@ export default async function (h) {
     const p = await ctx.newPage();
     p.on("pageerror", (e) => errors.push(String(e)));
     p.on("console", (m) => { if (m.type() === "error" && !/fonts|ERR_/.test(m.text())) errors.push(m.text()); });
+    await p.route(/fonts\.(googleapis|gstatic)/, (r) => r.abort());
     await p.goto(U("bootstrap.html"));
     await p.waitForTimeout(500);
     const info = await p.evaluate(() => ({ over: document.documentElement.scrollWidth - innerWidth, h1: document.querySelectorAll("h1").length,
-      open: document.querySelector("#eTitle ~ details").open }));
+      open: document.querySelector(".ml-explain details").open }));
     assert.ok(info.over <= 0, `${w}px: горизонтальне прокручування`);
     assert.equal(info.h1, 1); assert.equal(info.open, false, "«Докладніше» має бути згорнутим");
 

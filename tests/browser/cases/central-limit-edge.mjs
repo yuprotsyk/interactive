@@ -9,12 +9,12 @@ export default async function (h) {
   const p = await (await b.newContext({ viewport: {width:1280,height:900} })).newPage();
   p.on('pageerror', e => errs.push(String(e))); p.on('console', m => { if (m.type()==='error' && !/fonts|ERR_/.test(m.text())) errs.push(m.text()); });
   await p.route(/fonts\.(googleapis|gstatic)/, r=>r.abort());
-  await p.goto(U("central-limit.html")); await p.waitForSelector('#chips .chip');
-  const n = await p.locator('#chips .chip').count();
+  await p.goto(U("central-limit.html")); await p.waitForSelector('#chips .ml-chip');
+  const n = await p.locator('#chips .ml-chip').count();
   const check = async l => { await p.waitForTimeout(80); const t = await p.evaluate(() => document.body.innerText); const m = t.match(/.{25}(NaN|undefined|null|Infinity).{15}/); if (m) bad.push(l+': '+m[0].replace(/\n/g,' ')); };
   const setn = v => p.evaluate(v=>{const r=document.getElementById('nRange');r.value=v;r.dispatchEvent(new Event('input',{bubbles:true}))},v);
   for (let i = 0; i < n; i++) {
-    await p.locator('#chips .chip').nth(i).click(); const nm = await p.locator('#chips .chip').nth(i).textContent();
+    await p.locator('#chips .ml-chip').nth(i).click(); const nm = await p.locator('#chips .ml-chip').nth(i).textContent();
     for (const st of ['#stMean','#stMed','#stMax']) { if (!(await p.locator(st).isEnabled())) continue; await p.click(st);
       for (const v of [1,2,30,100]) { await setn(v); for (const a of ['#add100','#add1000']) { await p.click(a); } await check(nm+st+' n='+v); } 
       if (await p.locator('#showNorm').isEnabled()) { await p.uncheck('#showNorm'); await check(nm+' nonorm'); await p.check('#showNorm'); } }

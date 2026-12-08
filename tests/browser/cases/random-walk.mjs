@@ -15,7 +15,7 @@ export default async function (h) {
   await page.waitForTimeout(500);
   const dd = (label) => page.evaluate((l) => { const t = [...document.querySelectorAll("#dl dt")].find((x) => x.textContent.indexOf(l) === 0); return t ? t.nextElementSibling.textContent : null; }, label);
   const setRange = (id, v) => page.evaluate(([i, val]) => { const e = document.getElementById(i); e.value = val; e.dispatchEvent(new Event("input", { bubbles: true })); }, [id, v]);
-  const chip = (name) => page.click(`.chip:text-is("${name}")`);
+  const chip = (name) => page.click(`.ml-chip:text-is("${name}")`);
   const nonEmpty = (id) => page.evaluate((i) => { const c = document.getElementById(i), d = c.getContext("2d").getImageData(0, 0, c.width, c.height).data, bg = [d[0], d[1], d[2]]; for (let k = 0; k < d.length; k += 4) if (d[k] !== bg[0] || d[k + 1] !== bg[1] || d[k + 2] !== bg[2]) return true; return false; }, id);
 
   // траєкторії: теорія для n = 100, p = 0,5
@@ -25,7 +25,7 @@ export default async function (h) {
   ok(Math.abs(num(await dd("P(Sₙ = 0)")) - 0.0796) < 1e-4, "P(S₁₀₀ = 0) = 0,0796");
   ok(await nonEmpty("c1") && await nonEmpty("c2"), "обидва графіки намальовано");
   ok(Math.abs(num(await dd("У межах ±2 стандартних відхилень, теорія")) - 0.9648) < 1e-4, "P(|S₁₀₀| ≤ 20) = 0,9648");
-  ok(await page.locator("#eTitle ~ details").count() === 1 && !(await page.locator("#eTitle ~ details").evaluate((d) => d.open)), "докладне пояснення згорнуте");
+  ok(await page.locator(".ml-explain details").count() === 1 && !(await page.locator(".ml-explain details").evaluate((d) => d.open)), "докладне пояснення згорнуте");
   ok(await page.locator("p[data-modes=ruin]").isHidden() && await page.locator("p[data-modes=paths]").first().evaluate((e) => !e.hidden), "пояснення відповідає темі");
   await setRange("nRange", "400"); await setRange("pRange", "0.6");
   ok(Math.abs(num(await dd("Математичне сподівання")) - 80) < 1e-9, "E(S₄₀₀) = 80 при p = 0,6");
@@ -42,7 +42,7 @@ export default async function (h) {
   await setRange("pRange", "0.45");
   ok(Math.abs(num(await dd("P(розорення)")) - 0.8815) < 1e-4, "p = 0,45: розорення 0,8815");
   ok(Math.abs(num((await dd("Очікувана тривалість")).replace(" раундів", "")) - 76.3) < 0.06, "p = 0,45: тривалість 76,3");
-  await page.click('.btn:text-is("+1 000 ігор")');
+  await page.click('.ml-btn:text-is("+1 000 ігор")');
   ok(num(await dd("Зіграно ігор")) >= 1001, "зіграно понад 1000 ігор");
   ok(Math.abs(num(await dd("Частка розорень")) - 0.8815) < 0.05, "симуляція близька до теорії");
   ok(await page.locator("#sec2").isHidden(), "для розорення другого графіка немає");
@@ -54,7 +54,7 @@ export default async function (h) {
   ok(await page.locator("#pFld").isHidden(), "p не змінюється: монетка чесна");
   ok(Math.abs(num(await dd("Теорія: частка між 0,4 і 0,6")) - 0.1398) < 1e-4, "теорія: 0,1398");
   ok(Math.abs(num(await dd("Теорія: менше 0,1")) - 0.3972) < 1e-4, "теорія: 0,3972");
-  await page.click('.btn:text-is("+1 000 траєкторій")');
+  await page.click('.ml-btn:text-is("+1 000 траєкторій")');
   ok(num(await dd("Змодельовано траєкторій")) >= 1001, "зіграно понад 1000 траєкторій");
   ok(Math.abs(num(await dd("Симуляція: менше 0,1")) - 0.3972) < 0.06, "симуляція біля 0,3972");
   ok(await nonEmpty("c2"), "гістограму намальовано");
@@ -67,7 +67,7 @@ export default async function (h) {
   ok((await dd("Вибіркове стандартне відхилення за ними")) === "—", "одна траєкторія: вибіркового відхилення немає");
   await chip("Розорення гравця");
   await setRange("aRange", "50"); await setRange("bRange", "50");
-  await page.click('.btn:text-is("+1 000 ігор")');
+  await page.click('.ml-btn:text-is("+1 000 ігор")');
   ok(Math.abs(num(await dd("P(розорення)")) - 0.9999) < 1e-3 || num(await dd("P(розорення)")) > 0.99, "p = 0,3, a = b = 50: розорення майже певне");
   ok(num(await dd("Зіграно ігор")) >= 1001, "екстремальна гра завершується");
 

@@ -12,10 +12,10 @@ export default async function (h) {
   page.on("pageerror", (e) => errors.push("pageerror: " + e.message));
   page.on("console", (m) => { if (m.type() === "error" && !/fonts|ERR_|Failed to load resource/i.test(m.text())) errors.push("console: " + m.text()); });
   await page.goto(PAGE);
-  assert.equal(await page.locator('#eTitle ~ details').count(), 1); assert(!(await page.locator('#eTitle ~ details').evaluate(d => d.open)), 'докладне пояснення згорнуте');
+  assert.equal(await page.locator('.ml-explain details').count(), 1); assert(!(await page.locator('.ml-explain details').evaluate(d => d.open)), 'докладне пояснення згорнуте');
   await page.waitForTimeout(400);
   const txt = (id) => page.textContent("#" + id);
-  const chip = (name) => page.click(`.chip:text-is("${name}")`);
+  const chip = (name) => page.click(`.ml-chip:text-is("${name}")`);
   const setRange = (id, v) => page.evaluate(([i, val]) => { const e = document.getElementById(i); e.value = val; e.dispatchEvent(new Event("input", { bubbles: true })); }, [id, v]);
 
   ok(digits(await txt("rCount")) === "720", "призові місця A(10,3) = 720");
@@ -39,21 +39,21 @@ export default async function (h) {
   ok(/7,15·10⁻⁸/.test(await txt("probTab")), "ймовірність джекпота 7,15·10⁻⁸");
   ok(/0,0177/.test(await txt("viz")), "рівно три номери: 0,0177");
   ok(await page.locator("#rowSec").isVisible(), "для сполучень ряд Паскаля видно");
-  await page.click("#viz .btn:text-is(\"Випадковий квиток\")");
-  await page.click("#viz .btn:text-is(\"+1 000\")");
+  await page.click("#viz .ml-btn:text-is(\"Випадковий квиток\")");
+  await page.click("#viz .ml-btn:text-is(\"+1 000\")");
   ok(/Тиражів проведено: 1\s000/.test((await txt("viz")).replace(/\u00a0/g, " ")), "1 000 тиражів");
   ok((await page.locator("#viz .vz-grid button[aria-pressed=true]").count()) === 6, "обрано 6 номерів");
-  await page.click("#viz .btn:text-is(\"Тираж\")");
+  await page.click("#viz .ml-btn:text-is(\"Тираж\")");
   ok((await page.locator("#viz .vz-grid button.drawn").count()) === 6, "у тиражі виділено 6 номерів");
 
   // клітинки: Призові місця, крок і вибір з пулу
   await chip("Призові місця");
   await page.click("#viz .vz-pool button:text-is(\"C\")");
-  await page.click("#viz .btn:text-is(\"Крок\")");
+  await page.click("#viz .ml-btn:text-is(\"Крок\")");
   ok((await page.locator("#viz .vz-cell.filled").count()) === 2, "заповнено дві клітинки");
   ok(/10 · 9 = 90/.test(await txt("viz")), "добуток початків 10 · 9 = 90");
   ok(await page.locator("#viz .vz-pool button:text-is(\"C\")").isDisabled(), "використаний елемент недоступний");
-  await page.click("#viz .btn:text-is(\"Заповнити випадково\")");
+  await page.click("#viz .ml-btn:text-is(\"Заповнити випадково\")");
   ok(/Розміщення: /.test(await txt("vizMsg")), "після заповнення є підсумок");
 
   // сполучення: набір дає k! впорядкувань
@@ -83,12 +83,12 @@ export default async function (h) {
   await setRange("nRange", "6");
   ok(digits(await txt("rCount")) === "120", "(6−1)! = 120");
 
-  await page.click("#viz .btn:text-is(\"Повернути стіл на одне місце\")");
+  await page.click("#viz .ml-btn:text-is(\"Повернути стіл на одне місце\")");
   ok(/720 \/ 6 = 120/.test((await txt("viz")).replace(/\u00a0/g, " ")), "поворот: 720 / 6 = 120");
 
   await chip("Анаграми слова");
   ok(/24 разів/.test(await txt("viz")), "МАТЕМАТИКА: кожне слово 24 рази");
-  await page.click("#viz .btn:text-is(\"Переставити однакові літери між собою\")");
+  await page.click("#viz .ml-btn:text-is(\"Переставити однакові літери між собою\")");
   ok(digits(await txt("rCount")) === "151200", "МАТЕМАТИКА: 151 200");
   await page.fill("#wordInp", "ананас");
   ok(digits(await txt("rCount")) === "60", "АНАНАС: 6!/(3!·2!) = 60");
@@ -99,7 +99,7 @@ export default async function (h) {
   ok(await page.locator("#nFld").isHidden(), "для днів народження повзунка n немає: завжди 365");
   ok(/P\(збіг\) = 1 − A\(365, 23\)/.test(await txt("probF")), "формула ймовірності збігу");
   ok(await page.locator("#rowSec").isVisible(), "для днів народження крива ймовірності");
-  await page.click("#viz .btn:text-is(\"+1 000 груп\")");
+  await page.click("#viz .ml-btn:text-is(\"+1 000 груп\")");
   ok(/Груп: 1\s000/.test((await txt("viz")).replace(/\u00a0/g, " ")), "1 000 груп");
   ok(await page.locator("#vars").isHidden(), "перелік не показується для величезних чисел");
 

@@ -12,8 +12,8 @@ export default async function (h) {
     p.on('pageerror', e => errs.push(name+': '+String(e)));
     p.on('console', m => { if (m.type()==='error' && !/fonts|ERR_/.test(m.text())) errs.push(name+': '+m.text()); });
     await p.route(/fonts\.(googleapis|gstatic)/, r=>r.abort());
-    await p.goto(url); await p.waitForSelector('#chips .chip');
-    assert.equal(await p.locator('#eTitle ~ details').count(), 1); assert(!(await p.locator('#eTitle ~ details').evaluate(d => d.open)), 'докладне пояснення згорнуте');
+    await p.goto(url); await p.waitForSelector('#chips .ml-chip');
+    assert.equal(await p.locator('.ml-explain details').count(), 1); assert(!(await p.locator('.ml-explain details').evaluate(d => d.open)), 'докладне пояснення згорнуте');
     const rows = async () => p.evaluate(() => Object.fromEntries([...document.querySelectorAll('#rBody tr')].map(tr => [tr.children[0].textContent, [...tr.children].slice(1).map(c=>c.textContent)])));
     let r = await rows();
     if (name==='desktop') {
@@ -21,14 +21,14 @@ export default async function (h) {
       assert.equal(num(r['Медіана Me'][0]),28); assert.equal(num(r['Вибіркове середнє x̄'][0]),27);
       assert.equal(await p.locator('#sBody tr.hl-mode').count(),1);
       // дві вершини
-      await p.click('#chips .chip:nth-child(4)');
+      await p.click('#chips .ml-chip:nth-child(4)');
       r = await rows(); assert(/;/.test(r['Мода Mo'][0]), r['Мода Mo'][0]);
       assert(/Кілька/.test(await p.textContent('#warns')));
       // однакові
-      await p.click('#chips .chip:nth-child(6)');
+      await p.click('#chips .ml-chip:nth-child(6)');
       assert(/немає/.test((await rows())['Мода Mo'][0]));
       // зріст (виміри): порівняння
-      await p.click('#chips .chip:nth-child(2)');
+      await p.click('#chips .ml-chip:nth-child(2)');
       r = await rows(); assert.equal(r['Мода Mo'].length,2);
       assert(Math.abs(num(r['Вибіркове середнє x̄'][0])-num(r['Вибіркове середнє x̄'][1]))<1.5, JSON.stringify(r['Вибіркове середнє x̄']));
       // зміна h з вимірів
@@ -40,10 +40,10 @@ export default async function (h) {
       assert((await rows())['Мода Mo'].length===1);
       await p.click('#undoBtn');
       // зарплати
-      await p.click('#chips .chip:nth-child(3)');
+      await p.click('#chips .ml-chip:nth-child(3)');
       r = await rows(); assert(num(r['Вибіркове середнє x̄'][0]) > num(r['Медіана Me'][0]));
       // підручник + drag
-      await p.click('#chips .chip:nth-child(1)');
+      await p.click('#chips .ml-chip:nth-child(1)');
       const bx = await p.locator('#cv').boundingBox();
       await p.mouse.click(bx.x+bx.width*0.5, bx.y+bx.height*0.4);
       // кількість інтервалів

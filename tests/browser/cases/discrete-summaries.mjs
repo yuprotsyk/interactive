@@ -11,8 +11,8 @@ export default async function (h) {
     const p = await (await b.newContext({ viewport: vp, colorScheme: dark?'dark':'light' })).newPage();
     p.on('pageerror', e => errs.push(name+': '+String(e)));
     p.on('console', m => { if (m.type()==='error' && !/fonts|ERR_/.test(m.text())) errs.push(name+': '+m.text()); });
-    await p.route(/fonts\.(googleapis|gstatic)/, r=>r.abort()); await p.goto(url); await p.waitForSelector('#chips .chip');
-    assert.equal(await p.locator('#eTitle ~ details').count(), 1); assert(!(await p.locator('#eTitle ~ details').evaluate(d => d.open)), 'докладне пояснення згорнуте');
+    await p.route(/fonts\.(googleapis|gstatic)/, r=>r.abort()); await p.goto(url); await p.waitForSelector('#chips .ml-chip');
+    assert.equal(await p.locator('.ml-explain details').count(), 1); assert(!(await p.locator('.ml-explain details').evaluate(d => d.open)), 'докладне пояснення згорнуте');
     const rows = async () => p.evaluate(() => Object.fromEntries([...document.querySelectorAll('#rBody tr')].map(tr => [tr.children[0].textContent, tr.children[1].textContent])));
     let r = await rows();
     if (name==='desktop') {
@@ -24,11 +24,11 @@ export default async function (h) {
       await p.click('#undoBtn');
       assert.equal((await rows())['Мода Mo'],'8');
       // дві вершини
-      await p.click('#chips .chip:nth-child(4)');
+      await p.click('#chips .ml-chip:nth-child(4)');
       assert.equal((await rows())['Мода Mo'],'3; 10');
       assert(/Кілька мод/.test(await p.textContent('#warns')));
       // однакові частоти
-      await p.click('#chips .chip:nth-child(6)');
+      await p.click('#chips .ml-chip:nth-child(6)');
       assert(/немає/.test((await rows())['Мода Mo']));
       // список
       await p.click('details.list summary');
@@ -38,7 +38,7 @@ export default async function (h) {
       r = await rows(); assert.equal(r['Мода Mo'],'3'); assert.equal(r['Медіана Me'],'3');
       assert(/Потенційні викиди/.test(await p.textContent('#warns')));
       // клацання по стовпчику
-      await p.click('#chips .chip:nth-child(1)');
+      await p.click('#chips .ml-chip:nth-child(1)');
       const box = await p.locator('#cv').boundingBox();
       await p.mouse.click(box.x+box.width*0.5, box.y+box.height*0.3);
       assert((await rows())['Мода Mo']!==undefined);
@@ -48,7 +48,7 @@ export default async function (h) {
       await p.fill('#hiIn','5'); await p.dispatchEvent('#hiIn','change');
       assert(/мають входити/.test(await p.textContent('#dMsg')));
       // n-1
-      await p.click('#chips .chip:nth-child(1)'); await p.click('#dd1');
+      await p.click('#chips .ml-chip:nth-child(1)'); await p.click('#dd1');
       assert(/n − 1/.test(Object.keys(await rows()).join('|')));
       await p.check('#showSd');
     }

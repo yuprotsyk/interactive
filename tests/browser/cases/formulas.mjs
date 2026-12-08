@@ -29,7 +29,7 @@ export default async function (h) {
   let a = await tex(p, "#formula");
   assert.ok(a.length >= 4, "розрахунок Байєса має кілька рядків-формул");
   assert.ok(a.some((t) => t.includes("\\mid")), "умовна ймовірність записана як P(A∣B)");
-  await p.click("#chips .chip:nth-child(2)");
+  await p.click("#chips .ml-chip:nth-child(2)");
   await settled(p);
   assert.deepEqual((await state(p)).err, []);
   assert.equal((await state(p)).ok, (await state(p)).total, "bayes: усі формули намальовано після зміни");

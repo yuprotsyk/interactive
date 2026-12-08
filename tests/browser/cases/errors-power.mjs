@@ -13,15 +13,15 @@ export default async function (h) {
   page.on("console", (m) => { if (m.type() === "error" && !/fonts|ERR_|Failed to load resource/i.test(m.text())) errors.push("console: " + m.text()); });
   await page.goto(PAGE);
   await page.waitForTimeout(400);
-  assert.equal(await page.locator("#eTitle ~ details").count(), 1);
-  assert(!(await page.locator("#eTitle ~ details").evaluate((d) => d.open)), "докладне пояснення згорнуте");
+  assert.equal(await page.locator(".ml-explain details").count(), 1);
+  assert(!(await page.locator(".ml-explain details").evaluate((d) => d.open)), "докладне пояснення згорнуте");
   const txt = (id) => page.textContent("#" + id);
   const rd = async (label) => page.evaluate((l) => {
     const dt = [...document.querySelectorAll("#rd dt")].find((x) => x.textContent.startsWith(l));
     return dt ? dt.nextElementSibling.textContent : null;
   }, label);
   const setRange = (id, v) => page.evaluate(([i, val]) => { const r = document.getElementById(i); r.value = String(val); r.dispatchEvent(new Event("input")); }, [id, v]);
-  const chip = (name) => page.click(`.chip:text-is("${name}")`);
+  const chip = (name) => page.click(`.ml-chip:text-is("${name}")`);
 
   // «Малий ефект»: μ = 103, μ₀ = 100, σ = 15, n = 25, α = 0,05, права: λ = 1, потужність = 1 − Φ(1,645 − 1) = 0,2595
   near(num(await txt("rVal")), 0.2595, 1e-4, "потужність");

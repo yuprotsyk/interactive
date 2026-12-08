@@ -11,13 +11,13 @@ export default async function (h) {
     const p = await (await b.newContext({ viewport: vp, colorScheme: dark?'dark':'light' })).newPage();
     p.on('pageerror', e => errs.push(String(e)));
     p.on('console', m => { if (m.type()==='error' && !/fonts|ERR_/.test(m.text())) errs.push(m.text()); });
-    await p.goto(url); await p.waitForSelector('#chips .chip');
+    await p.goto(url); await p.waitForSelector('#chips .ml-chip');
     if (name==='desktop') {
-      assert(Math.abs(num(await p.textContent('#rVal'))-0.55)<1e-9); await p.click('#chips .chip:nth-child(2)'); assert(Math.abs(num(await p.textContent('#rVal'))-0.145)<1e-9);
+      assert(Math.abs(num(await p.textContent('#rVal'))-0.55)<1e-9); await p.click('#chips .ml-chip:nth-child(2)'); assert(Math.abs(num(await p.textContent('#rVal'))-0.145)<1e-9);
       assert.equal(await p.locator('#hrows .hrow').count(), 3);
-      assert.equal(await p.locator('#eTitle ~ details').count(), 1); assert(!(await p.locator('#eTitle ~ details').evaluate(d => d.open)), 'докладне пояснення згорнуте');
+      assert.equal(await p.locator('.ml-explain details').count(), 1); assert(!(await p.locator('.ml-explain details').evaluate(d => d.open)), 'докладне пояснення згорнуте');
       // preset 2
-      await p.click('#chips .chip:nth-child(1)');
+      await p.click('#chips .ml-chip:nth-child(1)');
       assert(Math.abs(num(await p.textContent('#rVal'))-0.55)<1e-9);
       assert.equal(await p.locator('#hrows .hrow').count(), 2);
       // slider prior1 -> 1.0 : sum stays 1, P(A)=0.3
@@ -34,9 +34,9 @@ export default async function (h) {
       }
       await p.click('#vTree'); assert.equal(await p.getAttribute('#vTree','aria-pressed'),'true');
       assert((await p.textContent('#chTitle')).includes('Дерево'));
-      for (const c of [1,2,3]) { await p.click(`#chips .chip:nth-child(${c})`); await p.click('#vSq'); await p.click('#vTree'); }
+      for (const c of [1,2,3]) { await p.click(`#chips .ml-chip:nth-child(${c})`); await p.click('#vSq'); await p.click('#vTree'); }
       
-      await p.click('#vSq'); await p.click('#chips .chip:nth-child(1)');
+      await p.click('#vSq'); await p.click('#chips .ml-chip:nth-child(1)');
       
     }
     if (name==='phone') {

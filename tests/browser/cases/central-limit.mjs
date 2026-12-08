@@ -14,15 +14,15 @@ export default async function (h) {
     p.on('console', m => { if (m.type()==='error' && !/fonts|ERR_/.test(m.text())) errs.push(m.text()); });
     p.on('pageerror', e => errs.push(String(e)));
     await p.goto(url);
-    assert.equal(await p.locator('.explain details').count(), 2); assert(!(await p.locator('.explain details').first().evaluate(d => d.open)), 'докладне пояснення згорнуте');
-    await p.waitForSelector('#chips .chip');
+    assert.equal(await p.locator('.ml-explain details').count(), 2); assert(!(await p.locator('.ml-explain details').first().evaluate(d => d.open)), 'докладне пояснення згорнуте');
+    await p.waitForSelector('#chips .ml-chip');
     if (name==='desktop') {
       // n=1: SD ~ sigma
       await p.click('#add1000');
       let sd = num(await p.textContent('#rSd')), th = num(await p.textContent('#rSdT'));
       assert(Math.abs(sd/th-1) < 0.08, 'n=1 sd '+sd+' '+th);
       // exponential, n=30
-      await p.click('#chips .chip:nth-child(2)');
+      await p.click('#chips .ml-chip:nth-child(2)');
       await p.evaluate(() => { const r=document.getElementById('nRange'); r.value=30; r.dispatchEvent(new Event('input',{bubbles:true})); });
       await p.click('#add1000'); await p.click('#add1000');
       sd = num(await p.textContent('#rSd')); th = num(await p.textContent('#rSdT'));
@@ -32,12 +32,12 @@ export default async function (h) {
       const inn = num(await p.textContent('#rIn'));
       assert(inn>92 && inn<97, 'in '+inn);
       // coin discrete n=50
-      await p.click('#chips .chip:nth-child(5)');
+      await p.click('#chips .ml-chip:nth-child(5)');
       await p.evaluate(() => { const r=document.getElementById('nRange'); r.value=50; r.dispatchEvent(new Event('input',{bubbles:true})); });
       await p.click('#add1000');
       assert(await p.isEnabled('#stMax'));
       // cauchy
-      await p.click('#chips .chip:nth-child(6)');
+      await p.click('#chips .ml-chip:nth-child(6)');
       assert(await p.isDisabled('#stMax'), 'max disabled');
       assert(await p.isHidden('#expMain') && await p.isVisible('#expCauchy'));
       assert((await p.textContent('#rSd')).trim()==='—');
@@ -46,7 +46,7 @@ export default async function (h) {
       assert(await p.isVisible('#expMed'));
       sd = num(await p.textContent('#rSd')); assert(sd < 1, 'cauchy median sd '+sd);
       // max on uniform
-      await p.click('#chips .chip:nth-child(1)'); await p.click('#stMax');
+      await p.click('#chips .ml-chip:nth-child(1)'); await p.click('#stMax');
       assert(await p.isVisible('#expMax') && await p.isHidden('#showNorm') === false);
       assert(await p.isDisabled('#showNorm'));
       // table
@@ -61,11 +61,11 @@ export default async function (h) {
     if (name==='phone') {
       const sw = await p.evaluate(() => document.documentElement.scrollWidth);
       assert(sw <= 390, 'hscroll '+sw);
-      await p.click('#chips .chip:nth-child(2)');
+      await p.click('#chips .ml-chip:nth-child(2)');
       await p.evaluate(() => { const r=document.getElementById('nRange'); r.value=10; r.dispatchEvent(new Event('input',{bubbles:true})); });
       
     }
-    if (name==='dark') { await p.click('#chips .chip:nth-child(3)');  }
+    if (name==='dark') { await p.click('#chips .ml-chip:nth-child(3)');  }
     await ctx.close();
   }
   assert.deepEqual(errs, []);

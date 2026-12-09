@@ -1,0 +1,547 @@
+<!doctype html>
+<html lang="uk" data-ui="mathlab">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Метод максимальної правдоподібності | Ймовірність і статистика</title>
+<meta name="description" content="Метод максимальної правдоподібності: функція правдоподібності, оцінка θ̂, інформація Фішера й інтервал Вальда для розподілів Бернуллі, Пуассона, показникового, нормального й рівномірного; симуляція розподілу оцінки.">
+<!-- seo:start -->
+<link rel="canonical" href="https://yuprotsyk.github.io/interactive/maximum-likelihood.html">
+<meta property="og:type" content="article">
+<meta property="og:locale" content="uk_UA">
+<meta property="og:site_name" content="Ймовірність і статистика">
+<meta property="og:title" content="Метод максимальної правдоподібності | Ймовірність і статистика">
+<meta property="og:description" content="Метод максимальної правдоподібності: функція правдоподібності, оцінка θ̂, інформація Фішера й інтервал Вальда для розподілів Бернуллі, Пуассона, показникового, нормального й рівномірного; симуляція розподілу оцінки.">
+<meta property="og:url" content="https://yuprotsyk.github.io/interactive/maximum-likelihood.html">
+<!-- seo:end -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&family=Source+Serif+4:ital,wght@0,400;1,400&display=swap">
+<link rel="stylesheet" href="common.css">
+<link rel="stylesheet" href="mathlab-tokens.css">
+<link rel="stylesheet" href="mathlab-themes.css">
+<link rel="stylesheet" href="mathlab-typography.css">
+<link rel="stylesheet" href="mathlab-components.css">
+<style>
+/* Лише те, чого немає в mathlab-*.css.
+   Колір: вибірка й розподіл оцінки в серії це дані симуляції (синій); модель і ℓ(θ) це теорія (чорнило);
+   θ̂, наближення Вальда й асимптотичний розподіл це наближення (охра). Колір не єдиний носій:
+   лінії відрізняються стилем (суцільна, пунктир), а точки й стовпчики формою. */
+[hidden] { display: none !important; }
+.ml-app { grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 900px) { .ml-app { grid-template-columns: minmax(0, 1fr) 360px; } }
+.statement { margin: 10px 0 0; font-size: 15px; max-width: 72ch; text-wrap: pretty; }
+.note, .cmsg { margin: 10px 0 0; font-size: var(--ml-fs-small); color: var(--ml-ink-2); max-width: 72ch; text-wrap: pretty; }
+canvas.cv { display: block; width: 100%; }
+#c1 { aspect-ratio: 16 / 8; min-height: 170px; max-height: 38vh; }
+#c2 { aspect-ratio: 16 / 8; min-height: 170px; max-height: 40vh; }
+#c3 { aspect-ratio: 16 / 8; min-height: 170px; max-height: 40vh; }
+.legend { margin: 8px 0 0; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; font-size: var(--ml-fs-small); color: var(--ml-ink-2); }
+.legend .sw { display: inline-block; width: 22px; height: 0; vertical-align: middle; margin-right: 6px; }
+.legend .sw.bar { width: 14px; height: 12px; border-radius: 2px; background: var(--ml-data); vertical-align: -1px; }
+.legend .sw.model { border-top: 3px solid var(--ml-ink); }
+.legend .sw.hat { border-top: 2px dashed var(--ml-bound); }
+.legend .sw.band { height: 12px; background: var(--ml-bound); opacity: .25; vertical-align: -1px; }
+.legend .sw.dot { width: 10px; height: 10px; border-radius: 50%; background: var(--ml-bound); vertical-align: -1px; }
+.legend .sw.true { border-top: 2px dashed var(--ml-ink); }
+.legend .sw.trial { width: 10px; height: 10px; border-radius: 50%; border: 2px solid var(--ml-ink); vertical-align: -1px; }
+.legend .sw.mean { width: 0; height: 0; border-left: 6px solid transparent; border-right: 6px solid transparent; border-top: 10px solid var(--ml-data); vertical-align: -1px; }
+.rd { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 14px; margin: 10px 0 0; }
+.rd dt { font-size: var(--ml-fs-caption); color: var(--ml-ink-2); }
+.rd dd { margin: 0; font-family: var(--ml-font-mono); font-size: 17px; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.rd .wide { grid-column: 1 / -1; }
+.rd .big dd { font-size: clamp(24px, 6.5vw, 30px); color: var(--ml-ochre-text); }
+.tbl { margin-top: 12px; }
+.tbl h3 { margin: 0 0 6px; font-size: var(--ml-fs-small); font-weight: 500; color: var(--ml-ink-2); }
+.tbl .ml-table-wrap { max-height: none; }
+.tbl .ml-table th[scope="row"] { text-align: left; white-space: normal; font-weight: 400; font-family: var(--ml-font-body); }
+.warn { margin: 10px 0 0; font-size: var(--ml-fs-small); color: var(--ml-ink-2); text-wrap: pretty; }
+.ml-explain p, .ml-explain li { max-width: 68ch; text-wrap: pretty; }
+.ml-explain p { margin: 8px 0 0; }
+.ml-explain ul { margin: 8px 0 0; padding-left: 20px; }
+.ml-explain p.key { margin-top: 0; }
+</style>
+</head>
+<body>
+<main class="ml-app">
+  <header class="ml-masthead">
+    <a class="backlink ml-masthead__back" href="index.html">← Усі сторінки</a>
+    <p class="ml-masthead__kicker eyebrow">Оцінювання та залежність</p>
+    <h1>Метод <em>максимальної правдоподібності</em></h1>
+    <p class="ml-masthead__lead">Є вибірка й сімейство розподілів із невідомим параметром <span class="tex" data-tex="\theta">θ</span>&#8288;. Правдоподібність <span class="tex" data-tex="L(\theta)">L(θ)</span>&#8288; показує, наскільки добре кожне значення <span class="tex" data-tex="\theta">θ</span>&#8288; пояснює саме ці дані. Оцінка максимальної правдоподібності <span class="tex" data-tex="\hat\theta">θ̂</span>&#8288; це точка, де вона найбільша. Пересувайте пробне значення і дивіться, як змінюються модель і <span class="tex" data-tex="\ell(\theta)">ℓ(θ)</span>&#8288;.</p>
+  </header>
+
+  <section class="ml-controls ml-block" aria-labelledby="lbA">
+    <div class="ml-block__head"><span class="ml-block__tag" aria-hidden="true">A</span><span class="ml-block__label" id="lbA">Розподіл і параметри</span></div>
+    <div class="ml-chips" id="chips" role="group" aria-labelledby="lbA"></div>
+    <p class="statement" id="statement"></p>
+    <div class="ml-params">
+      <div class="ml-field">
+        <label for="thRange" id="thLab">Справжнє значення параметра</label>
+        <div class="ml-field__row"><input type="range" id="thRange" min="0" max="1" step="0.01" value="0.3"><output id="thOut" for="thRange">0,3</output></div>
+      </div>
+      <div class="ml-field">
+        <label for="nRange">Обсяг вибірки, n</label>
+        <div class="ml-field__row"><input type="range" id="nRange" min="1" max="500" step="1" value="30"><output id="nOut" for="nRange">30</output></div>
+      </div>
+      <div class="ml-field">
+        <label for="trRange" id="trLab">Пробне значення параметра</label>
+        <div class="ml-field__row"><input type="range" id="trRange" min="0" max="1" step="0.01" value="0.3"><output id="trOut" for="trRange">0,3</output></div>
+      </div>
+    </div>
+    <div class="ml-btnrow" style="margin-top:14px">
+      <button type="button" class="ml-btn ml-btn--primary" id="newSample">Нова вибірка</button>
+      <button type="button" class="ml-btn" id="toMle">Пробне = оцінка</button>
+      <button type="button" class="ml-btn" id="b100">+100 вибірок</button>
+      <button type="button" class="ml-btn" id="b1000">+1000 вибірок</button>
+      <button type="button" class="ml-btn" id="reset">Скинути серію</button>
+    </div>
+    <p class="note" id="srcNote"></p>
+  </section>
+
+  <div class="ml-main">
+    <section class="ml-chart" aria-labelledby="h1">
+      <h2 class="ml-chart__title" id="h1">Вибірка й модельна щільність</h2>
+      <canvas class="ml-canvas cv" id="c1" role="img" aria-label="Вибірка й модельна щільність"></canvas>
+      <p class="legend" id="lg1"></p>
+      <p class="cmsg" id="c1msg"></p>
+    </section>
+    <section class="ml-chart" aria-labelledby="h2">
+      <h2 class="ml-chart__title" id="h2">Логарифм правдоподібності <span class="tex" data-tex="\ell(\theta)">ℓ(θ)</span></h2>
+      <canvas class="ml-canvas cv" id="c2" role="img" aria-label="Логарифм правдоподібності"></canvas>
+      <p class="legend" id="lg2"></p>
+    </section>
+    <section class="ml-chart" aria-labelledby="h3">
+      <h2 class="ml-chart__title" id="h3">Розподіл оцінки <span class="tex" data-tex="\hat\theta">θ̂</span>&#8288; у серії вибірок</h2>
+      <canvas class="ml-canvas cv" id="c3" role="img" aria-label="Розподіл оцінки в серії вибірок"></canvas>
+      <p class="legend" id="lg3"></p>
+      <p class="cmsg" id="c3msg"></p>
+    </section>
+  </div>
+
+  <div class="ml-side">
+    <section class="ml-result ml-block" aria-labelledby="rTitle">
+      <div class="ml-block__head"><span class="ml-block__tag" aria-hidden="true">B</span><span class="ml-block__label" id="rTitle">Результат</span></div>
+      <dl class="rd" id="dl"></dl>
+      <div class="tbl" id="tblBox">
+        <h3 id="tblCap">Серія вибірок: теорія й симуляція</h3>
+        <div class="ml-table-wrap">
+          <table class="ml-table" aria-labelledby="tblCap">
+            <thead><tr><th scope="col" style="text-align:left">Показник</th><th scope="col">Теорія</th><th scope="col">Симуляція</th><th scope="col">Різниця</th></tr></thead>
+            <tbody id="tbody"></tbody>
+          </table>
+        </div>
+      </div>
+      <p class="warn" id="warn"></p>
+    </section>
+
+    <section class="ml-explain ml-block" aria-labelledby="eTitle">
+      <div class="ml-block__head"><span class="ml-block__tag" aria-hidden="true">C</span><span class="ml-block__label" id="eTitle">Що тут відбувається</span></div>
+      <p class="key"><strong>Правдоподібність.</strong> Для даних <span class="tex" data-tex="x_1,\dots,x_n">x₁, …, xₙ</span>&#8288; і щільності <span class="tex" data-tex="f(x;\theta)">f(x; θ)</span>&#8288; беруть <span class="tex" data-tex="L(\theta)=\prod_i f(x_i;\theta)">L(θ) = ∏ f(xᵢ; θ)</span>&#8288; як функцію від <span class="tex" data-tex="\theta">θ</span>&#8288;. Оцінка <span class="tex" data-tex="\hat\theta">θ̂</span>&#8288; максимізує її. Частіше працюють із логарифмом <span class="tex" data-tex="\ell(\theta)=\sum_i\ln f(x_i;\theta)">ℓ(θ) = Σ ln f(xᵢ; θ)</span>&#8288;: максимум той самий, а добуток стає сумою.</p>
+      <details class="ml-details">
+        <summary>Докладніше: формули й пояснення</summary>
+        <p><strong>Оцінки в цих п'яти моделях.</strong></p>
+        <ul>
+          <li>Бернуллі: <span class="tex" data-tex="\hat p=k/n=\bar x">p̂ = k/n = x̄</span>, де <span class="tex">k</span>&#8288; число одиниць.</li>
+          <li>Пуассона: <span class="tex" data-tex="\hat\lambda=\bar x">λ̂ = x̄</span>.</li>
+          <li>Показниковий розподіл з інтенсивністю <span class="tex" data-tex="\lambda">λ</span>&#8288;: <span class="tex" data-tex="\hat\lambda=1/\bar x">λ̂ = 1/x̄</span>.</li>
+          <li>Нормальний розподіл з відомою <span class="tex" data-tex="\sigma">σ</span>&#8288; (тут <span class="tex" data-tex="\sigma=1">σ = 1</span>): <span class="tex" data-tex="\hat\mu=\bar x">μ̂ = x̄</span>.</li>
+          <li>Рівномірний розподіл на <span class="tex" data-tex="[0;\theta]">[0; θ]</span>: <span class="tex" data-tex="L(\theta)=\theta^{-n}">L(θ) = θ⁻ⁿ</span>&#8288; при <span class="tex" data-tex="\theta\ge\max x_i">θ ≥ max xᵢ</span>&#8288; і <span class="tex" data-tex="L(\theta)=0">L(θ) = 0</span>&#8288; інакше, тому <span class="tex" data-tex="\hat\theta=\max x_i">θ̂ = max xᵢ</span>.</li>
+        </ul>
+        <p><strong>Інформація Фішера</strong> на одне спостереження: <span class="tex" data-tex="I(\theta)=-E\!\left[\partial^2\ln f(X;\theta)/\partial\theta^2\right]">I(θ) = −E[∂² ln f(X; θ)/∂θ²]</span>. Для Бернуллі <span class="tex" data-tex="1/(p(1-p))">1/(p(1 − p))</span>, для Пуассона <span class="tex" data-tex="1/\lambda">1/λ</span>, для показникового розподілу <span class="tex" data-tex="1/\lambda^2">1/λ²</span>, для нормального розподілу <span class="tex" data-tex="1/\sigma^2">1/σ²</span>. Чим більша <span class="tex" data-tex="I">I</span>, тим різкіший максимум <span class="tex" data-tex="\ell">ℓ</span>&#8288; і тим точніша оцінка.</p>
+        <p><strong>Асимптотика.</strong> У регулярному випадку при великому <span class="tex">n</span>&#8288; <span class="tex" data-tex="\hat\theta\approx N\!\left(\theta,\;1/(nI(\theta))\right)">θ̂ ≈ N(θ; 1/(nI(θ)))</span>. Звідси інтервал Вальда <span class="tex" data-tex="\hat\theta\pm z_{1-\alpha/2}/\sqrt{nI(\hat\theta)}">θ̂ ± z/√(nI(θ̂))</span>. Це наближення: на малих <span class="tex">n</span>&#8288; фактичне покриття може відрізнятися від номінального, що видно в таблиці серії.</p>
+        <p><strong>Точні властивості</strong> (їх порівнює таблиця й третій графік). Для нормального розподілу <span class="tex" data-tex="\hat\mu\sim N(\mu,\sigma^2/n)">μ̂ ~ N(μ; σ²/n)</span>&#8288; точно. Для показникового розподілу <span class="tex" data-tex="E\hat\lambda=n\lambda/(n-1)">E λ̂ = nλ/(n − 1)</span>&#8288; при <span class="tex" data-tex="n\ge2">n ≥ 2</span>: оцінка зміщена вгору, а точний розподіл <span class="tex" data-tex="\hat\lambda">λ̂</span>&#8288; це обернений гамма-розподіл. Для рівномірного розподілу <span class="tex" data-tex="E\hat\theta=n\theta/(n+1)">E θ̂ = nθ/(n + 1)</span>: оцінка майже напевно менша за <span class="tex" data-tex="\theta">θ</span>.</p>
+        <p><strong>Нерегулярний випадок.</strong> У моделі рівномірного розподілу межа носія залежить від <span class="tex" data-tex="\theta">θ</span>, умови регулярності не виконуються: інформації Фішера й інтервалу Вальда немає, а <span class="tex" data-tex="\hat\theta">θ̂</span>&#8288; не наближається нормальним розподілом. Тут <span class="tex" data-tex="L(\theta)=0">L(θ) = 0</span>&#8288; ліворуч від <span class="tex" data-tex="\max x_i">max xᵢ</span>&#8288; і далі спадає, тому максимум досягається в точці розриву, а не в гладкому екстремумі.</p>
+        <p><strong>Перевірка.</strong> Обчислення модуля перевірено тестами зі scipy (tests/mle.mjs).</p>
+      </details>
+    </section>
+  </div>
+</main>
+<div class="sr-only" id="sr" role="status" aria-live="polite"></div>
+<script src="common.js"></script>
+<script src="formulas.js"></script>
+<script src="distributions.js"></script>
+<script src="random.js"></script>
+<script src="mle.js"></script>
+<script>
+(function () {
+  "use strict";
+  var S = Stat, fmt = S.fmt, sig = S.fmtSig;
+  function $(id) { return document.getElementById(id); }
+  function clamp(v, a, b) { return Math.min(b, Math.max(a, v)); }
+  function fin(v) { return typeof v === "number" && isFinite(v); }
+
+  var LEVEL = 0.95, SMAX = 20000, HAT = "̂";
+  var FAMS = {
+    bernoulli:   { name: "Бернуллі",       hat: "p" + HAT, text: "Кожне спостереження дорівнює 1 з імовірністю p або 0 з імовірністю 1 − p. Оцінюємо p." },
+    poisson:     { name: "Пуассона",       hat: "λ" + HAT, text: "Кожне спостереження — число подій, розподілене за Пуассоном із середнім λ. Оцінюємо λ." },
+    exponential: { name: "Показниковий",   hat: "λ" + HAT, text: "Кожне спостереження — тривалість із показниковим розподілом, інтенсивність λ (середнє 1/λ). Оцінюємо λ." },
+    normal:      { name: "Нормальний",      hat: "μ" + HAT, text: "Кожне спостереження має розподіл N(μ; σ²) з відомим σ = 1. Оцінюємо μ." },
+    uniform:     { name: "Рівномірний на [0; θ]", hat: "θ" + HAT, text: "Кожне спостереження має рівномірний розподіл на відрізку [0; θ]. Оцінюємо правий кінець θ. Це нерегулярний випадок." }
+  };
+  var KEYS = MLE.KEYS;
+
+  var st = { fam: "bernoulli", theta: 0.3, n: 30, trial: 0.3, idx: 0, data: [], est: null, range: null };
+  var run = { est: [], cover: 0, defined: 0, rng: null };
+  var chipEls = [];
+
+  function F() { return MLE.FAMILIES[st.fam]; }
+  function dec() { var s = F().step; return s >= 1 ? 0 : s >= 0.1 ? 1 : 2; }
+  function setFill(el) { var lo = Number(el.min), hi = Number(el.max); el.style.setProperty("--fill", ((Number(el.value) - lo) / (hi - lo) * 100) + "%"); }
+
+  /* ---------- Дані й серія ---------- */
+  function newData() {
+    var rng = Rand.create(Rand.seedFor(2026, st.idx));
+    st.data = MLE.sample(st.fam, st.theta, st.n, rng);
+    st.est = MLE.mle(st.fam, st.data);
+    st.range = st.est === null ? null : MLE.plotRange(st.fam, st.data);
+    setTrialRange(clamp(st.theta, st.range ? st.range.lo : F().lo, st.range ? st.range.hi : F().hi));
+  }
+  function setTrialRange(v) {
+    var el = $("trRange"), r = st.range || { lo: F().lo, hi: F().hi };
+    el.min = String(r.lo); el.max = String(r.hi); el.step = String((r.hi - r.lo) / 400);
+    st.trial = clamp(v, r.lo, r.hi); el.value = String(st.trial); setFill(el); $("trOut").textContent = sig(st.trial);
+  }
+  function resetSeries() { run.est = []; run.cover = 0; run.defined = 0; run.rng = Rand.create(Rand.seedFor(2026, 100000)); }
+  function addSeries(k) {
+    k = Math.min(k, SMAX - run.est.length);
+    for (var i = 0; i < k; i++) {
+      var d = MLE.sample(st.fam, st.theta, st.n, run.rng), e = MLE.mle(st.fam, d);
+      if (e === null) continue;
+      run.est.push(e);
+      var w = MLE.wald(st.fam, d, LEVEL);
+      if (w) { run.defined++; if (w.lo <= st.theta && st.theta <= w.hi) run.cover++; }
+    }
+  }
+  function restart() { resetSeries(); addSeries(1000); }
+
+  /* ---------- Виведення чисел ---------- */
+  function row(dl, label, value, cls) {
+    var d = document.createElement("div"); if (cls) d.className = cls;
+    var t = document.createElement("dt"), v = document.createElement("dd"); t.textContent = label; v.textContent = value;
+    d.appendChild(t); d.appendChild(v); dl.appendChild(d);
+  }
+  var srTimer = null;
+  function say(t) { clearTimeout(srTimer); srTimer = setTimeout(function () { $("sr").textContent = ""; $("sr").textContent = t; }, 400); }
+  function pct(v) { return fin(v) ? fmt(v * 100, 1) + " %" : "—"; }
+  function cell(tr, txt, th) { var c = document.createElement(th ? "th" : "td"); if (th) c.scope = "row"; c.textContent = txt; tr.appendChild(c); }
+  function trow(label, th, sim, diff) {
+    var tr = document.createElement("tr"); cell(tr, label, true); cell(tr, th); cell(tr, sim); cell(tr, diff); $("tbody").appendChild(tr);
+  }
+
+  function seriesStats() {
+    var a = run.est, B = a.length, m = 0, v = 0, i;
+    if (!B) return null;
+    for (i = 0; i < B; i++) m += a[i]; m /= B;
+    if (B > 1) { for (i = 0; i < B; i++) v += (a[i] - m) * (a[i] - m); v /= (B - 1); }
+    return { B: B, mean: m, sd: B > 1 ? Math.sqrt(v) : null };
+  }
+
+  function update() {
+    var f = FAMS[st.fam], dl = $("dl"), n = st.n, hat = f.hat, par = F().param;
+    dl.textContent = "";
+    var est = st.est, w = est === null ? null : MLE.wald(st.fam, st.data, LEVEL);
+    var lhat = est === null ? null : MLE.logLik(st.fam, st.data, est);
+    var ltr = MLE.logLik(st.fam, st.data, st.trial);
+    var I = est === null ? null : MLE.fisher(st.fam, est);
+    row(dl, "Обсяг вибірки n", String(n));
+    row(dl, "Справжнє " + par, fmt(st.theta, dec()));
+    row(dl, "Оцінка " + hat + " (максимальна правдоподібність)", est === null ? "—" : sig(est), "wide big");
+    row(dl, "ℓ(" + hat + ")", fin(lhat) ? sig(lhat) : "—");
+    row(dl, "ℓ(пробне значення " + sig(st.trial) + ")", fin(ltr) ? sig(ltr) : (ltr === -Infinity ? "L = 0" : "—"));
+    if (st.fam === "uniform") {
+      row(dl, "Інформація Фішера", "не існує", "wide");
+    } else {
+      row(dl, "Інформація Фішера I(" + hat + ")", I === null ? "—" : sig(I));
+      row(dl, "Стандартна похибка 1/√(nI)", w ? sig(w.se) : "—");
+      row(dl, "95 % інтервал Вальда", w ? "[" + sig(w.lo) + "; " + sig(w.hi) + "]" : "—", "wide");
+      row(dl, "Покриває справжнє " + par + "?", w ? (w.lo <= st.theta && st.theta <= w.hi ? "так" : "ні") : "—");
+    }
+    // таблиця серії
+    $("tbody").textContent = "";
+    var ss = seriesStats(), th = MLE.theory(st.fam, st.theta, n), as = MLE.asymptotic(st.fam, st.theta, n);
+    $("tblBox").hidden = !ss;
+    var warn = "";
+    if (ss) {
+      var thMean = th && fin(th.mean) ? th.mean : null, d = st.fam === "uniform" ? 3 : 4;
+      trow("Середнє " + hat + " (точне E)", thMean === null ? "—" : sig(thMean), sig(ss.mean), thMean === null ? "—" : sig(ss.mean - thMean));
+      var sdTh = null, sdLab = "";
+      if (th && fin(th.variance)) { sdTh = Math.sqrt(th.variance); sdLab = "точне"; }
+      else if (as) { sdTh = as.sd; sdLab = "асимптотичне"; }
+      trow("Стандартне відхилення " + hat + (sdLab ? " (" + sdLab + ")" : ""), sdTh === null ? "—" : sig(sdTh), ss.sd === null ? "—" : sig(ss.sd), sdTh === null || ss.sd === null ? "—" : sig(ss.sd - sdTh));
+      if (st.fam === "uniform") {
+        trow("Покриття 95 % інтервалу Вальда", "—", "—", "—");
+      } else {
+        var cov = run.defined ? run.cover / run.defined : null;
+        trow("Покриття 95 % інтервалу Вальда (номінальне)", pct(LEVEL), pct(cov), cov === null ? "—" : fmt((cov - LEVEL) * 100, 1) + " п. п.");
+        if (run.defined < ss.B) warn += "У " + (ss.B - run.defined) + " вибірках інтервал Вальда не визначений (оцінка на межі). Вони не враховані в покритті. ";
+      }
+    }
+    if (st.fam === "exponential" && n < 3) warn += "Для λ̂ = 1/x̄ середнє існує при n ≥ 2, а дисперсія при n ≥ 3, тому точне значення показано лише там, де воно існує. ";
+    if (st.fam === "uniform") warn += "У моделі рівномірного розподілу оцінка майже напевно менша за θ: середнє θ̂ дорівнює nθ/(n + 1). ";
+    if (run.est.length >= SMAX) warn += "Досягнуто межі " + SMAX.toLocaleString("uk-UA") + " вибірок. Натисніть «Скинути серію». ";
+    $("warn").textContent = warn.trim();
+    $("srcNote").textContent = st.fam === "normal" ? "Стандартне відхилення σ = 1 вважається відомим." : "";
+    var msg = "";
+    if (st.fam === "uniform" && est !== null && st.trial < est) msg = "Пробне θ менше за найбільше спостереження " + sig(est) + ": така модель не могла дати вибірку, L(θ) = 0.";
+    $("c1msg").textContent = msg;
+    draw();
+    say("Оцінка " + hat + " = " + (est === null ? "—" : sig(est)) + (w ? ", інтервал Вальда [" + sig(w.lo) + "; " + sig(w.hi) + "]" : "") + ". Вибірок у серії " + run.est.length + ".");
+  }
+
+  /* ---------- Керування ---------- */
+  function setFamily(key) {
+    st.fam = key; st.theta = MLE.FAMILIES[key].def; st.n = 30; st.idx = 0;
+    var el = $("thRange"), f = F();
+    el.min = String(f.lo); el.max = String(f.hi); el.step = String(f.step); el.value = String(st.theta); setFill(el);
+    $("nRange").value = "30"; $("nOut").textContent = "30"; setFill($("nRange"));
+    $("thOut").textContent = fmt(st.theta, dec());
+    var lab = "Справжнє значення параметра " + f.param, tl = "Пробне значення параметра " + f.param;
+    $("thLab").textContent = lab; $("trLab").textContent = tl;
+    $("statement").textContent = FAMS[key].text;
+    sync(); newData(); restart(); update();
+  }
+  function sync() { chipEls.forEach(function (b, i) { b.setAttribute("aria-pressed", String(KEYS[i] === st.fam)); }); }
+  function resample() { newData(); restart(); update(); }
+  KEYS.forEach(function (k) {
+    var b = document.createElement("button"); b.type = "button"; b.className = "ml-chip"; b.textContent = FAMS[k].name;
+    b.addEventListener("click", function () { setFamily(k); }); $("chips").appendChild(b); chipEls.push(b);
+  });
+  $("thRange").addEventListener("input", function (e) {
+    st.theta = Number(e.target.value); $("thOut").textContent = fmt(st.theta, dec()); setFill(e.target); st.idx = 0; resample();
+  });
+  $("nRange").addEventListener("input", function (e) {
+    st.n = Number(e.target.value); $("nOut").textContent = String(st.n); setFill(e.target); st.idx = 0; resample();
+  });
+  $("trRange").addEventListener("input", function (e) {
+    st.trial = Number(e.target.value); setFill(e.target); $("trOut").textContent = sig(st.trial); update();
+  });
+  $("newSample").addEventListener("click", function () { st.idx++; resample(); });
+  $("toMle").addEventListener("click", function () {
+    if (st.est === null) return;
+    setTrialRange(st.est); $("trOut").textContent = sig(st.trial); update();
+  });
+  $("b100").addEventListener("click", function () { addSeries(100); update(); });
+  $("b1000").addEventListener("click", function () { addSeries(1000); update(); });
+  $("reset").addEventListener("click", function () { resetSeries(); addSeries(1000); update(); });
+
+  /* ---------- Малювання ---------- */
+  function cssVar(n) { return getComputedStyle(document.documentElement).getPropertyValue(n).trim(); }
+  function colors() {
+    return { panel: cssVar("--ml-surface"), grid: cssVar("--ml-rule-soft"), muted: cssVar("--ml-ink-2"), ink: cssVar("--ml-ink"), data: cssVar("--ml-data"), bound: cssVar("--ml-bound"),
+             mono: cssVar("--ml-font-mono"), body: cssVar("--ml-font-body") };
+  }
+  function setup(cv) {
+    var r = cv.getBoundingClientRect(), dpr = window.devicePixelRatio || 1;
+    cv.width = Math.max(1, Math.round(r.width * dpr)); cv.height = Math.max(1, Math.round(r.height * dpr));
+    var ctx = cv.getContext("2d"); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    return { ctx: ctx, W: r.width, H: r.height };
+  }
+  function halo(ctx, k, text, x, y) { ctx.lineWidth = 3; ctx.strokeStyle = k.panel; ctx.lineJoin = "round"; ctx.strokeText(text, x, y); ctx.fillText(text, x, y); }
+  /* Осі й сітка; повертає перетворення координат і область для обрізання. */
+  function axes(c, k, M, xlo, xhi, ylo, yhi, xlab, ylab, xdec) {
+    var ctx = c.ctx, W = c.W, H = c.H, pw = W - M.l - M.r, ph = H - M.t - M.b;
+    function px(v) { return M.l + (v - xlo) / (xhi - xlo) * pw; }
+    function py(v) { return M.t + (1 - (v - ylo) / (yhi - ylo)) * ph; }
+    ctx.fillStyle = k.panel; ctx.fillRect(0, 0, W, H);
+    var ty = S.ticksFor(ylo, yhi, clamp(ph / 40, 3, 6)), tx = S.ticksFor(xlo, xhi, clamp(pw / 70, 3, 8));
+    ctx.strokeStyle = k.grid; ctx.lineWidth = 1; ctx.beginPath();
+    ty.major.forEach(function (v) { if (v >= ylo && v <= yhi) { var y = Math.round(py(v)) + 0.5; ctx.moveTo(M.l, y); ctx.lineTo(M.l + pw, y); } });
+    ctx.stroke();
+    ctx.fillStyle = k.muted; ctx.font = "11px " + k.mono; ctx.textAlign = "right"; ctx.textBaseline = "middle";
+    ty.major.forEach(function (v) { if (v >= ylo && v <= yhi) ctx.fillText(fmt(v, ty.decimals), M.l - 6, py(v)); });
+    ctx.textAlign = "center"; ctx.textBaseline = "top";
+    tx.major.forEach(function (v) { if (v >= xlo && v <= xhi && (xdec !== 0 || v === Math.round(v))) ctx.fillText(fmt(v, xdec === undefined ? tx.decimals : Math.max(xdec, tx.decimals)), px(v), M.t + ph + 6); });
+    ctx.strokeStyle = k.ink; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(M.l + 0.5, M.t); ctx.lineTo(M.l + 0.5, M.t + ph + 0.5); ctx.lineTo(M.l + pw, M.t + ph + 0.5); ctx.stroke();
+    ctx.fillStyle = k.ink; ctx.font = "500 12px " + k.body; ctx.textAlign = "left"; ctx.textBaseline = "top"; ctx.fillText(ylab, 4, 2);
+    ctx.fillStyle = k.muted; ctx.font = "11px " + k.body; ctx.textAlign = "right"; ctx.fillText(xlab, W - 6, M.t + ph + 20);
+    return { px: px, py: py, pw: pw, ph: ph, M: M,
+      clip: function () { ctx.save(); ctx.beginPath(); ctx.rect(M.l, M.t - 2, pw, ph + 4); ctx.clip(); },
+      unclip: function () { ctx.restore(); } };
+  }
+  function legend(id, items) {
+    var lg = $(id); lg.textContent = "";
+    items.forEach(function (it) {
+      var sp = document.createElement("span"), sw = document.createElement("span"); sw.className = "sw " + it[0];
+      sp.appendChild(sw); sp.appendChild(document.createTextNode(it[1])); lg.appendChild(sp);
+    });
+  }
+  function draw() { drawSample(); drawLik(); drawDist(); }
+  function path(ctx, pts, ax) { pts.forEach(function (p, i) { if (i) ctx.lineTo(ax.px(p[0]), ax.py(p[1])); else ctx.moveTo(ax.px(p[0]), ax.py(p[1])); }); }
+
+  /* Графік 1: вибірка й модельна щільність */
+  function modelPts(fam, theta, xlo, xhi) {
+    var pts = [], i, N = 200;
+    if (fam === "uniform") return [[0, 0], [0, 1 / theta], [theta, 1 / theta], [theta, 0]];
+    for (i = 0; i <= N; i++) { var x = xlo + (xhi - xlo) * i / N, y = MLE.density(fam, x, theta); if (fin(y)) pts.push([x, y]); }
+    return pts;
+  }
+  function drawSample() {
+    var c = setup($("c1")), ctx = c.ctx, k = colors(), d = st.data, n = d.length, fam = st.fam, F0 = F(), est = st.est, tr = st.trial, i, j;
+    var M = { l: 44, r: 12, t: 22, b: 34 };
+    if (est === null) { ctx.fillStyle = k.panel; ctx.fillRect(0, 0, c.W, c.H); $("c1").setAttribute("aria-label", "Вибірка недоступна"); return; }
+    var mx = MLE.max(d), top, ax, hatDot = est;
+    if (F0.discrete) {
+      var kmax = fam === "bernoulli" ? 1 : Math.max(mx, Math.ceil(Math.max(tr, est) + 4 * Math.sqrt(Math.max(tr, est)) + 2));
+      kmax = Math.min(kmax, 80);
+      var freq = []; for (i = 0; i <= kmax; i++) freq.push(0);
+      d.forEach(function (v) { if (v <= kmax) freq[v]++; });
+      var pm = 0; for (i = 0; i <= kmax; i++) pm = Math.max(pm, freq[i] / n, MLE.density(fam, i, tr) || 0, MLE.density(fam, i, hatDot) || 0);
+      top = Math.min(1, pm * 1.12);
+      ax = axes(c, k, M, -0.5, kmax + 0.5, 0, top, "значення спостереження", "частка", 0);
+      ctx.fillStyle = k.data; ctx.globalAlpha = 0.85;
+      for (i = 0; i <= kmax; i++) if (freq[i]) ctx.fillRect(ax.px(i - 0.35), ax.py(freq[i] / n), ax.px(i + 0.35) - ax.px(i - 0.35), ax.py(0) - ax.py(freq[i] / n));
+      ctx.globalAlpha = 1;
+      ctx.strokeStyle = k.ink; ctx.lineWidth = 3;
+      for (i = 0; i <= kmax; i++) { var y1 = MLE.density(fam, i, tr); if (fin(y1) && y1 > 0) { ctx.beginPath(); ctx.moveTo(ax.px(i - 0.45), ax.py(y1)); ctx.lineTo(ax.px(i + 0.45), ax.py(y1)); ctx.stroke(); } }
+      ctx.strokeStyle = k.bound; ctx.fillStyle = k.bound; ctx.lineWidth = 1.5; ctx.setLineDash([4, 3]); ctx.beginPath();
+      var first = true;
+      for (i = 0; i <= kmax; i++) { var y2 = MLE.density(fam, i, hatDot); if (!fin(y2)) continue; if (first) { ctx.moveTo(ax.px(i), ax.py(y2)); first = false; } else ctx.lineTo(ax.px(i), ax.py(y2)); }
+      ctx.stroke(); ctx.setLineDash([]);
+      for (i = 0; i <= kmax; i++) { var y3 = MLE.density(fam, i, hatDot); if (fin(y3) && y3 > 0) { ctx.beginPath(); ctx.arc(ax.px(i), ax.py(y3), 3.5, 0, 6.2832); ctx.fill(); } }
+      legend("lg1", [["bar", "Частота у вибірці"], ["model", "Модель при пробному значенні"], ["dot", "Модель при " + FAMS[fam].hat]]);
+    } else {
+      var xlo, xhi;
+      if (fam === "normal") { xlo = Math.min(MLE.min(d), tr - 3.5, est - 3.5); xhi = Math.max(mx, tr + 3.5, est + 3.5); }
+      else if (fam === "exponential") { xlo = 0; xhi = Math.max(mx * 1.05, 3 / tr, 3 / est); }
+      else { xlo = 0; xhi = Math.max(mx, tr, est) * 1.08; }
+      var nb = clamp(Math.round(Math.sqrt(n) + 2), 6, 24), bw = (xhi - xlo) / nb, cnt = [];
+      for (i = 0; i < nb; i++) cnt.push(0);
+      d.forEach(function (v) { cnt[Math.min(nb - 1, Math.max(0, Math.floor((v - xlo) / bw)))]++; });
+      var ptsT = modelPts(fam, tr, xlo, xhi), ptsH = modelPts(fam, est, xlo, xhi);
+      top = 0; cnt.forEach(function (v) { top = Math.max(top, v / (n * bw)); });
+      ptsT.concat(ptsH).forEach(function (p) { top = Math.max(top, p[1]); });
+      top *= 1.12;
+      ax = axes(c, k, M, xlo, xhi, 0, top, "значення спостереження", "густина");
+      ctx.fillStyle = k.data; ctx.globalAlpha = 0.85;
+      for (i = 0; i < nb; i++) if (cnt[i]) { var h = cnt[i] / (n * bw); ctx.fillRect(ax.px(xlo + i * bw) + 0.5, ax.py(h), Math.max(1, ax.px(xlo + (i + 1) * bw) - ax.px(xlo + i * bw) - 1), ax.py(0) - ax.py(h)); }
+      ctx.globalAlpha = 1;
+      ax.clip();
+      ctx.strokeStyle = k.bound; ctx.lineWidth = 2; ctx.setLineDash([6, 4]); ctx.beginPath(); path(ctx, ptsH, ax); ctx.stroke(); ctx.setLineDash([]);
+      ctx.strokeStyle = k.ink; ctx.lineWidth = 2.5; ctx.beginPath(); path(ctx, ptsT, ax); ctx.stroke();
+      ax.unclip();
+      legend("lg1", [["bar", "Гістограма вибірки"], ["model", "Модель при пробному значенні"], ["hat", "Модель при " + FAMS[fam].hat]]);
+    }
+    $("c1").setAttribute("aria-label", "Вибірка з " + n + " значень (стовпчики) і модельна щільність при пробному значенні " + sig(tr) + " та при оцінці " + sig(est));
+  }
+
+  /* Графік 2: логарифм правдоподібності */
+  function drawLik() {
+    var c = setup($("c2")), ctx = c.ctx, k = colors(), fam = st.fam, est = st.est, r = st.range, hat = FAMS[fam].hat, par = F().param;
+    var M = { l: 50, r: 12, t: 22, b: 34 }, i;
+    if (est === null || !r) { ctx.fillStyle = k.panel; ctx.fillRect(0, 0, c.W, c.H); $("c2").setAttribute("aria-label", "Правдоподібність недоступна"); return; }
+    var lhat = MLE.logLik(fam, st.data, est), ylo = lhat - 8, yhi = lhat + 0.6;
+    var ax = axes(c, k, M, r.lo, r.hi, ylo, yhi, "параметр " + par, "ℓ(" + par + ")");
+    var w = MLE.wald(fam, st.data, LEVEL);
+    ax.clip();
+    if (w) {
+      var a = Math.max(w.lo, r.lo), b = Math.min(w.hi, r.hi);
+      if (b > a) {
+        ctx.fillStyle = k.bound; ctx.globalAlpha = 0.18; ctx.fillRect(ax.px(a), M.t, ax.px(b) - ax.px(a), ax.ph); ctx.globalAlpha = 1;
+        ctx.strokeStyle = k.bound; ctx.lineWidth = 1.2; ctx.setLineDash([2, 3]); ctx.beginPath();
+        [a, b].forEach(function (v) { ctx.moveTo(ax.px(v), M.t); ctx.lineTo(ax.px(v), M.t + ax.ph); }); ctx.stroke(); ctx.setLineDash([]);
+      }
+    }
+    // справжнє значення
+    if (st.theta >= r.lo && st.theta <= r.hi) {
+      ctx.strokeStyle = k.ink; ctx.lineWidth = 1.5; ctx.setLineDash([6, 4]); ctx.beginPath(); ctx.moveTo(ax.px(st.theta), M.t); ctx.lineTo(ax.px(st.theta), M.t + ax.ph); ctx.stroke(); ctx.setLineDash([]);
+    }
+    // крива ℓ(θ)
+    ctx.strokeStyle = k.ink; ctx.lineWidth = 2.5; ctx.lineJoin = "round"; ctx.beginPath();
+    var N = 260, pen = false;
+    for (i = 0; i <= N; i++) {
+      var t = r.lo + (r.hi - r.lo) * i / N, v = MLE.logLik(fam, st.data, t);
+      if (!fin(v)) { pen = false; continue; }
+      if (pen) ctx.lineTo(ax.px(t), ax.py(clamp(v, ylo - 1, yhi + 1))); else ctx.moveTo(ax.px(t), ax.py(clamp(v, ylo - 1, yhi + 1)));
+      pen = true;
+    }
+    ctx.stroke();
+    if (fam === "uniform") {
+      ctx.lineWidth = 2.5; ctx.beginPath(); ctx.moveTo(ax.px(est), ax.py(ylo)); ctx.lineTo(ax.px(est), ax.py(lhat)); ctx.stroke();
+    }
+    ax.unclip();
+    // оцінка θ̂: пунктир і заповнена точка
+    ctx.strokeStyle = k.bound; ctx.fillStyle = k.bound; ctx.lineWidth = 1.8; ctx.setLineDash([5, 4]);
+    ctx.beginPath(); ctx.moveTo(ax.px(est), ax.py(lhat)); ctx.lineTo(ax.px(est), M.t + ax.ph); ctx.stroke(); ctx.setLineDash([]);
+    ctx.beginPath(); ctx.arc(ax.px(est), ax.py(lhat), 5, 0, 6.2832); ctx.fill();
+    // пробне значення: порожнє коло
+    var ltr = MLE.logLik(fam, st.data, st.trial), ytr = fin(ltr) ? ax.py(clamp(ltr, ylo, yhi)) : ax.py(ylo);
+    ctx.strokeStyle = k.ink; ctx.fillStyle = k.panel; ctx.lineWidth = 2.2; ctx.beginPath(); ctx.arc(ax.px(st.trial), ytr, 6, 0, 6.2832); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = k.ink; ctx.font = "500 11px " + k.body; ctx.textBaseline = "bottom";
+    if (!fin(ltr)) { ctx.textAlign = ax.px(st.trial) > c.W - 90 ? "right" : "left"; halo(ctx, k, "L = 0", ax.px(st.trial) + (ctx.textAlign === "right" ? -9 : 9), ytr - 4); }
+    if (fam === "uniform") { ctx.textAlign = "right"; ctx.textBaseline = "middle"; halo(ctx, k, "L(" + par + ") = 0", ax.px(est) - 8, (M.t + ax.ph) - ax.ph * 0.35); }
+    ctx.fillStyle = k.ink; ctx.textBaseline = "top"; ctx.textAlign = ax.px(est) > c.W - 120 ? "right" : "left";
+    halo(ctx, k, hat + " = " + sig(est), ax.px(est) + (ctx.textAlign === "right" ? -8 : 8), M.t + 2);
+    $("c2").setAttribute("aria-label", "Логарифм правдоподібності, максимум у точці " + sig(est) + "; пробне значення " + sig(st.trial) + (fin(ltr) ? ", ℓ = " + sig(ltr) : ", L = 0"));
+    legend("lg2", [["model", "ℓ(" + par + ")"], ["dot", "Максимум " + hat], ["true", "Справжнє значення"]].concat(w ? [["band", "95 % інтервал Вальда"]] : []).concat([["trial", "Пробне значення"]]));
+  }
+
+  /* Графік 3: розподіл оцінки в серії */
+  function drawDist() {
+    var c = setup($("c3")), ctx = c.ctx, k = colors(), fam = st.fam, n = st.n, a = run.est, B = a.length, F0 = F(), hat = FAMS[fam].hat, par = F0.param, i;
+    var M = { l: 44, r: 12, t: 26, b: 34 };
+    if (!B) {
+      ctx.fillStyle = k.panel; ctx.fillRect(0, 0, c.W, c.H); ctx.fillStyle = k.muted; ctx.font = "13px " + k.body; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      ctx.fillText("Серії ще немає. Натисніть «+1000 вибірок».", c.W / 2, c.H / 2); $("c3").setAttribute("aria-label", "Серії вибірок ще немає"); $("lg3").textContent = ""; $("c3msg").textContent = ""; return;
+    }
+    var th = MLE.theory(fam, st.theta, n), as = MLE.asymptotic(fam, st.theta, n), ss = seriesStats();
+    var sdRef = th && fin(th.variance) ? Math.sqrt(th.variance) : as ? as.sd : st.theta * 0.3;
+    var xlo = st.theta - 4.5 * sdRef, xhi = st.theta + 4.5 * sdRef;
+    if (fam === "uniform") { xhi = st.theta * 1.03; xlo = Math.max(0, st.theta - 6 * sdRef); }
+    if (fam !== "normal") xlo = Math.max(xlo, 0);
+    if (fam === "bernoulli") { xlo = Math.max(0, xlo); xhi = Math.min(1, xhi); }
+    if (!(xhi > xlo)) { xlo = st.theta - 1; xhi = st.theta + 1; }
+    var out = 0, bw, nb, cnt = [], bars = [];
+    if (F0.discrete) {
+      bw = 1 / n; var k0 = Math.floor(xlo * n), k1 = Math.ceil(xhi * n);
+      for (i = k0; i <= k1; i++) cnt.push(0);
+      a.forEach(function (v) { var j = Math.round(v * n) - k0; if (j >= 0 && j < cnt.length) cnt[j]++; else out++; });
+      cnt.forEach(function (v, j) { bars.push({ a: (k0 + j) / n - bw * 0.45, b: (k0 + j) / n + bw * 0.45, h: v / (B * bw) }); });
+    } else {
+      nb = 30; bw = (xhi - xlo) / nb;
+      for (i = 0; i < nb; i++) cnt.push(0);
+      a.forEach(function (v) { if (v < xlo || v > xhi) out++; else cnt[Math.min(nb - 1, Math.floor((v - xlo) / bw))]++; });
+      cnt.forEach(function (v, j) { bars.push({ a: xlo + j * bw, b: xlo + (j + 1) * bw, h: v / (B * bw) }); });
+    }
+    var N = 240, exact = [], asym = [], x, y;
+    for (i = 0; i <= N; i++) {
+      x = xlo + (xhi - xlo) * i / N;
+      y = MLE.estimatorPdf(fam, x, st.theta, n); if (fin(y)) exact.push([x, y]);
+      if (as) { y = D_normal(x, as.mean, as.sd); asym.push([x, y]); }
+    }
+    var top = 0; bars.forEach(function (b) { top = Math.max(top, b.h); });
+    exact.concat(asym).forEach(function (p) { top = Math.max(top, p[1]); });
+    if (!(top > 0)) top = 1;
+    var ax = axes(c, k, M, xlo, xhi, 0, top * 1.1, "оцінка " + hat, "густина");
+    ctx.fillStyle = k.data; ctx.globalAlpha = 0.85;
+    bars.forEach(function (b) { if (b.h > 0) ctx.fillRect(ax.px(b.a) + 0.5, ax.py(b.h), Math.max(1, ax.px(b.b) - ax.px(b.a) - 1), ax.py(0) - ax.py(b.h)); });
+    ctx.globalAlpha = 1;
+    ax.clip();
+    if (as) { ctx.strokeStyle = k.bound; ctx.lineWidth = 2; ctx.setLineDash([6, 4]); ctx.beginPath(); path(ctx, asym, ax); ctx.stroke(); ctx.setLineDash([]); }
+    if (exact.length) { ctx.strokeStyle = k.ink; ctx.lineWidth = 2.5; ctx.beginPath(); path(ctx, exact, ax); ctx.stroke(); }
+    ctx.strokeStyle = k.ink; ctx.lineWidth = 1.5; ctx.setLineDash([2, 4]); ctx.beginPath(); ctx.moveTo(ax.px(st.theta), M.t); ctx.lineTo(ax.px(st.theta), M.t + ax.ph); ctx.stroke(); ctx.setLineDash([]);
+    ax.unclip();
+    // середнє оцінок у серії: синій трикутник над графіком
+    if (ss.mean >= xlo && ss.mean <= xhi) {
+      var mxp = ax.px(ss.mean); ctx.fillStyle = k.data; ctx.strokeStyle = k.panel; ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.moveTo(mxp - 6, M.t - 12); ctx.lineTo(mxp + 6, M.t - 12); ctx.lineTo(mxp, M.t - 1); ctx.closePath(); ctx.fill(); ctx.stroke();
+    }
+    var items = [["bar", "Оцінки в серії (" + B + ")"]];
+    if (exact.length) items.push(["model", fam === "normal" ? "Точний розподіл N(μ; σ²/n)" : "Точний розподіл " + hat]);
+    if (as) items.push(["hat", "Асимптотичний N(θ; 1/(nI))"]);
+    items.push(["true", "Справжнє значення"]); items.push(["mean", "Середнє оцінок"]);
+    legend("lg3", items);
+    $("c3msg").textContent = out ? "Поза межами графіка: " + out + " із " + B + " оцінок." : "";
+    $("c3").setAttribute("aria-label", "Розподіл оцінки " + hat + " у серії з " + B + " вибірок; середнє " + sig(ss.mean));
+  }
+  function D_normal(x, m, s) { return Math.exp(-0.5 * (x - m) * (x - m) / (s * s)) / (s * Math.sqrt(2 * Math.PI)); }
+
+  if (window.ResizeObserver) { var ro = new ResizeObserver(function () { draw(); }); ro.observe($("c1")); ro.observe($("c2")); ro.observe($("c3")); } else window.addEventListener("resize", function () { draw(); });
+  new MutationObserver(function () { draw(); }).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+  if (window.matchMedia) { var mq = window.matchMedia("(prefers-color-scheme: dark)"); if (mq.addEventListener) mq.addEventListener("change", function () { draw(); }); }
+
+  setFamily("bernoulli");
+})();
+</script>
+</body>
+</html>

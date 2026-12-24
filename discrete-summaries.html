@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="uk">
+<html lang="uk" data-ui="mathlab">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -16,146 +16,112 @@
 <!-- seo:end -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&family=Source+Serif+4:ital,wght@0,400;1,400&display=swap">
 <link rel="stylesheet" href="common.css">
+<link rel="stylesheet" href="mathlab-tokens.css">
+<link rel="stylesheet" href="mathlab-themes.css">
+<link rel="stylesheet" href="mathlab-typography.css">
+<link rel="stylesheet" href="mathlab-components.css">
 <style>
-.app {
-  max-width: 1100px;
-  margin: 0 auto;
-  display: grid;
-  gap: 16px;
-  grid-template-columns: minmax(0, 1fr);
-  grid-template-areas: "head" "choose" "chart" "table" "cum" "result" "how" "explain";
-}
-.head { grid-area: head; }
-.backlink { display: inline-block; margin-bottom: 10px; font-size: 13px; }
-.choose { grid-area: choose; }
-.chartbox { grid-area: chart; min-width: 0; }
-.tablebox { grid-area: table; min-width: 0; }
-.cumbox { grid-area: cum; min-width: 0; }
-.result { grid-area: result; }
-.how { grid-area: how; }
-.explain { grid-area: explain; }
-.main, .side { display: contents; }
-
-.srcnote { margin: 10px 0 0; font-size: 14px; color: var(--muted); max-width: 72ch; text-wrap: pretty; }
+/* Лише те, чого немає в mathlab-*.css. Розкладка стандартна: керування, графік і таблиці, характеристики, пояснення.
+   Кольори: стовпчики й кумулята це дані (синій), x̄ червоним пунктиром, Me чорнилом суцільною, Mo фіолетовим крапками й рамкою,
+   смуга x̄ ± SD охрою. Колір не єдиний носій: різний штрих, рамка стовпчика моди, підписи. */
+[hidden] { display: none !important; }
+.ml-app { grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 900px) { .ml-app { grid-template-columns: minmax(0, 1fr) 400px; } }
+.srcnote { margin: 10px 0 0; font-size: var(--ml-fs-small); color: var(--ml-ink-2); max-width: 72ch; text-wrap: pretty; }
 .cfgbar { display: flex; flex-wrap: wrap; gap: 10px 22px; align-items: center; margin-top: 14px; }
 .cfgbar .grp { display: flex; flex-wrap: wrap; gap: 8px 10px; align-items: center; }
-.lbl { font-size: 13.5px; }
-.numin {
-  width: 64px; font-family: var(--font-data); font-size: 13.5px; color: var(--ink); text-align: right;
-  background: var(--bg); border: 1px solid var(--grid-strong); border-radius: 6px; padding: 6px 8px;
-}
-.btnrow { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.lbl { font-size: var(--ml-fs-small); }
+.numin { width: 64px; min-height: 36px; text-align: right; font-family: var(--ml-font-mono); font-size: 13.5px; }
+.ml-controls .ml-btnrow { margin-top: 12px; }
 details.list { margin-top: 12px; }
-details.list summary { cursor: pointer; font-size: 13.5px; }
+details.list summary { cursor: pointer; font-size: var(--ml-fs-small); }
 details.list textarea {
-  width: 100%; min-height: 64px; margin-top: 8px; resize: vertical; font-family: var(--font-data); font-size: 13.5px;
-  color: var(--ink); background: var(--bg); border: 1px solid var(--grid-strong); border-radius: 6px; padding: 8px 10px;
+  width: 100%; min-height: 64px; margin-top: 8px; resize: vertical; font-family: var(--ml-font-mono); font-size: 13.5px;
+  color: var(--ml-ink); background: var(--ml-surface); border: 1px solid var(--ml-rule); border-radius: var(--ml-radius); padding: 8px 10px;
 }
-.dmsg { margin: 8px 0 0; font-size: 13px; color: var(--muted); min-height: 1.4em; }
-.dmsg.warn { color: var(--neg); }
-
-.panel h2 { margin: 0 0 8px; font-size: 16px; font-weight: 700; text-wrap: balance; }
-canvas.cv {
-  display: block; width: 100%; background: var(--panel);
-  border: 1px solid var(--grid-strong); border-radius: 6px;
-}
+.dmsg { margin: 8px 0 0; font-size: var(--ml-fs-caption); color: var(--ml-ink-2); min-height: 1.4em; }
+.dmsg.warn { color: var(--ml-red-text); }
+canvas.cv { display: block; width: 100%; }
 #cv { aspect-ratio: 4 / 3; touch-action: none; cursor: crosshair; }
 #cc { aspect-ratio: 16 / 10; max-height: 340px; }
+@media (min-width: 600px) { #cv { aspect-ratio: 16 / 9; } }
+@media (min-width: 900px) { #cv { aspect-ratio: 16 / 10; } }
 .shows { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; }
-.how details > summary { cursor: pointer; font-weight: 700; font-size: 16px; }
-.how details[open] > summary { margin-bottom: 8px; }
-.legend { margin: 8px 0 0; display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 13px; }
+.legend { margin: 8px 0 0; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; font-size: var(--ml-fs-small); color: var(--ml-ink-2); }
 .legend .sw { display: inline-block; width: 22px; height: 0; border-top: 3px solid; vertical-align: middle; margin-right: 6px; }
 .legend .sw.dash { border-top-style: dashed; }
 .legend .sw.dot { border-top-style: dotted; }
 .legend .sw.box { height: 10px; border: 0; opacity: .5; }
-.cmsg { margin: 8px 0 0; font-size: 13.5px; color: var(--muted); max-width: 72ch; text-wrap: pretty; }
-
-.twrap { overflow: auto; border: 1px solid var(--grid-strong); border-radius: 6px; }
+.cmsg { margin: 8px 0 0; font-size: var(--ml-fs-small); color: var(--ml-ink-2); max-width: 72ch; text-wrap: pretty; }
 .tscroll { max-height: 380px; }
-table { border-collapse: collapse; width: 100%; font-size: 13.5px; font-family: var(--font-data); font-variant-numeric: tabular-nums; }
-th, td { padding: 4px 8px; text-align: right; border-bottom: 1px solid var(--grid); white-space: nowrap; }
-th:first-child, td:first-child { text-align: left; font-family: var(--font-body); }
-thead th { position: sticky; top: 0; background: var(--panel); font-weight: 500; color: var(--muted); border-bottom: 1px solid var(--grid-strong); z-index: 1; }
-tbody tr:last-child td, tbody tr:last-child th { border-bottom: 0; }
-tr.hl-mode td, tr.hl-mode th { background: color-mix(in srgb, var(--h3) 18%, transparent); }
-tr.hl-med td, tr.hl-med th { box-shadow: inset 0 -2px 0 var(--h1); }
+.ml-table th, .ml-table td { padding: 4px 8px; }
+.ml-table th:first-child, .ml-table td:first-child { text-align: left; }
+.ml-table tbody th { position: static; text-align: left; font: 500 13px/1.3 var(--ml-font-mono); color: var(--ml-ink); border-bottom: 1px solid var(--ml-rule-soft); }
+tr.hl-mode td, tr.hl-mode th { background: color-mix(in srgb, var(--ml-s3) 18%, transparent); }
+tr.hl-med td, tr.hl-med th { box-shadow: inset 0 -2px 0 var(--ml-ink); }
 td input.fin {
-  width: 64px; font-family: var(--font-data); font-size: 13.5px; text-align: right; color: var(--ink);
-  background: var(--bg); border: 1px solid var(--grid-strong); border-radius: 4px; padding: 3px 6px;
+  width: 64px; font-family: var(--ml-font-mono); font-size: 13.5px; text-align: right; color: var(--ml-ink);
+  background: var(--ml-surface); border: 1px solid var(--ml-rule); border-radius: 4px; padding: 3px 6px;
 }
-.result td.txt { white-space: normal; overflow-wrap: anywhere; min-width: 5.5em; }
-.result th:first-child, .result td:first-child { white-space: normal; }
+.ml-result td.txt { white-space: normal; overflow-wrap: anywhere; min-width: 5.5em; }
+.ml-result th:first-child, .ml-result td:first-child { white-space: normal; }
 .warns { margin: 10px 0 0; padding: 0; list-style: none; display: grid; gap: 6px; }
-.warns li { font-size: 13.5px; padding: 6px 10px; border-left: 3px solid var(--neg); background: var(--bg); border-radius: 0 4px 4px 0; text-wrap: pretty; }
-.nline { margin: 0 0 8px; font-size: 13.5px; color: var(--muted); }
-
-.formula { margin: 6px 0 0; font-family: var(--font-data); font-size: 13px; line-height: 1.8; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+.warns li { font-size: var(--ml-fs-small); padding: 6px 10px; border-left: 3px solid var(--ml-alert); background: var(--ml-surface); border-radius: 0 4px 4px 0; text-wrap: pretty; }
+.nline { margin: 0 0 8px; font-size: var(--ml-fs-small); color: var(--ml-ink-2); }
+.how { margin-top: 14px; }
+.how > summary { cursor: pointer; font-weight: 600; }
+.how[open] > summary { margin-bottom: 8px; }
+.formula { margin: 6px 0 0; font-family: var(--ml-font-mono); font-size: 13px; line-height: 1.8; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
 .formula .t { font-weight: 500; }
-.how h3 { margin: 14px 0 0; font-size: 14px; font-weight: 700; }
+.how h3 { margin: 14px 0 0; font-size: 14px; font-weight: 600; }
 .how h3:first-of-type { margin-top: 4px; }
-.how p.note { margin: 10px 0 0; font-size: 13.5px; color: var(--muted); max-width: 70ch; }
-.explain p { margin: 8px 0 0; font-size: 14.5px; max-width: 68ch; text-wrap: pretty; }
-.explain p.key { margin-top: 0; }
-
-@media (min-width: 600px) { #cv { aspect-ratio: 16 / 9; } }
-@media (max-width: 520px) { .tablebox th, .tablebox td { padding: 4px 4px; font-size: 12.5px; } td input.fin { width: 46px; } .result th, .result td { padding: 4px 3px; font-size: 12px; } .result td.txt { min-width: 3.6em; } }
-@media (min-width: 900px) {
-  .app {
-    grid-template-columns: minmax(0, 1fr) 400px;
-    column-gap: 24px;
-    grid-template-areas: "head head" "choose choose" "main side";
-  }
-  .main { grid-area: main; display: flex; flex-direction: column; gap: 16px; min-width: 0; }
-  .side { grid-area: side; display: flex; flex-direction: column; gap: 16px; align-self: start; min-width: 0; }
-  #cv { aspect-ratio: 16 / 10; }
-}
+.how p.note { margin: 10px 0 0; font-size: var(--ml-fs-small); color: var(--ml-ink-2); max-width: 70ch; }
+.ml-explain p { margin: 8px 0 0; max-width: 68ch; text-wrap: pretty; }
+.ml-explain p.key { margin-top: 0; }
+@media (max-width: 520px) { .ml-table th, .ml-table td { padding: 4px 4px; font-size: 12.5px; } td input.fin { width: 46px; } .ml-result th, .ml-result td { padding: 4px 3px; font-size: 12px; } .ml-result td.txt { min-width: 3.6em; } }
 </style>
 </head>
 <body>
-<main class="app">
-  <header class="head g3">
-    <a class="backlink" href="index.html">← Усі сторінки</a>
-    <p class="kicker">Описова статистика</p>
-    <div class="titlerow">
-      <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19v-6M10 19V6M15 19v-9M20 19v-4" stroke-width="3" stroke-linecap="butt"/></svg>
-      <h1>Числові характеристики: дискретна ознака</h1>
-    </div>
-    <p class="lead">Ознака набуває окремих значень: оцінка, кількість дітей, кількість голів. Задайте частоти значень і дивіться, як змінюються вибіркове середнє, медіана, мода та розкид.</p>
+<main class="ml-app">
+  <header class="ml-masthead">
+    <a class="backlink ml-masthead__back" href="index.html">← Усі сторінки</a>
+    <p class="ml-masthead__kicker eyebrow">Описова статистика</p>
+    <h1>Числові характеристики: <em>дискретна</em> ознака</h1>
+    <p class="ml-masthead__lead">Ознака набуває окремих значень: оцінка, кількість дітей, кількість голів. Задайте частоти значень і дивіться, як змінюються вибіркове середнє, медіана, мода та розкид.</p>
   </header>
 
-  <section class="choose panel" aria-label="Дані й налаштування">
-    <p class="eyebrow">Готові набори</p>
-    <div class="chips" id="chips"></div>
+  <section class="ml-controls ml-block" aria-labelledby="lbA">
+    <div class="ml-block__head"><span class="ml-block__tag" aria-hidden="true">A</span><span class="ml-block__label" id="lbA">Готові набори</span></div>
+    <div class="ml-chips" id="chips"></div>
     <p class="srcnote" id="srcNote"></p>
 
     <div class="cfgbar">
       <div class="grp">
         <span class="lbl" id="rngLbl">Значення від</span>
-        <input class="numin" id="loIn" type="text" inputmode="numeric" aria-labelledby="rngLbl" autocomplete="off">
+        <input class="ml-input numin" id="loIn" type="text" inputmode="numeric" aria-labelledby="rngLbl" autocomplete="off">
         <span class="lbl" id="rng2Lbl">до</span>
-        <input class="numin" id="hiIn" type="text" inputmode="numeric" aria-labelledby="rng2Lbl" autocomplete="off">
+        <input class="ml-input numin" id="hiIn" type="text" inputmode="numeric" aria-labelledby="rng2Lbl" autocomplete="off">
       </div>
       <div class="grp">
         <span class="lbl" id="ddLbl">Дисперсія: ділити на</span>
-        <div class="seg" role="group" aria-labelledby="ddLbl">
+        <div class="ml-seg" role="group" aria-labelledby="ddLbl">
           <button type="button" id="dd0" aria-pressed="true">n</button>
           <button type="button" id="dd1" aria-pressed="false">n − 1</button>
         </div>
       </div>
       <div class="grp shows" role="group" aria-label="Що показувати на діаграмі">
         <span class="lbl">Показати:</span>
-        <label class="check"><input type="checkbox" id="showMean" checked> <span class="tex">x̄</span></label>
-        <label class="check"><input type="checkbox" id="showMed" checked> Me</label>
-        <label class="check"><input type="checkbox" id="showMode" checked> Mo</label>
-        <label class="check"><input type="checkbox" id="showSd"> <span class="tex">x̄ ± SD</span></label>
+        <label class="ml-check"><input type="checkbox" id="showMean" checked> <span class="tex">x̄</span></label>
+        <label class="ml-check"><input type="checkbox" id="showMed" checked> Me</label>
+        <label class="ml-check"><input type="checkbox" id="showMode" checked> Mo</label>
+        <label class="ml-check"><input type="checkbox" id="showSd"> <span class="tex">x̄ ± SD</span></label>
       </div>
     </div>
-    <div class="btnrow">
-      <button type="button" class="btn" id="undoBtn">Скасувати</button>
-      <button type="button" class="btn" id="clearBtn">Усі частоти в нуль</button>
+    <div class="ml-btnrow">
+      <button type="button" class="ml-btn" id="undoBtn">Скасувати</button>
+      <button type="button" class="ml-btn" id="clearBtn">Усі частоти в нуль</button>
     </div>
     <details class="list">
       <summary>Ввести список значень</summary>
@@ -166,65 +132,62 @@ td input.fin {
     <p class="dmsg" id="dMsg"></p>
   </section>
 
-  <div class="main">
-    <section class="chartbox panel" aria-labelledby="cTitle">
-      <h2 id="cTitle">Стовпчики частот і ящик з вусами</h2>
-      <canvas class="cv" id="cv" role="img" aria-label="Стовпчикова діаграма частот"></canvas>
+  <div class="ml-main">
+    <section class="ml-chart" aria-labelledby="cTitle">
+      <h2 class="ml-chart__title" id="cTitle">Стовпчики частот і ящик з вусами</h2>
+      <canvas class="ml-canvas cv" id="cv" role="img" aria-label="Стовпчикова діаграма частот"></canvas>
       <p class="legend" id="legend"></p>
       <p class="cmsg" id="cHint">Клацніть або потягніть угору чи вниз над значенням, щоб змінити його частоту. Те саме можна зробити в таблиці нижче.</p>
     </section>
 
-    <section class="tablebox panel" aria-labelledby="tTitle">
-      <h2 id="tTitle">Варіаційний ряд</h2>
-      <div class="twrap tscroll">
-        <table>
+    <section class="tablebox ml-block" aria-labelledby="tTitle">
+      <div class="ml-block__head"><span class="ml-block__tag" aria-hidden="true">B</span><span class="ml-block__label" id="tTitle">Варіаційний ряд</span></div>
+      <div class="ml-table-wrap tscroll">
+        <table class="ml-table">
           <caption class="sr-only">Варіаційний ряд: значення, абсолютні, накопичені, відносні та накопичені відносні частоти</caption>
           <thead><tr><th scope="col">Значення</th><th scope="col">Абсолютна</th><th scope="col">Накопичена</th><th scope="col">Відносна</th><th scope="col">Нак. відносна</th></tr></thead>
           <tbody id="sBody"></tbody>
         </table>
       </div>
-      <p class="cmsg">Значення впорядковано за зростанням, ті, що не трапилися, мають частоту 0. Зелений фон — мода (найбільша частота), синя лінія знизу — значення з медіаною. Частоту можна вводити прямо в таблиці.</p>
+      <p class="cmsg">Значення впорядковано за зростанням, ті, що не трапилися, мають частоту 0. Фіолетовий фон — мода (найбільша частота), чорна лінія знизу — значення з медіаною. Частоту можна вводити прямо в таблиці.</p>
     </section>
 
-    <section class="cumbox panel" aria-labelledby="kTitle">
-      <h2 id="kTitle">Кумулята</h2>
-      <div class="grp" style="margin-bottom:8px">
+    <section class="ml-chart" aria-labelledby="kTitle">
+      <h2 class="ml-chart__title" id="kTitle">Кумулята</h2>
+      <div class="grp" style="margin-bottom:8px; display:flex; flex-wrap:wrap; gap:8px 10px; align-items:center">
         <span class="lbl" id="kLbl">Частоти:</span>
-        <div class="seg" role="group" aria-labelledby="kLbl">
+        <div class="ml-seg" role="group" aria-labelledby="kLbl">
           <button type="button" id="kAbs" aria-pressed="true">накопичені</button>
           <button type="button" id="kRel" aria-pressed="false">відносні <span class="tex">F*(x)</span></button>
         </div>
       </div>
-      <canvas class="cv" id="cc" role="img" aria-label="Кумулята"></canvas>
+      <canvas class="ml-canvas cv" id="cc" role="img" aria-label="Кумулята"></canvas>
       <p class="cmsg" id="kNote">Кумулята показує, скільки значень не перевищують x. Вона ступінчаста, бо ознака дискретна. У відносному варіанті це емпірична функція розподілу <span class="tex">F*(x) =</span> (кількість значень ≤ x) / n зі значеннями від 0 до 1. Медіана це місце, де вона сягає 1/2 (тобто n/2 у частотах). Якщо на цьому рівні лежить горизонтальна ділянка, медіана це її середина.</p>
     </section>
   </div>
 
-  <div class="side">
-    <section class="result panel" aria-labelledby="rTitle">
-      <h2 id="rTitle">Характеристики</h2>
+  <div class="ml-side">
+    <section class="ml-result ml-block" aria-labelledby="rTitle">
+      <div class="ml-block__head"><span class="ml-block__tag" aria-hidden="true">C</span><span class="ml-block__label" id="rTitle">Характеристики</span></div>
       <p class="nline" id="nLine"></p>
-      <div class="twrap">
-        <table>
+      <div class="ml-table-wrap">
+        <table class="ml-table">
           <caption class="sr-only">Числові характеристики</caption>
           <thead><tr><th scope="col">Характеристика</th><th scope="col">Значення</th></tr></thead>
           <tbody id="rBody"></tbody>
         </table>
       </div>
       <ul class="warns" id="warns" aria-label="Зауваження"></ul>
-    </section>
-
-    <section class="how panel">
-      <details>
+      <details class="how ml-details">
         <summary>Детальні обчислення</summary>
         <div id="how"></div>
       </details>
     </section>
 
-    <section class="explain panel" aria-labelledby="eTitle">
-      <h2 id="eTitle">Що тут відбувається</h2>
+    <section class="ml-explain ml-block" aria-labelledby="eTitle">
+      <div class="ml-block__head"><span class="ml-block__tag" aria-hidden="true">D</span><span class="ml-block__label" id="eTitle">Що тут відбувається</span></div>
       <p class="key"><strong>Центр даних.</strong> Вибіркове середнє, медіана й мода — три різні «центри». Збільшіть частоту крайнього значення: вибіркове середнє піде за ним, а медіана майже не зсунеться.</p>
-      <details>
+      <details class="ml-details">
         <summary>Докладніше: формули й пояснення</summary>
         <p><strong>Мода</strong> — це значення з найбільшою частотою. Їх може бути кілька. Якщо всі значення однаково часті, моди немає.</p>
         <p><strong>Розкид.</strong> Розмах залежить лише від двох крайніх значень. Міжквартильний розмах IQR <span class="tex">= Q₃ − Q₁</span> і ящик з вусами стійкі до крайніх значень. Значення за межами <span class="tex">Q₁ − 1,5·IQR</span> і <span class="tex">Q₃ + 1,5·IQR</span> позначено кружечками як потенційні викиди. Це привід перевірити значення, а не доказ помилки.</p>
@@ -289,7 +252,7 @@ td input.fin {
   var chipEls = {};
   PRESETS.forEach(function (p) {
     var b = document.createElement("button");
-    b.type = "button"; b.className = "chip"; b.textContent = p.name;
+    b.type = "button"; b.className = "ml-chip"; b.textContent = p.name;
     b.setAttribute("aria-pressed", "false");
     b.addEventListener("click", function () { choose(p.id); });
     $("chips").appendChild(b);
@@ -518,9 +481,9 @@ td input.fin {
   /* ---------- Графіки ---------- */
   function cssVar(name) { return getComputedStyle(document.documentElement).getPropertyValue(name).trim(); }
   function colors() {
-    return { panel: cssVar("--panel"), grid: cssVar("--grid"), strong: cssVar("--grid-strong"), muted: cssVar("--muted"), ink: cssVar("--ink"),
-      pos: cssVar("--pos"), pt: cssVar("--pt"), mean: cssVar("--h2"), med: cssVar("--h1"), mode: cssVar("--h3"),
-      data: cssVar("--font-data"), body: cssVar("--font-body") };
+    return { panel: cssVar("--ml-surface"), grid: cssVar("--ml-rule-soft"), strong: cssVar("--ml-rule"), muted: cssVar("--ml-ink-2"), ink: cssVar("--ml-ink"),
+      pos: cssVar("--ml-data"), pt: cssVar("--ml-ink"), mean: cssVar("--ml-alert"), med: cssVar("--ml-ink"), mode: cssVar("--ml-s3"), bound: cssVar("--ml-bound"),
+      data: cssVar("--ml-font-mono"), body: cssVar("--ml-font-body") };
   }
   function resizeCanvas(el, c) {
     var rect = el.getBoundingClientRect(), dpr = window.devicePixelRatio || 1;
@@ -576,7 +539,7 @@ td input.fin {
     if (n && !C.mode.none) C.mode.modes.forEach(function (m) { modeSet[m] = true; });
     var sdv = C.sd, mv = C.mean;
     if (n && state.sd && sdv !== null) {
-      ctx.fillStyle = k.mean; ctx.globalAlpha = 0.12;
+      ctx.fillStyle = k.bound; ctx.globalAlpha = 0.24;
       var sa = clamp(px(mv - sdv), M.l, W - M.r), sb = clamp(px(mv + sdv), M.l, W - M.r);
       ctx.fillRect(sa, A.y0, sb - sa, A.y1 - A.y0); ctx.globalAlpha = 1;
     }
@@ -586,6 +549,7 @@ td input.fin {
       var xa = px(v - 0.4), xb = px(v + 0.4), top = py(f);
       ctx.fillStyle = modeSet[v] ? k.mode : k.pos; ctx.globalAlpha = modeSet[v] ? 0.65 : 0.5;
       ctx.fillRect(xa, top, xb - xa, A.y1 - top); ctx.globalAlpha = 1;
+      if (modeSet[v]) { ctx.strokeStyle = k.mode; ctx.lineWidth = 2; ctx.strokeRect(xa + 1, top + 1, xb - xa - 2, A.y1 - top - 1); }
       if (xb - xa > 12) { ctx.fillStyle = k.ink; ctx.font = "500 11px " + k.data; ctx.textAlign = "center"; ctx.textBaseline = "bottom"; ctx.fillText(String(f), (xa + xb) / 2, top - 2); }
     }
     if (!n) {
@@ -676,7 +640,7 @@ td input.fin {
     }
     var k = colors();
     if (state.mean) add("dash", k.mean, "вибіркове середнє x̄"); if (state.med) add("", k.med, "медіана Me"); if (state.mode) add("dot", k.mode, "мода Mo");
-    if (state.sd) add("box", k.mean, "x̄ ± SD");
+    if (state.sd) add("box", k.bound, "x̄ ± SD");
     var s = document.createElement("span"); s.textContent = "◇ у ящику: вибіркове середнє; кружечки: потенційні викиди"; el.appendChild(s);
   }
 

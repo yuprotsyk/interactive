@@ -39,6 +39,7 @@ export default async function (h) {
       assert(/Потенційні викиди/.test(await p.textContent('#warns')));
       // клацання по стовпчику
       await p.click('#chips .ml-chip:nth-child(1)');
+      await p.locator('#cv').scrollIntoViewIfNeeded();
       const box = await p.locator('#cv').boundingBox();
       await p.mouse.click(box.x+box.width*0.5, box.y+box.height*0.3);
       assert((await rows())['Мода Mo']!==undefined);

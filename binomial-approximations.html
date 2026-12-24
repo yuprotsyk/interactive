@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="uk">
+<html lang="uk" data-ui="mathlab">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -16,155 +16,123 @@
 <!-- seo:end -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&family=Source+Serif+4:ital,wght@0,400;1,400&display=swap">
 <link rel="stylesheet" href="common.css">
+<link rel="stylesheet" href="mathlab-tokens.css">
+<link rel="stylesheet" href="mathlab-themes.css">
+<link rel="stylesheet" href="mathlab-typography.css">
+<link rel="stylesheet" href="mathlab-components.css">
 <style>
-/* Розкладка: на телефоні один стовпчик (вибір, параметри, графік, якість, подія, пояснення, таблиця);
-   від 900px графік і пояснення зліва, параметри й показники справа */
-.app {
-  max-width: 1100px;
-  margin: 0 auto;
-  display: grid;
-  gap: 16px;
-  grid-template-columns: minmax(0, 1fr);
-  grid-template-areas: "head" "choose" "params" "chart" "quality" "event" "explain" "table";
-}
-.head { grid-area: head; }
-.backlink { display: inline-block; margin-bottom: 10px; font-size: 13px; }
-.choose { grid-area: choose; }
+/* Лише те, чого немає в mathlab-*.css. Розкладка: телефон один стовпчик (вибір, параметри, графік, якість, подія, пояснення, таблиця);
+   від 900px графік і таблиця зліва, параметри й показники справа.
+   Кольори: точний біноміальний розподіл це теорія (чорнило), наближення охра: нормальне суцільною лінією, Пуассон крапками з пунктиром. */
+[hidden] { display: none !important; }
+.ml-app { grid-template-areas: "head" "controls" "params" "chart" "quality" "event" "explain" "table"; }
+.ml-controls { grid-area: controls; }
 .params { grid-area: params; }
-.chart { grid-area: chart; min-width: 0; }
+.ml-chart { grid-area: chart; min-width: 0; }
 .quality { grid-area: quality; }
 .event { grid-area: event; }
-.explain { grid-area: explain; }
-.tablebox { grid-area: table; }
-.side { display: contents; }
-
-.srcnote { margin: 10px 0 0; font-size: 14px; color: var(--muted); text-wrap: pretty; }
-
-.prow { display: grid; grid-template-columns: minmax(0, 1fr) 88px; gap: 4px 12px; align-items: center; }
-.prow + .prow { margin-top: 12px; }
-.prow label { grid-column: 1 / -1; font-size: 13.5px; }
-.prow input[type="range"] { width: 100%; margin: 0; accent-color: var(--pos); }
-.prow output, .prow input[type="number"] {
-  width: 100%; font-family: var(--font-data); font-size: 13.5px; font-variant-numeric: tabular-nums;
-  color: var(--ink); background: var(--bg); border: 1px solid var(--grid-strong); border-radius: 4px; padding: 5px 7px;
+.ml-side { display: contents; }
+.ml-side > .ml-explain { grid-area: explain; }
+.tablebox { grid-area: table; min-width: 0; }
+@media (min-width: 900px) {
+  .ml-app { grid-template-areas: "head head" "controls controls" "chart side" "table side" ". side"; grid-template-rows: auto auto auto auto 1fr; align-items: start; }
+  .ml-side { display: flex; }
 }
+.srcnote { margin: 10px 0 0; font-size: var(--ml-fs-small); color: var(--ml-ink-2); text-wrap: pretty; }
+.ml-chips { margin-top: 0; }
+.ml-field.prow { grid-template-columns: minmax(0, 1fr) 88px; gap: 4px 12px; align-items: center; margin-top: 12px; }
+.ml-field.prow:first-of-type { margin-top: 0; }
+.ml-field.prow > label { grid-column: 1 / -1; }
+.ml-field.prow output { font-family: var(--ml-font-mono); font-size: 13.5px; font-variant-numeric: tabular-nums; text-align: right; }
 .pbar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-top: 14px; }
-.pbar .lbl { font-size: 13.5px; }
-.derived { margin: 12px 0 0; font-size: 13.5px; color: var(--muted); font-variant-numeric: tabular-nums; }
-
-.chart h2 { margin: 0 0 8px; font-size: 18px; font-weight: 700; text-wrap: balance; }
-#cv {
-  display: block; width: 100%; aspect-ratio: 4 / 3; max-height: 70vh;
-  background: var(--panel); border: 1px solid var(--grid-strong); border-radius: 6px;
-  cursor: crosshair; user-select: none; -webkit-user-select: none;
-}
-.caption { margin-top: 6px; font-size: 12.5px; color: var(--muted); font-family: var(--font-data); font-variant-numeric: tabular-nums; min-height: 1.5em; overflow-wrap: anywhere; }
-.legend { margin: 6px 0 0; display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 13.5px; }
-.legend .sw { display: inline-block; width: 22px; height: 10px; vertical-align: middle; margin-right: 6px; border-radius: 2px; }
-.legend .sw.b { background: var(--h1); opacity: .35; }
-.legend .sw.n { height: 0; border-top: 3px solid var(--h2); }
-.legend .sw.p { height: 0; border-top: 3px dotted var(--h3); }
-.legend label.check { gap: 6px; }
-
-.quality h2, .event h2, .explain h2 { margin: 0 0 8px; font-size: 16px; }
-.qrow { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 12px; padding: 10px 0; border-top: 1px solid var(--grid); }
+.pbar .lbl { font-size: var(--ml-fs-small); }
+.derived { margin: 12px 0 0; font-size: var(--ml-fs-small); color: var(--ml-ink-2); font-variant-numeric: tabular-nums; }
+#cv { aspect-ratio: 4 / 3; max-height: 70vh; cursor: crosshair; user-select: none; -webkit-user-select: none; }
+.caption { margin-top: 6px; font-size: var(--ml-fs-caption); color: var(--ml-ink-2); font-family: var(--ml-font-mono); font-variant-numeric: tabular-nums; min-height: 1.5em; overflow-wrap: anywhere; }
+.legend { margin: 6px 0 0; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 18px; font-size: var(--ml-fs-small); }
+.legend .sw { display: inline-block; width: 22px; height: 10px; vertical-align: middle; margin-right: 6px; }
+.legend .sw.b { border: 1px solid var(--ml-ink); background: color-mix(in srgb, var(--ml-ink) 30%, transparent); }
+.legend .sw.n { height: 0; border-top: 3px solid var(--ml-bound); }
+.legend .sw.p { height: 0; border-top: 3px dotted var(--ml-bound); }
+.qrow { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 12px; padding: 10px 0; border-top: 1px solid var(--ml-rule-soft); }
 .qrow:first-of-type { border-top: 0; padding-top: 4px; }
 .qname { font-weight: 500; }
-.qd { font-family: var(--font-data); font-variant-numeric: tabular-nums; font-size: 18px; text-align: right; }
-.qsub { grid-column: 1 / -1; font-size: 13px; color: var(--muted); }
-.qsub .ok { color: var(--h3); font-weight: 500; }
-.qsub .no { color: var(--h2); font-weight: 500; }
-.verdict { margin: 10px 0 0; padding: 9px 11px; border-radius: 6px; background: var(--soft); font-size: 14px; text-wrap: pretty; }
-.small { margin: 8px 0 0; font-size: 12.5px; color: var(--muted); text-wrap: pretty; }
-
+.qd { font-family: var(--ml-font-mono); font-variant-numeric: tabular-nums; font-size: 18px; text-align: right; }
+.qsub { grid-column: 1 / -1; font-size: var(--ml-fs-small); color: var(--ml-ink-2); }
+.qsub .ok { color: var(--ml-ink); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+.qsub .no { color: var(--ml-red-text); font-weight: 600; }
+.verdict { margin: 10px 0 0; padding: 9px 11px; border-radius: var(--ml-radius); background: var(--ml-rule-soft); font-size: var(--ml-fs-small); text-wrap: pretty; }
+.small { margin: 8px 0 0; font-size: var(--ml-fs-caption); color: var(--ml-ink-2); text-wrap: pretty; }
 .erow { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 12px; }
-.erow label { display: block; font-size: 13.5px; margin-bottom: 4px; }
-.erow input { width: 100%; font-family: var(--font-data); font-size: 14px; color: var(--ink); background: var(--bg); border: 1px solid var(--grid-strong); border-radius: 4px; padding: 6px 8px; }
-.twrap { overflow: auto; max-height: 340px; border: 1px solid var(--grid-strong); border-radius: 6px; margin-top: 10px; }
-table { border-collapse: collapse; width: 100%; font-size: 13.5px; font-family: var(--font-data); font-variant-numeric: tabular-nums; }
-th, td { padding: 5px 8px; text-align: right; border-bottom: 1px solid var(--grid); white-space: nowrap; }
-th:first-child, td:first-child { text-align: left; font-family: var(--font-body); }
-.event th:first-child { white-space: normal; min-width: 0; }
-thead th { position: sticky; top: 0; background: var(--panel); font-weight: 500; color: var(--muted); border-bottom: 1px solid var(--grid-strong); font-family: var(--font-body); }
+.erow label { display: block; font-size: var(--ml-fs-small); margin-bottom: 4px; }
+.event .ml-table-wrap { margin-top: 10px; }
+.event th:first-child { white-space: normal; min-width: 0; text-align: left; }
+.ml-table tbody th { position: static; text-align: left; font: 500 13px/1.3 var(--ml-font-body); color: var(--ml-ink); border-bottom: 1px solid var(--ml-rule-soft); }
+.tablebox .ml-table tbody th { text-align: right; font-family: var(--ml-font-mono); }
 tr.exact td, tr.exact th { font-weight: 700; }
-
-.explain p { margin: 0 0 10px; text-wrap: pretty; }
-.explain p.key { margin-top: 0; }
-.explain .eq { margin: 4px 0 12px; overflow-x: auto; }
-.explain .eq .tex .katex, .explain .eq .tex .katex-html { white-space: nowrap; } /* формулу не розриваємо: на вузькому екрані вона прокручується */
 .tablebox summary { cursor: pointer; font-weight: 500; }
-.tablebox .tnote { margin: 8px 0 0; font-size: 13px; color: var(--muted); }
-
-@media (min-width: 900px) {
-  .app {
-    grid-template-columns: minmax(0, 1fr) 380px;
-    column-gap: 24px;
-    grid-template-areas: "head head" "choose choose" "chart side" "table side";
-    grid-template-rows: auto auto auto 1fr;
-  }
-  .app > :not(.side) { align-self: start; }
-  .side { grid-area: side; display: flex; flex-direction: column; gap: 16px; align-self: start; min-width: 0; }
-}
+.tablebox .tnote { margin: 8px 0 10px; font-size: var(--ml-fs-caption); color: var(--ml-ink-2); }
+.tablebox .ml-table-wrap { max-height: 340px; }
+.ml-explain .eq { margin: 4px 0 12px; overflow-x: auto; }
+.ml-explain .eq .tex .katex, .ml-explain .eq .tex .katex-html { white-space: nowrap; }
+.ml-explain p { margin: 0 0 10px; text-wrap: pretty; }
 </style>
 </head>
 <body>
-<main class="app">
-  <header class="head g1">
-    <a class="backlink" href="index.html">← Усі сторінки</a>
-    <p class="kicker">Розподіли та граничні теореми</p>
-    <div class="titlerow">
-      <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20v-4M8 20v-8M12 20V8M16 20v-8M20 20v-4" stroke-width="3" stroke-linecap="butt"/><path d="M2 13c4-4 6-9 10-9s6 5 10 9"/></svg>
-      <h1>Наближення біноміального розподілу</h1>
-    </div>
-    <p class="lead">Біноміальні ймовірності наближають нормальною кривою (Муавр–Лаплас) або формулою Пуассона. Нормальна крива підходить, коли npq велике; формула Пуассона — коли n велике, а p мале. Рухайте n і p та дивіться, де наближення добре, а де ні.</p>
+<main class="ml-app">
+  <header class="ml-masthead">
+    <a class="backlink ml-masthead__back" href="index.html">← Усі сторінки</a>
+    <p class="ml-masthead__kicker eyebrow">Розподіли та граничні теореми</p>
+    <h1>Наближення <em>біноміального</em> розподілу</h1>
+    <p class="ml-masthead__lead">Біноміальні ймовірності наближають нормальною кривою (Муавр–Лаплас) або формулою Пуассона. Нормальна крива підходить, коли npq велике; формула Пуассона — коли n велике, а p мале. Рухайте n і p та дивіться, де наближення добре, а де ні.</p>
   </header>
 
-  <section class="choose panel" aria-label="Готові приклади">
-    <p class="eyebrow">Приклад</p>
-    <div class="chips" id="chips"></div>
+  <section class="ml-controls ml-block" aria-labelledby="lbA">
+    <div class="ml-block__head"><span class="ml-block__tag" aria-hidden="true">A</span><span class="ml-block__label" id="lbA">Приклад</span></div>
+    <div class="ml-chips" id="chips"></div>
     <p class="srcnote" id="srcNote"></p>
   </section>
 
-  <div class="side">
-    <section class="params panel" aria-labelledby="pTitle">
-      <p class="eyebrow" id="pTitle">Параметри біноміального розподілу</p>
-      <div class="prow">
+  <div class="ml-side">
+    <section class="params ml-block" aria-labelledby="pTitle">
+      <div class="ml-block__head"><span class="ml-block__tag" aria-hidden="true">B</span><span class="ml-block__label" id="pTitle">Параметри біноміального розподілу</span></div>
+      <div class="ml-field prow">
         <label for="nRange">Кількість випробувань <span class="tex">n</span></label>
         <input type="range" id="nRange" min="0" max="300" step="1">
         <output id="nOut" for="nRange"></output>
       </div>
-      <div class="prow">
+      <div class="ml-field prow">
         <label for="vRange" id="vLabel">Ймовірність успіху p</label>
         <input type="range" id="vRange" min="0.001" max="0.999" step="0.001">
         <output id="vOut" for="vRange"></output>
       </div>
       <div class="pbar">
         <span class="lbl" id="lockLbl">Що тримати сталим</span>
-        <div class="seg" role="group" aria-labelledby="lockLbl">
+        <div class="ml-seg" role="group" aria-labelledby="lockLbl">
           <button type="button" id="lockP" aria-pressed="true"><span class="tex">p</span></button>
           <button type="button" id="lockL" aria-pressed="false"><span class="tex">λ = np</span></button>
         </div>
-        <button type="button" class="btn" id="play">▶ Збільшувати n</button>
+        <button type="button" class="ml-btn" id="play">▶ Збільшувати n</button>
       </div>
       <p class="derived" id="derived"></p>
     </section>
 
-    <section class="quality panel" aria-labelledby="qTitle">
-      <h2 id="qTitle">Наскільки добре наближення</h2>
+    <section class="quality ml-block" aria-labelledby="qTitle">
+      <div class="ml-block__head"><span class="ml-block__tag" aria-hidden="true">C</span><span class="ml-block__label" id="qTitle">Наскільки добре наближення</span></div>
       <div id="qBody"></div>
       <p class="verdict" id="verdict"></p>
       <p class="small">Похибка <span class="tex" data-tex="d=\tfrac12\sum_k|P(k)-Q(k)|">d = ½ Σ |P(k) − Q(k)|</span>: найбільше, на скільки наближена ймовірність будь-якої події може відрізнятися від точної. Слова «добре» й «грубо» умовні: подивіться на саме число. Поріг <span class="tex" data-tex="p\le 0{,}1">p ≤ 0,1</span> тут умовний, його вибрано для перевірки на цій сторінці.</p>
     </section>
 
-    <section class="event panel" aria-labelledby="eTitle">
-      <h2 id="eTitle">Ймовірність події <span class="tex">a ≤ X ≤ b</span></h2>
+    <section class="event ml-block" aria-labelledby="eTitle">
+      <div class="ml-block__head"><span class="ml-block__tag" aria-hidden="true">D</span><span class="ml-block__label" id="eTitle">Ймовірність події <span class="tex">a ≤ X ≤ b</span></span></div>
       <div class="erow">
-        <div><label for="aIn">a</label><input type="number" id="aIn" min="0" step="1" inputmode="numeric"></div>
-        <div><label for="bIn">b</label><input type="number" id="bIn" min="0" step="1" inputmode="numeric"></div>
+        <div><label for="aIn">a</label><input class="ml-input" type="number" id="aIn" min="0" step="1" inputmode="numeric"></div>
+        <div><label for="bIn">b</label><input class="ml-input" type="number" id="bIn" min="0" step="1" inputmode="numeric"></div>
       </div>
-      <div class="twrap"><table>
+      <div class="ml-table-wrap"><table class="ml-table">
         <caption class="sr-only">Ймовірність події трьома способами</caption>
         <thead><tr><th scope="col">Спосіб</th><th scope="col">Значення</th><th scope="col">Похибка</th></tr></thead>
         <tbody id="eBody"></tbody>
@@ -172,10 +140,10 @@ tr.exact td, tr.exact th { font-weight: 700; }
       <p class="small" id="eNote"></p>
     </section>
 
-    <section class="explain panel" aria-labelledby="xTitle">
-      <h2 id="xTitle">Що тут відбувається</h2>
+    <section class="ml-explain ml-block" aria-labelledby="xTitle">
+      <div class="ml-block__head"><span class="ml-block__tag" aria-hidden="true">E</span><span class="ml-block__label" id="xTitle">Що тут відбувається</span></div>
       <p class="key"><strong>Що наближаємо.</strong> <span class="tex">X</span> — кількість успіхів у <span class="tex">n</span> незалежних випробуваннях з ймовірністю успіху <span class="tex">p</span>&#8288;. Тут <span class="tex">q = 1 − p</span>&#8288;. Точні ймовірності дає формула Бернуллі, але при великому <span class="tex">n</span> вона незручна. Наближення замінюють її простішими виразами.</p>
-      <details>
+      <details class="ml-details">
         <summary>Докладніше: формули й пояснення</summary>
         <p><strong>Теорема Муавра–Лапласа (локальна).</strong> При великому <span class="tex">npq</span></p>
         <p class="eq"><span class="tex" data-tex="P(X=k)\approx\frac{1}{\sqrt{npq}}\,\varphi(x),\qquad x=\frac{k-np}{\sqrt{npq}},\qquad \varphi(x)=\frac{1}{\sqrt{2\pi}}e^{-x^{2}/2}">P(X = k) ≈ φ(x)/√(npq), x = (k − np)/√(npq), φ(x) = e^(−x²/2)/√(2π)</span></p>
@@ -191,22 +159,21 @@ tr.exact td, tr.exact th { font-weight: 700; }
     </section>
   </div>
 
-  <section class="chart" aria-labelledby="cTitle">
-    <h2 id="cTitle">Біноміальні ймовірності й наближення</h2>
-    <canvas id="cv" role="img" aria-label="Графік біноміальних ймовірностей і наближень"></canvas>
+  <section class="ml-chart" aria-labelledby="cTitle">
+    <h2 class="ml-chart__title" id="cTitle">Біноміальні ймовірності й наближення</h2>
+    <canvas class="ml-canvas" id="cv" role="img" aria-label="Графік біноміальних ймовірностей і наближень"></canvas>
     <div class="caption" id="hover">Наведіть вказівник на графік</div>
     <div class="legend" id="legend">
-      <span><span class="sw b"></span>точно, біноміальний</span>
-      <label class="check"><input type="checkbox" id="showN" checked> <span class="sw n"></span>нормальне (Муавр–Лаплас)</label>
-      <label class="check"><input type="checkbox" id="showP" checked> <span class="sw p"></span>Пуассона</label>
+      <span><span class="sw b"></span>Точно, біноміальний (теорія)</span>
+      <label class="ml-check"><input type="checkbox" id="showN" checked> <span class="sw n"></span>нормальне (Муавр–Лаплас)</label>
+      <label class="ml-check"><input type="checkbox" id="showP" checked> <span class="sw p"></span>Пуассона</label>
     </div>
   </section>
 
-
-  <details class="tablebox panel">
+  <details class="tablebox ml-block">
     <summary>Таблиця значень</summary>
     <p class="tnote" id="tNote"></p>
-    <div class="twrap"><table>
+    <div class="ml-table-wrap"><table class="ml-table">
       <caption class="sr-only">Точні й наближені ймовірності для кожного k</caption>
       <thead id="tHead"></thead>
       <tbody id="tBody"></tbody>
@@ -251,6 +218,11 @@ tr.exact td, tr.exact th { font-weight: 700; }
 
   function cssVar(n) { return getComputedStyle(document.documentElement).getPropertyValue(n).trim(); }
   function pr(v) { return v === null ? "—" : fmtSig(v); }
+  /* Заповнена частина доріжки повзунка */
+  function setFill(el) {
+    var lo = Number(el.min), hi = Number(el.max);
+    el.style.setProperty("--fill", (hi > lo ? (Number(el.value) - lo) / (hi - lo) * 100 : 0) + "%");
+  }
   function setText(el, parts) { Tex.mix(el, parts); }
 
   /* ---------- Стан ---------- */
@@ -274,7 +246,7 @@ tr.exact td, tr.exact th { font-weight: 700; }
   var chipEls = {};
   PRESETS.forEach(function (p) {
     var b = document.createElement("button");
-    b.type = "button"; b.className = "chip"; b.textContent = p.name; b.setAttribute("aria-pressed", "false");
+    b.type = "button"; b.className = "ml-chip"; b.textContent = p.name; b.setAttribute("aria-pressed", "false");
     b.addEventListener("click", function () {
       stop(); state.preset = p.id; state.lock = p.lock; state.n = p.n; state.p = p.p; state.lam = clamp(p.n * p.p, 0.1, 50);
       centerEvent(); update(true);
@@ -412,8 +384,8 @@ tr.exact td, tr.exact th { font-weight: 700; }
   function halo(t, x, y, k) { ctx.lineJoin = "round"; ctx.lineWidth = 4; ctx.strokeStyle = k.panel; ctx.strokeText(t, x, y); ctx.fillText(t, x, y); }
   function draw() {
     if (!W || !H) return;
-    var C = compute(), k = { panel: cssVar("--panel"), grid: cssVar("--grid"), muted: cssVar("--muted"), ink: cssVar("--ink"),
-      b: cssVar("--h1"), n: cssVar("--h2"), p: cssVar("--h3"), data: cssVar("--font-data") };
+    var C = compute(), k = { panel: cssVar("--ml-surface"), grid: cssVar("--ml-rule-soft"), muted: cssVar("--ml-ink-2"), ink: cssVar("--ml-ink"),
+      b: cssVar("--ml-ink"), n: cssVar("--ml-bound"), p: cssVar("--ml-bound"), data: cssVar("--ml-font-mono") };
     var lo = C.win[0], hi = C.win[1], cnt = hi - lo + 1;
     var M = { l: 46, r: 14, t: 26, b: 34 }, pw = Math.max(10, W - M.l - M.r), ph = Math.max(10, H - M.t - M.b);
     var x0 = lo - 0.5, x1 = hi + 0.5;
@@ -495,6 +467,7 @@ tr.exact td, tr.exact th { font-weight: 700; }
       v.min = 0.1; v.max = 50; v.step = 0.1; v.value = state.lam;
       Tex.mix($("vLabel"), ["Параметр ", { m: "λ = np" }, " (", { m: "p = λ/n" }, ")"]); $("vOut").textContent = fmt(state.lam, 1);
     }
+    setFill($("nRange")); setFill(v);
     $("lockP").setAttribute("aria-pressed", String(state.lock === "p")); $("lockL").setAttribute("aria-pressed", String(state.lock === "lam"));
     for (var id in chipEls) chipEls[id].setAttribute("aria-pressed", String(id === state.preset));
     var pre = BY_ID[state.preset];

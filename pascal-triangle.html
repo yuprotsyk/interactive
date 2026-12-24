@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="uk">
+<html lang="uk" data-ui="mathlab">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -16,121 +16,90 @@
 <!-- seo:end -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&family=Source+Serif+4:ital,wght@0,400;1,400&display=swap">
 <link rel="stylesheet" href="common.css">
+<link rel="stylesheet" href="mathlab-tokens.css">
+<link rel="stylesheet" href="mathlab-themes.css">
+<link rel="stylesheet" href="mathlab-typography.css">
+<link rel="stylesheet" href="mathlab-components.css">
 <style>
-.app {
-  max-width: 1100px; margin: 0 auto; display: grid; gap: 16px;
-  grid-template-columns: minmax(0, 1fr);
-  grid-template-areas: "head" "choose" "charts" "readout" "explain";
-}
-.head { grid-area: head; }
-.backlink { display: inline-block; margin-bottom: 10px; font-size: 13px; }
-.choose { grid-area: choose; }
-.charts { grid-area: charts; min-width: 0; display: flex; flex-direction: column; gap: 16px; }
-.side { display: contents; }
-.readout { grid-area: readout; }
-.explain { grid-area: explain; }
-
-.statement { margin: 10px 0 0; font-size: 15px; max-width: 72ch; text-wrap: pretty; }
-.cfg { display: flex; flex-wrap: wrap; gap: 12px 24px; margin-top: 14px; align-items: end; }
-.fld { display: grid; gap: 4px; min-width: 120px; flex: 1 1 120px; max-width: 360px; }
-.fld .lab { font-size: 13.5px; }
-.fld .seg { display: flex; flex-wrap: wrap; }
-.fld .seg button { flex: 1 1 auto; min-height: 40px; }
-.fld .seg button:disabled { opacity: .45; cursor: not-allowed; }
-.fld input { min-height: 40px; font-family: var(--font-data); font-size: 16px; color: var(--ink); background: var(--panel); border: 1px solid var(--grid-strong); border-radius: 6px; padding: 0 10px; width: 100%; }
-.fld input[aria-invalid="true"] { border-color: var(--neg); }
-.err { margin: 8px 0 0; font-size: 14px; color: var(--neg); font-weight: 500; }
-.note { margin: 10px 0 0; font-size: 13.5px; color: var(--muted); max-width: 72ch; text-wrap: pretty; }
+/* Лише те, чого немає в mathlab-*.css. Значення рядка це теорія (чорнило), позначки зв'язків: суцільна рамка для обраного, штрихова для пов'язаних. */
 [hidden] { display: none !important; }
-
-.chart h2, .expn h2 { margin: 0 0 8px; font-size: 16px; font-weight: 700; text-wrap: balance; }
-.chart canvas { display: block; width: 100%; background: var(--panel); border: 1px solid var(--grid-strong); border-radius: 6px; touch-action: manipulation; }
-#c1 { cursor: pointer; }
+.cfg { display: flex; flex-wrap: wrap; gap: 0 24px; align-items: end; }
+.cfg .ml-seg button { white-space: nowrap; }
+.cfg .ml-field { min-width: 120px; flex: 1 1 120px; max-width: 360px; }
+.cfg .ml-field > .lab { font-size: var(--ml-fs-small); color: var(--ml-ink-2); }
+.cfg .ml-seg { display: flex; }
+.cfg .ml-seg button { flex: 1 1 auto; }
+.cfg .ml-seg button:disabled { opacity: .45; cursor: not-allowed; }
+.note { margin: 10px 0 0; font-size: var(--ml-fs-caption); color: var(--ml-ink-2); max-width: 72ch; text-wrap: pretty; }
+.cmsg { margin: 8px 0 0; font-size: var(--ml-fs-caption); color: var(--ml-ink-2); max-width: 72ch; text-wrap: pretty; }
+.ml-main .ml-chart + .ml-chart, .ml-main .ml-chart + .ml-block { margin-top: 0; }
+#c1 { cursor: pointer; touch-action: manipulation; }
 #c2 { aspect-ratio: 16 / 7; max-height: 34vh; min-height: 150px; }
-.legend { margin: 8px 0 0; display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 13px; }
-.legend .sw { display: inline-block; width: 14px; height: 12px; border-radius: 2px; vertical-align: -1px; margin-right: 6px; border: 2px solid var(--ink); }
-.legend .sw.sel { background: var(--soft); }
-.legend .sw.par { border-color: var(--pos); }
-.legend .sw.odd { background: var(--h1); opacity: .55; border-color: var(--h1); }
-.legend .sw.row { background: var(--soft); border-color: var(--muted); }
-.legend .sw.bar { background: var(--pos); border-color: var(--pos); }
-.cmsg { margin: 8px 0 0; font-size: 13.5px; color: var(--muted); max-width: 72ch; text-wrap: pretty; }
-.expn { padding: 16px; }
-.expn p.formula { margin: 0; font-family: var(--font-data); font-size: 15px; overflow-wrap: anywhere; line-height: 1.6; }
-
-.readout dl { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 14px; margin: 10px 0 0; }
-.readout dt { font-size: 12px; color: var(--muted); }
-.readout dd { margin: 0; font-family: var(--font-data); font-size: 16px; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
-.readout .wide { grid-column: 1 / -1; }
-.readout .big dd { font-size: clamp(26px, 7vw, 34px); color: var(--neg); }
-
-.explain h2 { margin: 0 0 8px; font-size: 16px; font-weight: 700; }
-.explain p { margin: 8px 0 0; font-size: 14.5px; max-width: 68ch; text-wrap: pretty; }
-.explain p.key { margin-top: 0; }
-
-@media (min-width: 900px) {
-  .app {
-    grid-template-columns: minmax(0, 1fr) 340px; column-gap: 24px;
-    grid-template-areas: "head head" "choose choose" "charts side";
-  }
-  .side { grid-area: side; display: flex; flex-direction: column; gap: 16px; align-self: start; min-width: 0; }
-}
+.legend { margin: 8px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: var(--ml-fs-caption); color: var(--ml-ink-2); }
+.legend .sw { display: inline-block; width: 14px; height: 12px; vertical-align: -1px; margin-right: 6px; border: 2px solid var(--ml-ink); }
+.legend .sw.sel { background: var(--ml-rule-soft); }
+.legend .sw.par { border-color: var(--ml-s2); border-style: dashed; }
+.legend .sw.odd { background: color-mix(in srgb, var(--ml-ink) 24%, transparent); border-color: var(--ml-ink-2); }
+.legend .sw.row { background: var(--ml-rule-soft); border-color: var(--ml-ink-2); }
+.expn .formula { margin: 8px 0 0; font: 400 15px/1.6 var(--ml-font-mono); overflow-wrap: anywhere; }
+.ml-readout .wide { grid-column: 1 / -1; }
+.ml-readout dd { font: 500 16px/1.3 var(--ml-font-mono); }
+.ml-readout .big dd { font: 500 clamp(26px, 7vw, 34px)/1.1 var(--ml-font-mono); letter-spacing: -.03em; }
 </style>
 </head>
 <body>
-<main class="app">
-  <header class="head g3">
-    <a class="backlink" href="index.html">← Усі сторінки</a>
-    <p class="kicker">Комбінаторика</p>
-    <div class="titlerow">
-      <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 3 20h18z"/><path d="M7.5 11.5h9M10 15.5h4"/></svg>
-      <h1>Трикутник Паскаля та біном Ньютона</h1>
-    </div>
-    <p class="lead">Трикутник Паскаля складається з чисел сполучень: у рядку n стоять C(n, 0), …, C(n, n). Оберіть рядок і місце та перевірте правило додавання, симетрію, суму рядка й парність. Ці ж числа є коефіцієнтами розкладу (a&nbsp;+&nbsp;b)ⁿ.</p>
+<main class="ml-app">
+  <header class="ml-masthead">
+    <a class="backlink ml-masthead__back" href="index.html">← Усі сторінки</a>
+    <p class="ml-masthead__kicker eyebrow">Комбінаторика</p>
+    <h1>Трикутник Паскаля та <em>біном Ньютона</em></h1>
+    <p class="ml-masthead__lead">Трикутник Паскаля складається з чисел сполучень: у рядку n стоять C(n, 0), …, C(n, n). Оберіть рядок і місце та перевірте правило додавання, симетрію, суму рядка й парність. Ці ж числа є коефіцієнтами розкладу (a&nbsp;+&nbsp;b)ⁿ.</p>
   </header>
 
-  <section class="choose panel" aria-label="Параметри">
-    <p class="eyebrow">Параметри</p>
-    <div class="cfg">
-      <div class="fld"><span class="lab" id="rLab">Кількість рядків</span><div class="seg" id="rSeg" role="group" aria-labelledby="rLab"></div></div>
-      <div class="fld"><label class="lab" for="nIn">Рядок n</label><input id="nIn" type="number" inputmode="numeric" min="0" step="1"></div>
-      <div class="fld"><label class="lab" for="kIn">Місце k</label><input id="kIn" type="number" inputmode="numeric" min="0" step="1"></div>
-      <div class="fld" style="flex-basis:260px"><span class="lab" id="mLab">Що показати</span><div class="seg" id="mSeg" role="group" aria-labelledby="mLab"></div></div>
-    </div>
-    <p class="err" id="err" role="alert" hidden></p>
-    <p class="note">Рядки й місця нумеруються з нуля. Клацніть на число в трикутнику, щоб обрати його.</p>
-  </section>
+  <div class="ml-controls">
+    <section class="ml-block" aria-labelledby="lbA">
+      <div class="ml-block__head"><span class="ml-block__tag" aria-hidden="true">A</span><span class="ml-block__label" id="lbA">Параметри</span></div>
+      <div class="cfg">
+        <div class="ml-field"><span class="lab" id="rLab">Кількість рядків</span><div class="ml-seg" id="rSeg" role="group" aria-labelledby="rLab"></div></div>
+        <div class="ml-field"><label class="lab" for="nIn">Рядок n</label><input class="ml-input" id="nIn" type="number" inputmode="numeric" min="0" step="1"></div>
+        <div class="ml-field"><label class="lab" for="kIn">Місце k</label><input class="ml-input" id="kIn" type="number" inputmode="numeric" min="0" step="1"></div>
+        <div class="ml-field" style="flex: 2 1 440px; max-width: 560px"><span class="lab" id="mLab">Що показати</span><div class="ml-seg" id="mSeg" role="group" aria-labelledby="mLab"></div></div>
+      </div>
+      <p class="ml-field__msg" id="err" role="alert" hidden></p>
+      <p class="note">Рядки й місця нумеруються з нуля. Клацніть на число в трикутнику, щоб обрати його.</p>
+    </section>
+  </div>
 
-  <div class="charts">
-    <section class="chart" aria-labelledby="h1">
-      <h2 id="h1">Трикутник Паскаля</h2>
-      <canvas id="c1" role="img" aria-label="Трикутник Паскаля"></canvas>
+  <div class="ml-main">
+    <section class="ml-chart" aria-labelledby="h1">
+      <h2 class="ml-chart__title" id="h1">Трикутник Паскаля</h2>
+      <canvas class="ml-canvas" id="c1" role="img" aria-label="Трикутник Паскаля"></canvas>
       <p class="legend" id="legend1"></p>
       <p class="cmsg" id="c1msg"></p>
     </section>
-    <section class="chart" aria-labelledby="h2">
-      <h2 id="h2">Рядок n, поділений на 2ⁿ</h2>
-      <canvas id="c2" role="img" aria-label="Стовпці C(n, k) поділені на 2 в степені n"></canvas>
+    <section class="ml-chart" aria-labelledby="h2">
+      <h2 class="ml-chart__title" id="h2">Рядок n, поділений на 2ⁿ</h2>
+      <canvas class="ml-canvas" id="c2" role="img" aria-label="Стовпці C(n, k) поділені на 2 в степені n"></canvas>
       <p class="cmsg" id="c2msg"></p>
     </section>
-    <section class="expn panel" aria-labelledby="h3">
-      <h2 id="h3">Біном Ньютона</h2>
+    <section class="expn ml-block" aria-labelledby="h3">
+      <div class="ml-block__head"><span class="ml-block__tag" aria-hidden="true">D</span><span class="ml-block__label" id="h3">Біном Ньютона</span></div>
       <p class="formula" id="expn"></p>
     </section>
   </div>
 
-  <div class="side">
-    <section class="readout panel" aria-labelledby="rTitle">
-      <p class="eyebrow" id="rTitle">Результат</p>
-      <dl id="dl"></dl>
+  <div class="ml-side">
+    <section class="ml-result ml-block" aria-labelledby="lbR">
+      <div class="ml-block__head"><span class="ml-block__tag" aria-hidden="true">B</span><span class="ml-block__label" id="lbR">Результат</span></div>
+      <dl class="ml-readout" id="dl"></dl>
     </section>
 
-    <section class="explain panel" aria-labelledby="eTitle">
-      <h2 id="eTitle">Що тут відбувається</h2>
+    <section class="ml-explain ml-block" aria-labelledby="eTitle">
+      <div class="ml-block__head"><span class="ml-block__tag" aria-hidden="true">C</span><span class="ml-block__label" id="eTitle">Що тут відбувається</span></div>
       <p class="key"><strong>Трикутник Паскаля.</strong> Число сполучень <span class="tex" data-tex="C_n^k">C(n, k)</span>&#8288; — це кількість способів вибрати <span class="tex">k</span>&#8288; елементів з <span class="tex">n</span>&#8288; без урахування порядку. Трикутник Паскаля — таблиця цих чисел: у рядку <span class="tex">n</span>&#8288; стоять <span class="tex" data-tex="C_n^0,C_n^1,\dots,C_n^n">C(n, 0), C(n, 1), …, C(n, n)</span>&#8288;. Крайні числа рядка дорівнюють <span class="tex">1</span>&#8288;, а кожне інше є сумою двох чисел над ним: <span class="tex" data-tex="C_n^k=C_{n-1}^{k-1}+C_{n-1}^{k}">C(n, k) = C(n − 1, k − 1) + C(n − 1, k)</span>&#8288;. Ті самі числа — коефіцієнти розкладу <span class="tex" data-tex="(a+b)^n">(a + b)ⁿ</span>&#8288;.</p>
-      <details>
+      <details class="ml-details">
         <summary>Докладніше: чому так і які ще властивості</summary>
         <p><strong>Правило додавання.</strong> Нехай <span class="tex" data-tex="n\ge 2">n ≥ 2</span>&#8288; і <span class="tex" data-tex="1\le k\le n-1">1 ≤ k ≤ n − 1</span>&#8288;. Серед виборів <span class="tex">k</span>&#8288; елементів з <span class="tex">n</span>&#8288; зафіксуйте один елемент <span class="tex">x</span>&#8288;. Виборів, що містять <span class="tex">x</span>&#8288;, є <span class="tex" data-tex="C_{n-1}^{k-1}">C(n − 1, k − 1)</span>&#8288;: решту <span class="tex" data-tex="k-1">k − 1</span>&#8288; елементів обирають з <span class="tex" data-tex="n-1">n − 1</span>&#8288; інших. Виборів без <span class="tex">x</span>&#8288; є <span class="tex" data-tex="C_{n-1}^{k}">C(n − 1, k)</span>&#8288;: усі <span class="tex">k</span>&#8288; елементів обирають з <span class="tex" data-tex="n-1">n − 1</span>&#8288; інших. Кожен вибір потрапляє рівно в одну з цих груп, тому числа додають.</p>
         <p><strong>Біном Ньютона.</strong> Для цілого <span class="tex" data-tex="n\ge 0">n ≥ 0</span>&#8288; і будь-яких чисел <span class="tex">a</span>&#8288;, <span class="tex">b</span>&#8288; виконується <span class="tex" data-tex="(a+b)^n=\sum_{k=0}^{n}C_n^k\,a^{n-k}b^{k}">(a + b)ⁿ = Σ C(n, k)·aⁿ⁻ᵏ·bᵏ</span>&#8288;. Чому: у добутку <span class="tex">n</span>&#8288; дужок <span class="tex" data-tex="(a+b)(a+b)\cdots(a+b)">(a + b)(a + b)…(a + b)</span>&#8288; з кожної дужки беруть <span class="tex">a</span>&#8288; або <span class="tex">b</span>&#8288;. Доданок <span class="tex" data-tex="a^{n-k}b^k">aⁿ⁻ᵏbᵏ</span>&#8288; виникає, коли <span class="tex">b</span>&#8288; беруть рівно з <span class="tex">k</span>&#8288; дужок. Таких виборів <span class="tex" data-tex="C_n^k">C(n, k)</span>&#8288;, тому після зведення подібних доданків коефіцієнт дорівнює <span class="tex" data-tex="C_n^k">C(n, k)</span>&#8288;.</p>
@@ -233,7 +202,7 @@
 
   /* ---------- Малювання ---------- */
   function cssVar(n) { return getComputedStyle(document.documentElement).getPropertyValue(n).trim(); }
-  function colors() { return { panel: cssVar("--panel"), grid: cssVar("--grid"), gs: cssVar("--grid-strong"), soft: cssVar("--soft"), muted: cssVar("--muted"), ink: cssVar("--ink"), pos: cssVar("--pos"), neg: cssVar("--neg"), h1: cssVar("--h1"), data: cssVar("--font-data"), body: cssVar("--font-body") }; }
+  function colors() { return { panel: cssVar("--ml-surface"), grid: cssVar("--ml-rule-soft"), gs: cssVar("--ml-rule"), soft: cssVar("--ml-rule-soft"), muted: cssVar("--ml-ink-2"), ink: cssVar("--ml-ink"), rel: cssVar("--ml-s2"), data: cssVar("--ml-font-mono"), body: cssVar("--ml-font-body") }; }
   function setup(cv) {
     var r = cv.getBoundingClientRect(), dpr = window.devicePixelRatio || 1;
     cv.width = Math.max(1, Math.round(r.width * dpr)); cv.height = Math.max(1, Math.round(r.height * dpr));
@@ -257,15 +226,15 @@
     var n = st.n, kk = st.k, mode = st.mode, r, j;
     ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.font = clamp(Math.round(cw * 0.3), 10, 14) + "px " + k.data;
     for (r = 0; r < RS; r++) for (j = 0; j <= r; j++) {
-      var x = cx0 + (j - r / 2) * cw, y = top + r * ch + ch / 2, fill = null, stroke = null, lw = 1;
+      var x = cx0 + (j - r / 2) * cw, y = top + r * ch + ch / 2, fill = null, stroke = null, lw = 1, dash = false;
       var isSel = r === n && j === kk;
-      if (mode === "par" && Comb.isOdd(r, j)) { fill = k.h1; ctx.globalAlpha = 0.5; }
+      if (mode === "par" && Comb.isOdd(r, j)) { fill = k.ink; ctx.globalAlpha = 0.24; }
       if (mode === "sum" && r === n) { fill = k.soft; }
-      if (mode === "add" && r === n - 1 && n >= 1 && (j === kk - 1 || j === kk) && kk >= 1 && kk <= n - 1) { stroke = k.pos; lw = 3; }
-      if (mode === "sym" && r === n && j === n - kk && j !== kk) { stroke = k.pos; lw = 3; }
+      if (mode === "add" && r === n - 1 && n >= 1 && (j === kk - 1 || j === kk) && kk >= 1 && kk <= n - 1) { stroke = k.rel; lw = 3; dash = true; }
+      if (mode === "sym" && r === n && j === n - kk && j !== kk) { stroke = k.rel; lw = 3; dash = true; }
       if (fill) { ctx.fillStyle = fill; ctx.fillRect(x - cw / 2 + 1, y - ch / 2 + 1, cw - 2, ch - 2); ctx.globalAlpha = 1; }
       if (isSel) { ctx.fillStyle = k.soft; ctx.fillRect(x - cw / 2 + 1, y - ch / 2 + 1, cw - 2, ch - 2); stroke = k.ink; lw = 3; }
-      if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = lw; ctx.strokeRect(x - cw / 2 + 1.5, y - ch / 2 + 1.5, cw - 3, ch - 3); }
+      if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = lw; ctx.setLineDash(dash && !isSel ? [5, 3] : []); ctx.strokeRect(x - cw / 2 + 1.5, y - ch / 2 + 1.5, cw - 3, ch - 3); ctx.setLineDash([]); }
       ctx.fillStyle = (mode === "par" && !Comb.isOdd(r, j)) ? k.muted : k.ink; ctx.fillText(String(C(r, j)), x, y);
     }
     var lg = [["sel", "Обране число"]];
@@ -290,9 +259,10 @@
     ty.major.forEach(function (v) { var y = Math.round(py(v)) + 0.5; ctx.strokeStyle = k.grid; ctx.beginPath(); ctx.moveTo(M.l, y); ctx.lineTo(M.l + pw, y); ctx.stroke(); ctx.fillText(fmt(v, ty.decimals), M.l - 6, y); });
     var bw = pw / (n + 1);
     for (i = 0; i <= n; i++) {
-      ctx.fillStyle = i === st.k ? k.neg : k.pos; var h = ps[i] / top * ph;
+      ctx.fillStyle = k.ink; ctx.globalAlpha = i === st.k ? 1 : 0.3; var h = ps[i] / top * ph;
       ctx.fillRect(M.l + i * bw + bw * 0.12, M.t + ph - h, bw * 0.76, h);
     }
+    ctx.globalAlpha = 1;
     ctx.fillStyle = k.muted; ctx.font = "11px " + k.data; ctx.textAlign = "center"; ctx.textBaseline = "top";
     var step = n <= 10 ? 1 : n <= 20 ? 2 : 5;
     for (i = 0; i <= n; i += step) ctx.fillText(String(i), M.l + (i + 0.5) * bw, M.t + ph + 6);

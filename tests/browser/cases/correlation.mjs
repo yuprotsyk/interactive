@@ -23,6 +23,7 @@ export default async function (h) {
   ok(await n() === 30, 'старт: 30 точок, r = ' + await r());
   ok(Math.abs(parseFloat((await r()).replace('+','').replace(',','.')) - 0.6) < 0.02, 'старт: r ≈ 0,6');
 
+  await page.locator('#plot').scrollIntoViewIfNeeded();   // полотно може лежати на краї вікна: без прокрутки клацання потрапляє за його межі
   const box = await page.locator('#plot').boundingBox();
   await page.mouse.click(box.x + box.width * 0.5, box.y + box.height * 0.5);
   ok(await n() === 31, 'клацання додає точку');

@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="uk">
+<html lang="uk" data-ui="mathlab">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -16,189 +16,151 @@
 <!-- seo:end -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&family=Source+Serif+4:ital,wght@0,400;1,400&display=swap">
 <link rel="stylesheet" href="common.css">
+<link rel="stylesheet" href="mathlab-tokens.css">
+<link rel="stylesheet" href="mathlab-themes.css">
+<link rel="stylesheet" href="mathlab-typography.css">
+<link rel="stylesheet" href="mathlab-components.css">
 <style>
-.app {
-  max-width: 1100px;
-  margin: 0 auto;
-  display: grid;
-  gap: 16px;
-  grid-template-columns: minmax(0, 1fr);
-  grid-template-areas: "head" "choose" "charts" "readout" "explain";
-}
-.head { grid-area: head; }
-.backlink { display: inline-block; margin-bottom: 10px; font-size: 13px; }
-.choose { grid-area: choose; }
-.charts { grid-area: charts; min-width: 0; display: flex; flex-direction: column; gap: 16px; }
-.side { display: contents; }
-.app.nocharts .charts { display: none; }
-.readout { grid-area: readout; }
-.explain { grid-area: explain; }
-
-.statement { margin: 10px 0 0; font-size: 15px; max-width: 72ch; text-wrap: pretty; }
-.cfg { display: flex; flex-wrap: wrap; gap: 12px 24px; margin-top: 14px; align-items: end; }
-.fld { display: grid; gap: 4px; min-width: 190px; flex: 1 1 190px; max-width: 340px; }
-.fld label, .fld .lab { font-size: 13.5px; }
-.fld .row { display: grid; grid-template-columns: minmax(0, 1fr) 76px; gap: 10px; align-items: center; }
-.fld input[type="range"] { width: 100%; margin: 0; accent-color: var(--pos); }
-.fld input[type="range"]:disabled { opacity: .45; }
-.fld output {
-  font-family: var(--font-data); font-size: 13.5px; font-variant-numeric: tabular-nums; text-align: right;
-  color: var(--ink); background: var(--bg); border: 1px solid var(--grid-strong); border-radius: 4px; padding: 5px 7px;
-}
-.fld .seg { display: flex; flex-wrap: wrap; }
-.fld .seg button { flex: 1 1 auto; min-height: 40px; }
-.fld .seg button:disabled { cursor: default; }
-.fld .seg button:disabled[aria-pressed="false"] { opacity: .5; }
-.fld input[type="text"] {
-  font-family: var(--font-data); font-size: 16px; letter-spacing: .08em; color: var(--ink); background: var(--bg);
-  border: 1px solid var(--grid-strong); border-radius: 6px; padding: 8px 10px; min-height: 40px; width: 100%; box-sizing: border-box;
-}
-.note { margin: 12px 0 0; font-size: 13.5px; color: var(--muted); max-width: 72ch; text-wrap: pretty; }
-.cmsg { margin: 8px 0 0; font-size: 13.5px; color: var(--muted); max-width: 72ch; text-wrap: pretty; }
-
-.chart h2 { margin: 0 0 8px; font-size: 16px; font-weight: 700; text-wrap: balance; }
-.chart canvas {
-  display: block; width: 100%; background: var(--panel);
-  border: 1px solid var(--grid-strong); border-radius: 6px;
-}
+/* Лише те, чого немає в mathlab-*.css. Кольори: теорія й вибір це чорнило, дані симуляції це синій, категорії це s1…s4. */
+[hidden] { display: none !important; }
+.ml-app.nocharts { grid-template-areas: "head" "controls" "result" "explain"; }
+.ml-app.nocharts > .ml-main { display: none; }
+@media (min-width: 900px) { .ml-app.nocharts { grid-template-areas: "head head" "controls controls" "side side"; } }
+.ml-chips { margin-top: 0; }
+.statement { margin: 10px 0 0; max-width: 72ch; text-wrap: pretty; }
+.cfg { display: flex; flex-wrap: wrap; gap: 0 24px; align-items: end; }
+.cfg .ml-seg { flex-wrap: nowrap; }
+.cfg .ml-field { min-width: 190px; flex: 1 1 190px; max-width: 340px; }
+.cfg .ml-field > .lab { font-size: var(--ml-fs-small); color: var(--ml-ink-2); }
+.cfg .ml-seg { display: flex; }
+.cfg .ml-seg button { flex: 1 1 auto; }
+.cfg .ml-seg button:disabled { cursor: default; }
+.cfg .ml-seg button:disabled[aria-pressed="false"] { opacity: .75; }
+.cfg .ml-seg button { white-space: nowrap; }
+#orderFld, #repFld { flex: 1 1 300px; max-width: 420px; }
+.cfg .ml-seg button:disabled[aria-pressed="true"] { opacity: 1; }
+.ml-field input[type="range"]:disabled { opacity: .45; }
+.ml-field__row { grid-template-columns: minmax(0, 1fr) 76px; }
+#wordInp { font-size: 16px; letter-spacing: .08em; }
+.note, .cmsg { margin: 8px 0 0; font-size: var(--ml-fs-caption); color: var(--ml-ink-2); max-width: 72ch; text-wrap: pretty; }
+.note { margin-top: 12px; }
 #c1 { aspect-ratio: 16 / 7; max-height: 40vh; min-height: 150px; }
+.ml-main .ml-chart + .ml-chart { margin-top: 0; }
 .vars { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
-.vars li {
-  font-family: var(--font-data); font-size: 13px; padding: 4px 9px; border-radius: 4px; background: var(--soft);
-  border: 1px solid var(--grid-strong); font-variant-numeric: tabular-nums; white-space: nowrap;
-}
-
+.vars li { font: 400 13px/1.3 var(--ml-font-mono); padding: 4px 9px; background: var(--ml-surface); border: 1px solid var(--ml-rule); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .vars button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
-.vars li.sel { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+.vars li.sel { background: var(--ml-ink); color: var(--ml-paper); border-color: var(--ml-ink); }
 .vz-row { display: flex; flex-wrap: wrap; gap: 10px; margin: 10px 0 0; align-items: flex-end; }
 .vz-slot { display: grid; gap: 4px; justify-items: center; }
-.vz-slot .cnt { font-family: var(--font-data); font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
-.vz-cell { width: 46px; height: 46px; border: 2px dashed var(--grid-strong); border-radius: 6px; display: grid; place-items: center; font: 500 18px var(--font-data); color: var(--ink); background: var(--panel); }
-.vz-cell.filled { border-style: solid; border-color: var(--pos); background: var(--soft); }
+.vz-slot .cnt { font: 400 13px/1 var(--ml-font-mono); color: var(--ml-ink-2); font-variant-numeric: tabular-nums; }
+.vz-cell { width: 46px; height: 46px; border: 2px dashed var(--ml-rule); display: grid; place-items: center; font: 500 18px var(--ml-font-mono); color: var(--ml-ink); background: var(--ml-surface); }
+.vz-cell.filled { border-style: solid; border-color: var(--ml-ink); background: var(--ml-rule-soft); }
 .vz-pool { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
 .vz-pool button, .vz-grid button {
-  min-width: 40px; min-height: 40px; padding: 0 8px; font: 500 15px var(--font-data); color: var(--ink); background: var(--panel);
-  border: 1px solid var(--grid-strong); border-radius: 6px; cursor: pointer; font-variant-numeric: tabular-nums;
+  min-width: 40px; min-height: 40px; padding: 0 8px; font: 500 15px var(--ml-font-mono); color: var(--ml-ink); background: var(--ml-surface);
+  border: 1px solid var(--ml-rule); cursor: pointer; font-variant-numeric: tabular-nums;
 }
 .vz-pool button:disabled { opacity: .35; cursor: default; }
 .vz-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(40px, 1fr)); gap: 6px; margin-top: 12px; max-width: 560px; }
-.vz-grid button[aria-pressed="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
-.vz-grid button.drawn { outline: 3px solid var(--neg); outline-offset: 1px; }
+.vz-grid button[aria-pressed="true"] { background: var(--ml-ink); color: var(--ml-paper); border-color: var(--ml-ink); }
+/* номери тиражу: синя рамка (дані симуляції) і підкреслення, щоб колір не був єдиним носієм */
+.vz-grid button.drawn { outline: 3px solid var(--ml-data); outline-offset: 1px; text-decoration: underline; text-underline-offset: 3px; }
 .vz-btns { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
 .vz-tiles { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
-.vz-tiles span { font-family: var(--font-data); font-size: 14px; padding: 4px 9px; border-radius: 4px; background: var(--soft); border: 1px solid var(--grid-strong); }
-.vz-tiles span.key { background: var(--ink); color: var(--bg); border-color: var(--ink); }
-.vz-tiles span.dup { background: var(--neg); color: var(--bg); border-color: var(--neg); }
-.vz-tiles .c0 { border-color: var(--h1); color: var(--h1); } .vz-tiles .c1 { border-color: var(--h2); color: var(--h2); }
-.vz-tiles .c2 { border-color: var(--h3); color: var(--h3); } .vz-tiles .c3 { border-color: var(--h4); color: var(--h4); }
-.vz-lab { margin: 12px 0 0; font-size: 13px; color: var(--muted); }
+.vz-tiles span { font: 400 14px/1.3 var(--ml-font-mono); padding: 4px 9px; background: var(--ml-surface); border: 1px solid var(--ml-rule); }
+.vz-tiles span.key { background: var(--ml-ink); color: var(--ml-paper); border-color: var(--ml-ink); }
+.vz-tiles span.dup { border-color: var(--ml-danger); color: var(--ml-red-text); font-weight: 700; text-decoration: underline; }
+.vz-tiles .c0 { border: 2px solid var(--ml-s1); } .vz-tiles .c1 { border: 2px solid var(--ml-s2); }
+.vz-tiles .c2 { border: 2px solid var(--ml-s3); } .vz-tiles .c3 { border: 2px solid var(--ml-s4); }
+.vz-lab { margin: 12px 0 0; font-size: var(--ml-fs-caption); color: var(--ml-ink-2); }
 .vz-bars { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 4px 6px; margin-top: 10px; }
 .vz-grp { display: grid; justify-items: center; gap: 4px; }
-.vz-grp .st { min-width: 20px; min-height: 30px; padding: 4px 8px; border: 1px solid var(--grid-strong); border-radius: 6px; background: var(--panel); color: var(--neg); font-size: 18px; letter-spacing: 2px; text-align: center; }
-.vz-grp .nm { font: 500 13px var(--font-data); color: var(--muted); }
-.vz-bar { font: 500 28px var(--font-data); color: var(--ink); padding-bottom: 22px; }
+.vz-grp .st { min-width: 20px; min-height: 30px; padding: 4px 8px; border: 1px solid var(--ml-rule); background: var(--ml-surface); color: var(--ml-ink); font-size: 18px; letter-spacing: 2px; text-align: center; }
+.vz-grp .nm { font: 500 13px var(--ml-font-mono); color: var(--ml-ink-2); }
+.vz-bar { font: 500 28px var(--ml-font-mono); color: var(--ml-ink); padding-bottom: 22px; }
 svg.vz-table { display: block; width: 100%; max-width: 320px; margin: 10px auto 0; }
-svg.vz-table circle.tb { fill: var(--soft); stroke: var(--grid-strong); stroke-width: 2; }
-svg.vz-table circle.pe { fill: var(--panel); stroke: var(--pos); stroke-width: 2; }
-svg.vz-table circle.pe.a { fill: var(--neg); stroke: var(--neg); }
-svg.vz-table text { fill: var(--ink); font: 500 14px var(--font-data); text-anchor: middle; dominant-baseline: central; }
-svg.vz-table circle.pe.a + text { fill: var(--bg); }
-
-.readout dl { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 14px; margin: 10px 0 0; }
-.readout dt { font-size: 12px; color: var(--muted); }
-.readout dd { margin: 0; font-family: var(--font-data); font-size: 18px; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
-.readout .big { grid-column: 1 / -1; }
-.readout .big dd { font-size: clamp(28px, 7.5vw, 38px); line-height: 1.1; letter-spacing: -0.02em; color: var(--neg); }
-.readout .wide { grid-column: 1 / -1; }
-.readout .wide dd { font-size: 16px; font-family: var(--font-body); }
-.readout hr { border: 0; border-top: 1px solid var(--grid-strong); margin: 16px 0 0; }
+svg.vz-table circle.tb { fill: var(--ml-rule-soft); stroke: var(--ml-rule); stroke-width: 2; }
+svg.vz-table circle.pe { fill: var(--ml-surface); stroke: var(--ml-ink); stroke-width: 2; }
+svg.vz-table circle.pe.a { fill: var(--ml-ink); stroke: var(--ml-ink); }
+svg.vz-table text { fill: var(--ml-ink); font: 500 14px var(--ml-font-mono); text-anchor: middle; dominant-baseline: central; }
+svg.vz-table circle.pe.a + text { fill: var(--ml-paper); }
+.ml-readout .big, .ml-readout .wide { grid-column: 1 / -1; }
+.ml-readout .big dd { font: 500 clamp(28px, 7.5vw, 38px)/1.1 var(--ml-font-mono); letter-spacing: -.03em; }
+.ml-readout .wide dd { font: 400 16px/1.4 var(--ml-font-body); }
+.sub { margin: 14px 0 0; font: 400 var(--ml-fs-label)/1 var(--ml-font-mono); letter-spacing: .08em; text-transform: uppercase; color: var(--ml-ink-2); }
 .formula { margin: 12px 0 0; font-size: 16px; overflow-x: auto; max-width: 100%; }
-.verdict { margin: 12px 0 0; font-size: 15px; font-weight: 500; text-wrap: pretty; }
 table.ctab { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 13.5px; }
-.ctab th, .ctab td { text-align: left; padding: 6px 6px; border-bottom: 1px solid var(--grid); vertical-align: baseline; }
-.ctab td.v { font-family: var(--font-data); text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
-.ctab tr.cur th, .ctab tr.cur td { font-weight: 700; background: var(--soft); }
-
-.explain h2 { margin: 0 0 8px; font-size: 16px; font-weight: 700; }
-.explain p { margin: 8px 0 0; font-size: 14.5px; max-width: 68ch; text-wrap: pretty; }
-.explain p.key { margin-top: 0; }
-
-@media (min-width: 900px) {
-  .app {
-    grid-template-columns: minmax(0, 1fr) 340px;
-    column-gap: 24px;
-    grid-template-areas: "head head" "choose choose" "charts side";
-  }
-  .app.nocharts { grid-template-areas: "head head" "choose choose" "side side"; }
-  .side { grid-area: side; display: flex; flex-direction: column; gap: 16px; align-self: start; min-width: 0; }
-}
+.ctab th, .ctab td { text-align: left; padding: 6px 6px; border-bottom: 1px solid var(--ml-rule-soft); vertical-align: baseline; }
+.ctab th { font-weight: 500; color: var(--ml-ink-2); }
+.ctab td.v { font-family: var(--ml-font-mono); text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.ctab td.sim { color: var(--ml-blue-text); }
+.ctab tr.cur th, .ctab tr.cur td { font-weight: 700; background: var(--ml-rule-soft); color: var(--ml-ink); }
 </style>
 </head>
 <body>
-<main class="app">
-  <header class="head g3">
-    <a class="backlink" href="index.html">← Усі сторінки</a>
-    <p class="kicker">Комбінаторика</p>
-    <div class="titlerow">
-      <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h4M4 12h4M4 18h4"/><path d="M12 6c5 0 4 12 9 12M12 18c5 0 4-12 9-12"/></svg>
-      <h1>Розміщення, перестановки, сполучення</h1>
-    </div>
-    <p class="lead">Скількома способами можна вибрати з n різних елементів k штук? Відповідь залежить від двох питань: чи важливий порядок і чи можна брати той самий елемент повторно. Класичні задачі, повний перелік варіантів і формули, які їх рахують.</p>
+<main class="ml-app">
+  <header class="ml-masthead">
+    <a class="backlink ml-masthead__back" href="index.html">← Усі сторінки</a>
+    <p class="ml-masthead__kicker eyebrow">Комбінаторика</p>
+    <h1>Розміщення, перестановки, <em>сполучення</em></h1>
+    <p class="ml-masthead__lead">Скількома способами можна вибрати з n різних елементів k штук? Відповідь залежить від двох питань: чи важливий порядок і чи можна брати той самий елемент повторно. Класичні задачі, повний перелік варіантів і формули, які їх рахують.</p>
   </header>
 
-  <section class="choose panel" aria-label="Задача і параметри">
-    <p class="eyebrow">Задачі</p>
-    <div class="chips" id="chips" role="group" aria-label="Задачі"></div>
-    <p class="statement" id="statement"></p>
-    <div class="cfg">
-      <div class="fld" id="nFld">
-        <label for="nRange" id="nLab">Усього елементів n</label>
-        <div class="row"><input type="range" id="nRange" min="1" max="20" step="1" value="10"><output id="nOut" for="nRange">10</output></div>
+  <div class="ml-controls">
+    <section class="ml-block" aria-labelledby="lbA">
+      <div class="ml-block__head"><span class="ml-block__tag" aria-hidden="true">A</span><span class="ml-block__label" id="lbA">Задачі</span></div>
+      <div class="ml-chips" id="chips" role="group" aria-labelledby="lbA"></div>
+      <p class="statement" id="statement"></p>
+      <div class="cfg">
+        <div class="ml-field" id="nFld">
+          <label for="nRange" id="nLab">Усього елементів n</label>
+          <div class="ml-field__row"><input type="range" id="nRange" min="1" max="20" step="1" value="10"><output id="nOut" for="nRange">10</output></div>
+        </div>
+        <div class="ml-field" id="kFld">
+          <label for="kRange" id="kLab">Скільки вибираємо k</label>
+          <div class="ml-field__row"><input type="range" id="kRange" min="1" max="10" step="1" value="3"><output id="kOut" for="kRange">3</output></div>
+        </div>
+        <div class="ml-field" id="wordFld" hidden>
+          <label for="wordInp">Слово</label>
+          <input class="ml-input" type="text" id="wordInp" maxlength="12" value="МАТЕМАТИКА" autocomplete="off" spellcheck="false">
+        </div>
+        <div class="ml-field" id="orderFld">
+          <span class="lab" id="orderLab">Порядок</span>
+          <div class="ml-seg" id="orderSeg" role="group" aria-labelledby="orderLab"></div>
+        </div>
+        <div class="ml-field" id="repFld">
+          <span class="lab" id="repLab">Повторення</span>
+          <div class="ml-seg" id="repSeg" role="group" aria-labelledby="repLab"></div>
+        </div>
       </div>
-      <div class="fld" id="kFld">
-        <label for="kRange" id="kLab">Скільки вибираємо k</label>
-        <div class="row"><input type="range" id="kRange" min="1" max="10" step="1" value="3"><output id="kOut" for="kRange">3</output></div>
-      </div>
-      <div class="fld" id="wordFld" hidden>
-        <label for="wordInp">Слово</label>
-        <input type="text" id="wordInp" maxlength="12" value="МАТЕМАТИКА" autocomplete="off" spellcheck="false">
-      </div>
-      <div class="fld" id="orderFld">
-        <span class="lab" id="orderLab">Порядок</span>
-        <div class="seg" id="orderSeg" role="group" aria-labelledby="orderLab"></div>
-      </div>
-      <div class="fld" id="repFld">
-        <span class="lab" id="repLab">Повторення</span>
-        <div class="seg" id="repSeg" role="group" aria-labelledby="repLab"></div>
-      </div>
-    </div>
-    <p class="note" id="schemeNote"></p>
-  </section>
+      <p class="note" id="schemeNote"></p>
+    </section>
+  </div>
 
-  <div class="charts">
-    <section class="chart" id="vizSec" aria-labelledby="hViz">
-      <h2 id="hViz">Як це рахується</h2>
+  <div class="ml-main">
+    <section class="ml-chart" id="vizSec" aria-labelledby="hViz">
+      <h2 class="ml-chart__title" id="hViz">Як це рахується</h2>
       <div id="viz"></div>
       <p class="cmsg" id="vizMsg"></p>
     </section>
-    <section class="chart" aria-labelledby="h1">
-      <h2 id="h1">Варіанти</h2>
+    <section class="ml-chart" aria-labelledby="h1">
+      <h2 class="ml-chart__title" id="h1">Варіанти</h2>
       <ul class="vars" id="vars" aria-label="Перелік варіантів"></ul>
       <p class="cmsg" id="varsCap"></p>
     </section>
-    <section class="chart" id="rowSec" aria-labelledby="h2">
-      <h2 id="h2">Ряд трикутника Паскаля</h2>
-      <canvas id="c1" role="img" aria-label="Біномні коефіцієнти"></canvas>
+    <section class="ml-chart" id="rowSec" aria-labelledby="h2">
+      <h2 class="ml-chart__title" id="h2">Ряд трикутника Паскаля</h2>
+      <canvas class="ml-canvas" id="c1" role="img" aria-label="Біномні коефіцієнти"></canvas>
       <p class="cmsg" id="rowMsg"></p>
     </section>
   </div>
 
-  <div class="side">
-    <section class="readout panel" aria-labelledby="rTitle">
-      <p class="eyebrow" id="rTitle">Результат</p>
-      <dl>
+  <div class="ml-side">
+    <section class="ml-result ml-block" aria-labelledby="lbR">
+      <div class="ml-block__head"><span class="ml-block__tag" aria-hidden="true">B</span><span class="ml-block__label" id="lbR">Результат</span></div>
+      <dl class="ml-readout">
         <div class="big"><dt>Кількість способів</dt><dd id="rCount">—</dd></div>
         <div class="wide" id="rSciBox"><dt>У науковому записі</dt><dd id="rSci">—</dd></div>
         <div class="wide"><dt>Схема</dt><dd id="rScheme">—</dd></div>
@@ -206,22 +168,22 @@ table.ctab { width: 100%; border-collapse: collapse; margin-top: 10px; font-size
       <p class="formula" id="fGen"></p>
       <p class="formula" id="fSub"></p>
       <div id="probBox" hidden>
-        <hr>
-        <p class="eyebrow" style="margin-top:14px">Ймовірність</p>
+        <hr class="ml-divider">
+        <p class="sub" style="margin-top:0">Ймовірність</p>
         <p class="cmsg" style="margin-top:6px" id="probText"></p>
         <p class="formula" id="probF"></p>
         <table class="ctab" id="probTab"></table>
       </div>
-      <hr>
-      <p class="eyebrow" style="margin-top:14px" id="cmpTitle">Усі схеми для цих n і k</p>
+      <hr class="ml-divider">
+      <p class="sub" style="margin-top:0" id="cmpTitle">Усі схеми для цих n і k</p>
       <table class="ctab" id="cmpTab"></table>
       <p class="cmsg" id="cmpNote"></p>
     </section>
 
-    <section class="explain panel" aria-labelledby="eTitle">
-      <h2 id="eTitle">Що тут відбувається</h2>
+    <section class="ml-explain ml-block" aria-labelledby="eTitle">
+      <div class="ml-block__head"><span class="ml-block__tag" aria-hidden="true">C</span><span class="ml-block__label" id="eTitle">Що тут відбувається</span></div>
       <p class="key"><strong>Правило добутку.</strong> Якщо перший вибір можна зробити <span class="tex">m</span> способами, а другий за будь-якого першого <span class="tex">r</span> способами, то пару можна вибрати <span class="tex" data-tex="m\cdot r">m·r</span> способами. Усі формули нижче — це правило добутку, застосоване кілька разів.</p>
-      <details>
+      <details class="ml-details">
         <summary>Докладніше: формули й пояснення</summary>
         <p><strong>Два питання.</strong> Щоб обрати схему, треба відповісти: чи важливий порядок вибраних елементів (призові місця так, склад комісії ні) і чи може елемент траплятися повторно (цифра в коді так, учасник забігу ні).</p>
         <p><strong>Розміщення без повторень.</strong> Перший елемент обираємо <span class="tex">n</span> способами, другий <span class="tex" data-tex="n-1">n − 1</span>&#8288;, і так <span class="tex">k</span> разів: <span class="tex" data-tex="A_n^k=n(n-1)\cdots(n-k+1)=\dfrac{n!}{(n-k)!}">Aₙᵏ = n(n − 1)…(n − k + 1) = n!/(n − k)!</span>&#8288;. <strong>Перестановки</strong> — це випадок <span class="tex" data-tex="k=n">k = n</span>&#8288;: <span class="tex" data-tex="P_n=n!">Pₙ = n!</span>&#8288;.</p>
@@ -353,7 +315,7 @@ table.ctab { width: 100%; border-collapse: collapse; margin-top: 10px; font-size
   function buildControls() {
     SCENARIOS.forEach(function (s, i) {
       var b = document.createElement("button");
-      b.type = "button"; b.className = "chip"; b.textContent = s.name; b.setAttribute("aria-pressed", "false");
+      b.type = "button"; b.className = "ml-chip"; b.textContent = s.name; b.setAttribute("aria-pressed", "false");
       b.addEventListener("click", function () { pick(i); say(s.name + "."); });
       $("chips").appendChild(b); chipEls.push(b);
     });
@@ -377,6 +339,11 @@ table.ctab { width: 100%; border-collapse: collapse; margin-top: 10px; font-size
     } else if (meta.mode === "circ") state.n = meta.n;
     syncControls(); update();
   }
+  /* Заповнена частина доріжки повзунка */
+  function setFill(el) {
+    var lo = Number(el.min), hi = Number(el.max);
+    el.style.setProperty("--fill", (hi > lo ? (Number(el.value) - lo) / (hi - lo) * 100 : 0) + "%");
+  }
   function syncControls() {
     var sel = meta.mode === "sel";
     chipEls.forEach(function (b, i) { b.setAttribute("aria-pressed", String(i === state.sc)); });
@@ -387,7 +354,7 @@ table.ctab { width: 100%; border-collapse: collapse; margin-top: 10px; font-size
     if (meta.mode !== "word") {
       $("nLab").textContent = meta.nl;
       var nr = $("nRange"); nr.min = String(meta.nr[0]); nr.max = String(meta.nr[1]); state.n = clamp(state.n, meta.nr[0], meta.nr[1]); nr.value = String(state.n);
-      $("nOut").textContent = String(state.n);
+      $("nOut").textContent = String(state.n); setFill(nr);
     }
     if (sel) {
       $("kLab").textContent = meta.kl;
@@ -396,11 +363,11 @@ table.ctab { width: 100%; border-collapse: collapse; margin-top: 10px; font-size
       var km = kMax(), kr = $("kRange");
       state.k = meta.kfix ? meta.kfix : clamp(state.k, meta.kr[0], Math.max(meta.kr[0], km));
       kr.min = String(meta.kfix ? meta.kfix : meta.kr[0]); kr.max = String(Math.max(meta.kr[0], km)); kr.value = String(state.k); kr.disabled = !!(meta.kn || meta.kfix);
-      $("kOut").textContent = String(state.k);
+      $("kOut").textContent = String(state.k); setFill(kr);
     }
   }
   $("nRange").addEventListener("input", function (e) { state.n = Number(e.target.value); syncControls(); update(); });
-  $("kRange").addEventListener("input", function (e) { state.k = Number(e.target.value); $("kOut").textContent = String(state.k); update(); });
+  $("kRange").addEventListener("input", function (e) { state.k = Number(e.target.value); $("kOut").textContent = String(state.k); setFill(e.target); update(); });
   $("wordInp").addEventListener("input", function (e) {
     var v = e.target.value.toUpperCase().split("").filter(function (c) { return /[A-ZА-ЯІЇЄҐ]/.test(c); }).join("");
     if (v !== e.target.value) e.target.value = v;
@@ -607,12 +574,12 @@ table.ctab { width: 100%; border-collapse: collapse; margin-top: 10px; font-size
     if (chartMode === "bday") { drawBday(); return; }
     var ctx = c1.ctx, W = c1.W, H = c1.H, M = { l: 12, r: 12, t: 30, b: 30 }, pw = W - M.l - M.r, ph = H - M.t - M.b;
     var N = rowN, j, slot = pw / (N + 1), bw = Math.max(1, slot * 0.78);
-    var panel = cssVar("--panel"), ink = cssVar("--ink"), muted = cssVar("--muted"), pos = cssVar("--pos"), neg = cssVar("--neg"), data = cssVar("--font-data"), body = cssVar("--font-body");
+    var panel = cssVar("--ml-surface"), ink = cssVar("--ml-ink"), muted = cssVar("--ml-ink-2"), data = cssVar("--ml-font-mono"), body = cssVar("--ml-font-body");
     var maxC = Comb.comb(N, Math.floor(N / 2));
     ctx.clearRect(0, 0, W, H); ctx.fillStyle = panel; ctx.fillRect(0, 0, W, H);
     for (j = 0; j <= N; j++) {
       var h = Math.max(1, Comb.ratio(Comb.comb(N, j), maxC) * ph), x = M.l + slot * j + (slot - bw) / 2;
-      ctx.fillStyle = j === rowK ? neg : pos; ctx.globalAlpha = j === rowK ? 1 : 0.7;
+      ctx.fillStyle = ink; ctx.globalAlpha = j === rowK ? 1 : 0.3;
       ctx.fillRect(x, M.t + ph - h, bw, h);
     }
     ctx.globalAlpha = 1;
@@ -620,7 +587,7 @@ table.ctab { width: 100%; border-collapse: collapse; margin-top: 10px; font-size
     ctx.fillStyle = muted; ctx.font = "11px " + data; ctx.textAlign = "center"; ctx.textBaseline = "top";
     var step = Math.max(1, Math.ceil(26 / slot));
     for (j = 0; j <= N; j += step) ctx.fillText(String(j), M.l + slot * (j + 0.5), M.t + ph + 6);
-    if (rowK % step !== 0 && rowK <= N) { ctx.fillStyle = neg; ctx.fillText(String(rowK), M.l + slot * (rowK + 0.5), M.t + ph + 6); }
+    if (rowK % step !== 0 && rowK <= N) { ctx.fillStyle = ink; ctx.fillText(String(rowK), M.l + slot * (rowK + 0.5), M.t + ph + 6); }
     if (rowK <= N) {
       var cx = M.l + slot * (rowK + 0.5), txt = "C(" + N + ", " + rowK + ") = " + fmtBig(Comb.comb(N, rowK)).replace("≈ ", "≈ ");
       ctx.font = "500 12px " + body; ctx.fillStyle = ink; ctx.textBaseline = "top";
@@ -636,7 +603,7 @@ table.ctab { width: 100%; border-collapse: collapse; margin-top: 10px; font-size
 
   /* ---------- Візуалізації ---------- */
   function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; }
-  function btn(text, fn, cls) { var b = el("button", "btn" + (cls ? " " + cls : ""), text); b.type = "button"; b.addEventListener("click", fn); return b; }
+  function btn(text, fn, cls) { var b = el("button", "ml-btn" + (cls === "primary" ? " ml-btn--primary" : ""), text); b.type = "button"; b.addEventListener("click", fn); return b; }
   function btnRow(list) { var d = el("div", "vz-btns"); list.forEach(function (b) { d.appendChild(b); }); return d; }
   function tilesOf(texts, cls) { var d = el("div", "vz-tiles"); texts.forEach(function (t, i) { var sp = el("span", cls ? cls(i) : "", t); d.appendChild(sp); }); return d; }
 
@@ -703,7 +670,7 @@ table.ctab { width: 100%; border-collapse: collapse; margin-top: 10px; font-size
       btn("Заповнити випадково", function () { while (vs.placed.length < k) { var a = avail(); vs.placed.push(a[rng.int(a.length)]); } renderViz(); }),
       btn("Скинути", function () { vs.placed = []; renderViz(); })
     ]));
-    var lastBtn = host.querySelector(".vz-btns .primary"); if (lastBtn) lastBtn.disabled = done >= k;
+    var lastBtn = host.querySelector(".vz-btns .ml-btn--primary"); if (lastBtn) lastBtn.disabled = done >= k;
     if (done === k) $("vizMsg").textContent = "Розміщення: " + itemText(vs.placed, true) + ". Усього таких " + fmtBig(cur.total) + ", бо порядок важливий.";
   }
 
@@ -782,7 +749,7 @@ table.ctab { width: 100%; border-collapse: collapse; margin-top: 10px; font-size
     for (m = k; m >= 0; m--) {
       tr = el("tr");
       tr.appendChild(el("td", "", String(m)));
-      var t1 = el("td", "v", fmtProb(Comb.lotteryExact(n, k, m))), t2 = el("td", "v", vs.total ? fmtProb(vs.tally[m] / vs.total) + " (" + vs.tally[m] + ")" : "—");
+      var t1 = el("td", "v", fmtProb(Comb.lotteryExact(n, k, m))), t2 = el("td", "v sim", vs.total ? fmtProb(vs.tally[m] / vs.total) + " (" + vs.tally[m] + ")" : "—");
       tr.appendChild(t1); tr.appendChild(t2); tb.appendChild(tr);
     }
     host.appendChild(tb);
@@ -871,15 +838,15 @@ table.ctab { width: 100%; border-collapse: collapse; margin-top: 10px; font-size
   /* Крива ймовірності збігу днів народження */
   function drawBday() {
     var ctx = c1.ctx, W = c1.W, H = c1.H, M = { l: 40, r: 12, t: 14, b: 32 }, pw = W - M.l - M.r, ph = H - M.t - M.b, n = rowN, kmax = Math.max(60, rowK + 5), j;
-    var panel = cssVar("--panel"), ink = cssVar("--ink"), muted = cssVar("--muted"), pos = cssVar("--pos"), neg = cssVar("--neg"), data = cssVar("--font-data"), grid = cssVar("--grid");
+    var panel = cssVar("--ml-surface"), ink = cssVar("--ml-ink"), muted = cssVar("--ml-ink-2"), bound = cssVar("--ml-bound"), data = cssVar("--ml-font-mono"), grid = cssVar("--ml-rule-soft");
     function px(v) { return M.l + v / kmax * pw; }
     function py(p) { return M.t + (1 - p) * ph; }
     ctx.clearRect(0, 0, W, H); ctx.fillStyle = panel; ctx.fillRect(0, 0, W, H);
     ctx.strokeStyle = grid; ctx.lineWidth = 1; ctx.beginPath();
     [0, 0.25, 0.5, 0.75, 1].forEach(function (v) { var y = Math.round(py(v)) + 0.5; ctx.moveTo(M.l, y); ctx.lineTo(M.l + pw, y); });
     ctx.stroke();
-    ctx.setLineDash([6, 4]); ctx.strokeStyle = muted; ctx.beginPath(); ctx.moveTo(M.l, py(0.5)); ctx.lineTo(M.l + pw, py(0.5)); ctx.stroke(); ctx.setLineDash([]);
-    ctx.strokeStyle = pos; ctx.lineWidth = 2.4; ctx.beginPath();
+    ctx.setLineDash([6, 4]); ctx.strokeStyle = bound; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.moveTo(M.l, py(0.5)); ctx.lineTo(M.l + pw, py(0.5)); ctx.stroke(); ctx.setLineDash([]);
+    ctx.strokeStyle = ink; ctx.lineWidth = 2.4; ctx.beginPath();
     for (j = 0; j <= kmax; j++) { var y = py(1 - Comb.birthdayDistinct(n, j)); if (j === 0) ctx.moveTo(px(j), y); else ctx.lineTo(px(j), y); }
     ctx.stroke();
     ctx.strokeStyle = ink; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(M.l + 0.5, M.t); ctx.lineTo(M.l + 0.5, M.t + ph + 0.5); ctx.lineTo(M.l + pw, M.t + ph + 0.5); ctx.stroke();
@@ -888,8 +855,9 @@ table.ctab { width: 100%; border-collapse: collapse; margin-top: 10px; font-size
     ctx.textAlign = "center"; ctx.textBaseline = "top";
     for (j = 0; j <= kmax; j += 10) ctx.fillText(String(j), px(j), M.t + ph + 6);
     var pk = 1 - Comb.birthdayDistinct(n, rowK);
-    ctx.fillStyle = neg; ctx.beginPath(); ctx.arc(px(rowK), py(pk), 5.5, 0, 2 * Math.PI); ctx.fill();
-    ctx.fillStyle = ink; ctx.font = "500 12px " + cssVar("--font-body"); ctx.textAlign = px(rowK) > W - 120 ? "right" : "left"; ctx.textBaseline = "bottom";
+    ctx.fillStyle = ink; ctx.beginPath(); ctx.arc(px(rowK), py(pk), 5.5, 0, 2 * Math.PI); ctx.fill();
+    ctx.strokeStyle = panel; ctx.lineWidth = 2; ctx.stroke();
+    ctx.fillStyle = ink; ctx.font = "500 12px " + cssVar("--ml-font-body"); ctx.textAlign = px(rowK) > W - 120 ? "right" : "left"; ctx.textBaseline = "bottom";
     ctx.fillText("k = " + rowK + ": " + fmt(pk, 3), px(rowK) + (px(rowK) > W - 120 ? -8 : 8), py(pk) - 6);
   }
 

@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="uk">
+<html lang="uk" data-ui="mathlab">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -16,136 +16,112 @@
 <!-- seo:end -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&family=Source+Serif+4:ital,wght@0,400;1,400&display=swap">
 <link rel="stylesheet" href="common.css">
+<link rel="stylesheet" href="mathlab-tokens.css">
+<link rel="stylesheet" href="mathlab-themes.css">
+<link rel="stylesheet" href="mathlab-typography.css">
+<link rel="stylesheet" href="mathlab-components.css">
 <style>
-.app {
-  max-width: 1100px; margin: 0 auto; display: grid; gap: 16px;
-  grid-template-columns: minmax(0, 1fr);
-  grid-template-areas: "head" "choose" "charts" "readout" "dv" "explain";
-}
-.head { grid-area: head; }
-.backlink { display: inline-block; margin-bottom: 10px; font-size: 13px; }
-.choose { grid-area: choose; }
-.charts { grid-area: charts; min-width: 0; display: flex; flex-direction: column; gap: 16px; }
-.side { display: contents; }
-.readout { grid-area: readout; }
-#dv { grid-area: dv; min-width: 0; }
-.explain { grid-area: explain; }
-
+/* Лише те, чого немає в mathlab-*.css. Стандартна розкладка: керування, графіки й дані, результат, пояснення.
+   Колір: бутстреп-розподіл і вибірка це дані симуляції (синій); спостереження, що потрапили в бутстреп-вибірку більше разу, фіолетовим
+   (колір не єдиний носій: висота стовпчика = кількість повторів); процентильний інтервал охрою пунктиром (наближення, межі);
+   статистика за вибіркою чорнилом суцільною; t-інтервал сірою товстою смугою над графіком. */
+[hidden] { display: none !important; }
+.ml-app { grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 900px) { .ml-app { grid-template-columns: minmax(0, 1fr) 360px; } }
 .statement { margin: 10px 0 0; font-size: 15px; max-width: 72ch; text-wrap: pretty; }
 .cfg { display: flex; flex-wrap: wrap; gap: 12px 24px; margin-top: 14px; align-items: end; }
 .fld { display: grid; gap: 4px; min-width: 150px; flex: 1 1 150px; max-width: 340px; }
-.fld .lab { font-size: 13.5px; }
-.fld .seg { display: flex; flex-wrap: wrap; }
-.fld .seg button { flex: 1 1 auto; min-height: 40px; }
-.btnrow { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
-.btnrow button { min-height: 40px; }
+.fld .lab { font-size: var(--ml-fs-small); color: var(--ml-ink-2); }
+.fld .ml-seg { justify-self: start; }
 .custom { margin-top: 12px; }
-.custom textarea {
-  width: 100%; min-height: 72px; resize: vertical; font-family: var(--font-data); font-size: 14px; color: var(--ink);
-  background: var(--panel); border: 1px solid var(--grid-strong); border-radius: 6px; padding: 8px 10px;
-}
-.err { margin: 8px 0 0; font-size: 14px; color: var(--neg); font-weight: 500; }
-.note { margin: 10px 0 0; font-size: 13.5px; color: var(--muted); max-width: 72ch; text-wrap: pretty; }
-[hidden] { display: none !important; }
-
-.chart h2 { margin: 0 0 8px; font-size: 16px; font-weight: 700; text-wrap: balance; }
-.chart canvas { display: block; width: 100%; background: var(--panel); border: 1px solid var(--grid-strong); border-radius: 6px; }
+.custom summary { cursor: pointer; font-size: var(--ml-fs-small); }
+.custom textarea { width: 100%; min-height: 72px; resize: vertical; margin-top: 8px; font-family: var(--ml-font-mono); font-size: 14px; color: var(--ml-ink); background: var(--ml-surface); border: 1px solid var(--ml-rule); border-radius: var(--ml-radius); padding: 8px 10px; }
+.err { margin: 8px 0 0; font-size: 14px; color: var(--ml-red-text); font-weight: 500; }
+.note, .cmsg { margin: 10px 0 0; font-size: var(--ml-fs-small); color: var(--ml-ink-2); max-width: 72ch; text-wrap: pretty; }
+canvas.cv { display: block; width: 100%; }
 #c1 { aspect-ratio: 16 / 7; min-height: 150px; max-height: 34vh; }
 #c2 { aspect-ratio: 16 / 9; max-height: 50vh; }
-.legend { margin: 8px 0 0; display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 13px; }
+.legend { margin: 8px 0 0; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; font-size: var(--ml-fs-small); color: var(--ml-ink-2); }
 .legend .sw { display: inline-block; width: 14px; height: 12px; border-radius: 2px; vertical-align: -1px; margin-right: 6px; }
-.legend .sw.bar { background: var(--pos); }
-.legend .sw.obs { width: 0; height: 14px; border-radius: 0; border-left: 2.5px solid var(--ink); vertical-align: middle; }
-.legend .sw.ci { width: 22px; height: 0; border-radius: 0; border-top: 2px dashed var(--neg); vertical-align: middle; }
-.legend .sw.cl { width: 22px; height: 0; border-radius: 0; border-top: 3px solid var(--muted); vertical-align: middle; }
-.cmsg { margin: 8px 0 0; font-size: 13.5px; color: var(--muted); max-width: 72ch; text-wrap: pretty; }
-
-.readout dl { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 14px; margin: 10px 0 0; }
-.readout dt { font-size: 12px; color: var(--muted); }
-.readout dd { margin: 0; font-family: var(--font-data); font-size: 17px; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
-.readout .wide { grid-column: 1 / -1; }
-.readout .big dd { font-size: clamp(24px, 6.5vw, 30px); color: var(--neg); }
-.warn { margin: 10px 0 0; font-size: 13.5px; color: var(--muted); text-wrap: pretty; }
-
-.explain h2 { margin: 0 0 8px; font-size: 16px; font-weight: 700; }
-.explain p, .explain li { font-size: 14.5px; max-width: 68ch; text-wrap: pretty; }
-.explain p { margin: 8px 0 0; }
-.explain ol { margin: 8px 0 0; padding-left: 20px; }
-.explain p.key { margin-top: 0; }
-
-@media (min-width: 900px) {
-  .app {
-    grid-template-columns: minmax(0, 1fr) 340px; column-gap: 24px;
-    grid-template-areas: "head head" "choose choose" "charts side" "dv dv";
-  }
-  .side { grid-area: side; display: flex; flex-direction: column; gap: 16px; align-self: start; min-width: 0; }
-}
+.legend .sw.bar { background: var(--ml-data); }
+.legend .sw.obs { width: 0; height: 14px; border-radius: 0; border-left: 2.5px solid var(--ml-ink); vertical-align: middle; }
+.legend .sw.ci { width: 22px; height: 0; border-radius: 0; border-top: 2px dashed var(--ml-bound); vertical-align: middle; }
+.legend .sw.cl { width: 22px; height: 0; border-radius: 0; border-top: 3px solid var(--ml-ink-2); vertical-align: middle; }
+.rd { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 14px; margin: 10px 0 0; }
+.rd dt { font-size: var(--ml-fs-caption); color: var(--ml-ink-2); }
+.rd dd { margin: 0; font-family: var(--ml-font-mono); font-size: 17px; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.rd .wide { grid-column: 1 / -1; }
+.rd .big dd { font-size: clamp(24px, 6.5vw, 30px); color: var(--ml-ochre-text); }
+.warn { margin: 10px 0 0; font-size: var(--ml-fs-small); color: var(--ml-ink-2); text-wrap: pretty; }
+.ml-explain p, .ml-explain li { max-width: 68ch; text-wrap: pretty; }
+.ml-explain p { margin: 8px 0 0; }
+.ml-explain ol { margin: 8px 0 0; padding-left: 20px; }
+.ml-explain p.key { margin-top: 0; }
+.dv-tbl th { background: var(--ml-surface); }
 </style>
 </head>
 <body>
-<main class="app">
-  <header class="head g4">
-    <a class="backlink" href="index.html">← Усі сторінки</a>
-    <p class="kicker">Оцінювання та залежність</p>
-    <div class="titlerow">
-      <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M9 20V4M14 20v-8M19 20V7"/><path d="M3 20h18"/></svg>
-      <h1>Бутстреп</h1>
-    </div>
-    <p class="lead">Бутстреп оцінює розподіл статистики за однією вибіркою: з неї багато разів витягують <span class="tex">n</span>&#8288; значень з поверненням і щоразу рахують статистику. Оберіть дані й додайте бутстреп-вибірки: гістограма покаже розподіл статистики. Порівняйте процентильний інтервал із t-інтервалом для середнього.</p>
+<main class="ml-app">
+  <header class="ml-masthead">
+    <a class="backlink ml-masthead__back" href="index.html">← Усі сторінки</a>
+    <p class="ml-masthead__kicker eyebrow">Оцінювання та залежність</p>
+    <h1><em>Бутстреп</em></h1>
+    <p class="ml-masthead__lead">Бутстреп оцінює розподіл статистики за однією вибіркою: з неї багато разів витягують <span class="tex">n</span>&#8288; значень з поверненням і щоразу рахують статистику. Оберіть дані й додайте бутстреп-вибірки: гістограма покаже розподіл статистики. Порівняйте процентильний інтервал із t-інтервалом для середнього.</p>
   </header>
 
-  <section class="choose panel" aria-label="Дані та параметри">
-    <p class="eyebrow">Дані</p>
-    <div class="chips" id="chips" role="group" aria-label="Набори даних"></div>
+  <section class="ml-controls ml-block" aria-labelledby="lbA">
+    <div class="ml-block__head"><span class="ml-block__tag" aria-hidden="true">A</span><span class="ml-block__label" id="lbA">Дані та параметри</span></div>
+    <div class="ml-chips" id="chips" role="group" aria-label="Набори даних"></div>
     <p class="statement" id="statement"></p>
     <div class="cfg">
-      <div class="fld"><span class="lab" id="statLab">Статистика</span><div class="seg" id="statSeg" role="group" aria-labelledby="statLab"></div></div>
-      <div class="fld"><span class="lab" id="levLab">Рівень довіри</span><div class="seg" id="levSeg" role="group" aria-labelledby="levLab"></div></div>
+      <div class="fld"><span class="lab" id="statLab">Статистика</span><div class="ml-seg" id="statSeg" role="group" aria-labelledby="statLab"></div></div>
+      <div class="fld"><span class="lab" id="levLab">Рівень довіри</span><div class="ml-seg" id="levSeg" role="group" aria-labelledby="levLab"></div></div>
     </div>
-    <div class="btnrow">
-      <button type="button" class="btn" id="b1">Нова бутстреп-вибірка</button>
-      <button type="button" class="btn" id="b10">+10</button>
-      <button type="button" class="btn" id="b100">+100</button>
-      <button type="button" class="btn" id="b1000">+1000</button>
-      <button type="button" class="btn" id="b10000">+10 000</button>
-      <button type="button" class="btn" id="reset">Скинути</button>
+    <div class="ml-btnrow" style="margin-top:14px">
+      <button type="button" class="ml-btn" id="b1">Нова бутстреп-вибірка</button>
+      <button type="button" class="ml-btn" id="b10">+10</button>
+      <button type="button" class="ml-btn" id="b100">+100</button>
+      <button type="button" class="ml-btn" id="b1000">+1000</button>
+      <button type="button" class="ml-btn" id="b10000">+10 000</button>
+      <button type="button" class="ml-btn" id="reset">Скинути</button>
     </div>
     <details class="custom" id="customBox">
       <summary>Свої числа</summary>
       <p class="note">Розділяйте числа пробілом, крапкою з комою чи новим рядком. Десяткова кома дозволена. Потрібно від 2 до 300 значень.</p>
       <textarea id="paste" spellcheck="false" aria-label="Свої числа" placeholder="12; 15; 9; 22; 14; 11; 48; 13"></textarea>
-      <div class="btnrow"><button type="button" class="btn" id="apply">Застосувати</button></div>
+      <div class="ml-btnrow" style="margin-top:8px"><button type="button" class="ml-btn" id="apply">Застосувати</button></div>
       <p class="err" id="err" role="alert" hidden></p>
     </details>
     <p class="note" id="srcNote"></p>
   </section>
 
-  <div class="charts">
-    <section class="chart" aria-labelledby="h1">
-      <h2 id="h1">Остання бутстреп-вибірка</h2>
-      <canvas id="c1" role="img" aria-label="Скільки разів кожне спостереження потрапило в бутстреп-вибірку"></canvas>
+  <div class="ml-main">
+    <section class="ml-chart" aria-labelledby="h1">
+      <h2 class="ml-chart__title" id="h1">Остання бутстреп-вибірка</h2>
+      <canvas class="ml-canvas cv" id="c1" role="img" aria-label="Скільки разів кожне спостереження потрапило в бутстреп-вибірку"></canvas>
       <p class="cmsg" id="c1msg"></p>
     </section>
-    <section class="chart" aria-labelledby="h2">
-      <h2 id="h2">Бутстреп-розподіл статистики</h2>
-      <canvas id="c2" role="img" aria-label="Бутстреп-розподіл статистики"></canvas>
+    <section class="ml-chart" aria-labelledby="h2">
+      <h2 class="ml-chart__title" id="h2">Бутстреп-розподіл статистики</h2>
+      <canvas class="ml-canvas cv" id="c2" role="img" aria-label="Бутстреп-розподіл статистики"></canvas>
       <p class="legend" id="legend"></p>
     </section>
+    <div id="dv" hidden></div>
   </div>
 
-  <div class="side">
-    <section class="readout panel" aria-labelledby="rTitle">
-      <p class="eyebrow" id="rTitle">Результат</p>
-      <dl id="dl"></dl>
+  <div class="ml-side">
+    <section class="ml-result ml-block" aria-labelledby="rTitle">
+      <div class="ml-block__head"><span class="ml-block__tag" aria-hidden="true">B</span><span class="ml-block__label" id="rTitle">Результат</span></div>
+      <dl class="rd" id="dl"></dl>
       <p class="warn" id="warn"></p>
     </section>
 
-    <section class="explain panel" aria-labelledby="eTitle">
-      <h2 id="eTitle">Що тут відбувається</h2>
+    <section class="ml-explain ml-block" aria-labelledby="eTitle">
+      <div class="ml-block__head"><span class="ml-block__tag" aria-hidden="true">C</span><span class="ml-block__label" id="eTitle">Що тут відбувається</span></div>
       <p class="key"><strong>Бутстреп.</strong> Вибірку розглядають як модель сукупності: з неї <span class="tex">n</span>&#8288; разів витягують значення з поверненням. Для кожної такої бутстреп-вибірки рахують статистику. Розкид цих значень оцінює, наскільки статистика змінюється від вибірки до вибірки.</p>
-      <details>
+      <details class="ml-details">
         <summary>Докладніше: формули й пояснення</summary>
         <p><strong>Алгоритм.</strong></p>
         <ol>
@@ -162,8 +138,6 @@
       </details>
     </section>
   </div>
-
-  <div id="dv" hidden></div>
 </main>
 <div class="sr-only" id="sr" role="status" aria-live="polite"></div>
 <script src="common.js"></script>
@@ -245,7 +219,7 @@
     w += (w ? " " : "") + "На малих вибірках фактичне покриття процентильного інтервалу може бути нижчим за заданий рівень довіри (Hesterberg, 2015).";
     if (B >= BMAX) w += (w ? " " : "") + "Досягнуто межі " + BMAX.toLocaleString("uk-UA") + " бутстреп-вибірок. Натисніть «Скинути».";
     $("warn").textContent = w;
-    $("c1msg").textContent = run.lastIdx ? "Кожен стовпчик — спостереження (за зростанням значення). Висота — скільки разів воно потрапило в останню бутстреп-вибірку. Синій — один раз, помаранчевий — більше разів, порожнє місце — жодного разу." : "";
+    $("c1msg").textContent = run.lastIdx ? "Кожен стовпчик — спостереження (за зростанням значення). Висота — скільки разів воно потрапило в останню бутстреп-вибірку. Синій — один раз, фіолетовий — більше разів, порожнє місце — жодного разу." : "";
     draw(ci, cl);
     say("Бутстреп-вибірок " + B + ", інтервал " + interval(ci) + (cl ? ", t-інтервал " + interval([cl.lo, cl.hi]) : ""));
   }
@@ -271,7 +245,7 @@
     levEls.forEach(function (b, i) { b.setAttribute("aria-pressed", String(LEVELS[i] === st.level)); });
   }
   SOURCES.forEach(function (s, i) {
-    var b = document.createElement("button"); b.type = "button"; b.className = "chip"; b.textContent = s.name;
+    var b = document.createElement("button"); b.type = "button"; b.className = "ml-chip"; b.textContent = s.name;
     b.addEventListener("click", function () { setSource(i); }); $("chips").appendChild(b); chipEls.push(b);
   });
   STATS.forEach(function (s) {
@@ -303,8 +277,8 @@
   /* ---------- Малювання ---------- */
   function cssVar(n) { return getComputedStyle(document.documentElement).getPropertyValue(n).trim(); }
   function colors() {
-    return { panel: cssVar("--panel"), grid: cssVar("--grid"), muted: cssVar("--muted"), ink: cssVar("--ink"), pos: cssVar("--pos"), neg: cssVar("--neg"),
-             data: cssVar("--font-data"), body: cssVar("--font-body") };
+    return { panel: cssVar("--ml-surface"), grid: cssVar("--ml-rule-soft"), muted: cssVar("--ml-ink-2"), ink: cssVar("--ml-ink"), pos: cssVar("--ml-data"), neg: cssVar("--ml-s3"), bound: cssVar("--ml-bound"),
+             data: cssVar("--ml-font-mono"), body: cssVar("--ml-font-body") };
   }
   function setup(cv) {
     var r = cv.getBoundingClientRect(), dpr = window.devicePixelRatio || 1;
@@ -380,7 +354,7 @@
     ctx.fillStyle = k.ink; ctx.font = "500 12px " + k.body; ctx.textAlign = "left"; ctx.textBaseline = "top"; ctx.fillText("кількість", 4, M.t - 14);
     // інтервали: процентильний (пунктир) і класичний (суцільний, нижче осі)
     if (ci) {
-      ctx.setLineDash([6, 4]); ctx.strokeStyle = k.neg; ctx.lineWidth = 1.8;
+      ctx.setLineDash([6, 4]); ctx.strokeStyle = k.bound; ctx.lineWidth = 2;
       ci.forEach(function (v) { ctx.beginPath(); ctx.moveTo(px(v), M.t); ctx.lineTo(px(v), M.t + ph); ctx.stroke(); }); ctx.setLineDash([]);
     }
     if (cl) {

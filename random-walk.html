@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="uk">
+<html lang="uk" data-ui="mathlab">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -16,109 +16,91 @@
 <!-- seo:end -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&family=Source+Serif+4:ital,wght@0,400;1,400&display=swap">
 <link rel="stylesheet" href="common.css">
+<link rel="stylesheet" href="mathlab-tokens.css">
+<link rel="stylesheet" href="mathlab-themes.css">
+<link rel="stylesheet" href="mathlab-typography.css">
+<link rel="stylesheet" href="mathlab-components.css">
 <style>
-.app {
-  max-width: 1100px; margin: 0 auto; display: grid; gap: 16px; grid-template-columns: minmax(0, 1fr);
-  grid-template-areas: "head" "choose" "charts" "readout" "explain";
-}
-.head { grid-area: head; }
-.backlink { display: inline-block; margin-bottom: 10px; font-size: 13px; }
-.choose { grid-area: choose; }
-.charts { grid-area: charts; min-width: 0; display: flex; flex-direction: column; gap: 16px; }
-.side { display: contents; }
-.readout { grid-area: readout; }
-.explain { grid-area: explain; }
-
-.statement { margin: 10px 0 0; font-size: 15px; max-width: 72ch; text-wrap: pretty; }
+/* Лише те, чого немає в mathlab-*.css. Розкладка стандартна: керування, графіки, показники, пояснення.
+   Кольори: середнє й теоретичний розподіл це теорія (чорнило), траєкторії й гістограма це дані симуляції (синій),
+   смуга ±2 стандартні відхилення й межі гри охрою. Колір не єдиний носій: перша траєкторія товстіша, "нижче нуля" пунктиром. */
+[hidden] { display: none !important; }
+.statement { margin: 10px 0 0; font-size: var(--ml-fs-body); max-width: 72ch; text-wrap: pretty; }
 .cfg { display: flex; flex-wrap: wrap; gap: 12px 24px; margin-top: 14px; align-items: end; }
-.fld { display: grid; gap: 4px; min-width: 190px; flex: 1 1 190px; max-width: 340px; }
-.fld label { font-size: 13.5px; }
-.fld .row { display: grid; grid-template-columns: minmax(0, 1fr) 76px; gap: 10px; align-items: center; }
-.fld input[type="range"] { width: 100%; margin: 0; accent-color: var(--pos); }
-.fld output {
-  font-family: var(--font-data); font-size: 13.5px; font-variant-numeric: tabular-nums; text-align: right;
-  color: var(--ink); background: var(--bg); border: 1px solid var(--grid-strong); border-radius: 4px; padding: 5px 7px;
-}
-.btns { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
-.note, .cmsg { margin: 10px 0 0; font-size: 13.5px; color: var(--muted); max-width: 72ch; text-wrap: pretty; }
-
-.chart h2 { margin: 0 0 8px; font-size: 16px; font-weight: 700; text-wrap: balance; }
-.chart canvas { display: block; width: 100%; background: var(--panel); border: 1px solid var(--grid-strong); border-radius: 6px; aspect-ratio: 16 / 9; max-height: 46vh; min-height: 190px; }
-.legend { display: flex; flex-wrap: wrap; gap: 6px 16px; margin: 8px 0 0; font-size: 12.5px; color: var(--muted); }
-.legend span::before { content: ""; display: inline-block; width: 18px; height: 3px; margin-right: 6px; vertical-align: middle; background: var(--sw, var(--pos)); }
-
-.readout dl { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 14px; margin: 10px 0 0; }
-.readout dt { font-size: 12px; color: var(--muted); }
-.readout dd { margin: 0; font-family: var(--font-data); font-size: 17px; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
-.readout .wide { grid-column: 1 / -1; }
-.readout hr { border: 0; border-top: 1px solid var(--grid-strong); margin: 16px 0 0; }
+.cfg .ml-field { min-width: 190px; flex: 1 1 190px; max-width: 340px; }
+.cfg .ml-field__row { display: grid; grid-template-columns: minmax(0, 1fr) 76px; gap: 10px; align-items: center; }
+.ml-controls .ml-btnrow { margin-top: 14px; }
+.note, .cmsg { margin: 10px 0 0; font-size: var(--ml-fs-small); color: var(--ml-ink-2); max-width: 72ch; text-wrap: pretty; }
+.ml-chart canvas { display: block; width: 100%; aspect-ratio: 16 / 9; max-height: 46vh; min-height: 190px; }
+.legend { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 16px; margin: 8px 0 0; font-size: var(--ml-fs-caption); color: var(--ml-ink-2); }
+.legend span::before { content: ""; display: inline-block; width: 18px; height: 3px; margin-right: 6px; vertical-align: middle; background: var(--sw, var(--ml-data)); }
+.legend span[data-s="thin"]::before { height: 1px; }
+.legend span[data-s="thick"]::before { height: 4px; }
+.legend span[data-s="dash"]::before { height: 0; background: none; border-top: 2px dashed var(--sw); }
+.legend span[data-s="dot"]::before { height: 0; background: none; border-top: 2px dotted var(--sw); }
+.legend span[data-s="band"]::before { height: 10px; opacity: .45; }
+.ml-result dl { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 14px; margin: 10px 0 0; }
+.ml-result dl > div { display: flex; flex-direction: column; }
+.ml-result dt { font-size: var(--ml-fs-caption); color: var(--ml-ink-2); }
+.ml-result dd { margin: auto 0 0; font: 500 17px/1.3 var(--ml-font-mono); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.ml-result .wide { grid-column: 1 / -1; }
 .formula { margin: 12px 0 0; font-size: 15.5px; overflow-x: auto; max-width: 100%; }
-
-.explain h2 { margin: 0 0 8px; font-size: 16px; font-weight: 700; }
-.explain p { margin: 8px 0 0; font-size: 14.5px; max-width: 68ch; text-wrap: pretty; }
-.explain p.key { margin-top: 0; }
-
-@media (min-width: 900px) {
-  .app { grid-template-columns: minmax(0, 1fr) 340px; column-gap: 24px; grid-template-areas: "head head" "choose choose" "charts side"; }
-  .side { grid-area: side; display: flex; flex-direction: column; gap: 16px; align-self: start; min-width: 0; }
-}
+.ml-explain p { margin: 8px 0 0; max-width: 68ch; text-wrap: pretty; }
+.ml-explain p.key { margin-top: 0; }
 </style>
 </head>
 <body>
-<main class="app">
-  <header class="head g4">
-    <a class="backlink" href="index.html">← Усі сторінки</a>
-    <p class="kicker">Випадкові процеси</p>
-    <div class="titlerow">
-      <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 16l4-6 4 4 4-8 3 5 3-3"/></svg>
-      <h1>Випадкове блукання</h1>
-    </div>
-    <p class="lead">На кожному кроці траєкторія йде на 1 вгору або на 1 вниз. Напрям визначає монетка. Сторінка показує три результати: розкид положень, розорення гравця й час вище нуля.</p>
+<main class="ml-app">
+  <header class="ml-masthead">
+    <a class="backlink ml-masthead__back" href="index.html">← Усі сторінки</a>
+    <p class="ml-masthead__kicker eyebrow">Випадкові процеси</p>
+    <h1>Випадкове <em>блукання</em></h1>
+    <p class="ml-masthead__lead">На кожному кроці траєкторія йде на 1 вгору або на 1 вниз. Напрям визначає монетка. Сторінка показує три результати: розкид положень, розорення гравця й час вище нуля.</p>
   </header>
 
-  <section class="choose panel" aria-label="Тема й параметри">
-    <p class="eyebrow">Теми</p>
-    <div class="chips" id="chips" role="group" aria-label="Теми"></div>
+  <section class="ml-controls ml-block" aria-labelledby="lbA">
+    <div class="ml-block__head"><span class="ml-block__tag" aria-hidden="true">A</span><span class="ml-block__label" id="lbA">Теми</span></div>
+    <div class="ml-chips" id="chips" role="group" aria-label="Теми"></div>
     <p class="statement" id="statement"></p>
     <div class="cfg">
-      <div class="fld" id="nFld"><label for="nRange" id="nLab">Кроків n</label><div class="row"><input type="range" id="nRange" min="10" max="1000" step="10" value="100"><output id="nOut" for="nRange">100</output></div></div>
-      <div class="fld" id="aFld"><label for="aRange">Капітал гравця a</label><div class="row"><input type="range" id="aRange" min="1" max="50" step="1" value="10"><output id="aOut" for="aRange">10</output></div></div>
-      <div class="fld" id="bFld"><label for="bRange">Капітал суперника b</label><div class="row"><input type="range" id="bRange" min="1" max="50" step="1" value="10"><output id="bOut" for="bRange">10</output></div></div>
-      <div class="fld" id="pFld"><label for="pRange" id="pLab">Імовірність кроку вгору p</label><div class="row"><input type="range" id="pRange" min="0.3" max="0.7" step="0.01" value="0.5"><output id="pOut" for="pRange">0,50</output></div></div>
-      <div class="fld" id="cFld"><label for="cRange">Кількість траєкторій</label><div class="row"><input type="range" id="cRange" min="1" max="1000" step="1" value="200"><output id="cOut" for="cRange">200</output></div></div>
+      <div class="ml-field" id="nFld"><label for="nRange" id="nLab">Кроків n</label><div class="ml-field__row"><input type="range" id="nRange" min="10" max="1000" step="10" value="100"><output id="nOut" for="nRange">100</output></div></div>
+      <div class="ml-field" id="aFld"><label for="aRange">Капітал гравця a</label><div class="ml-field__row"><input type="range" id="aRange" min="1" max="50" step="1" value="10"><output id="aOut" for="aRange">10</output></div></div>
+      <div class="ml-field" id="bFld"><label for="bRange">Капітал суперника b</label><div class="ml-field__row"><input type="range" id="bRange" min="1" max="50" step="1" value="10"><output id="bOut" for="bRange">10</output></div></div>
+      <div class="ml-field" id="pFld"><label for="pRange" id="pLab">Імовірність кроку вгору p</label><div class="ml-field__row"><input type="range" id="pRange" min="0.3" max="0.7" step="0.01" value="0.5"><output id="pOut" for="pRange">0,50</output></div></div>
+      <div class="ml-field" id="cFld"><label for="cRange">Кількість траєкторій</label><div class="ml-field__row"><input type="range" id="cRange" min="1" max="1000" step="1" value="200"><output id="cOut" for="cRange">200</output></div></div>
     </div>
-    <div class="btns" id="btns"></div>
+    <div class="ml-btnrow" id="btns"></div>
     <p class="note" id="note"></p>
   </section>
 
-  <div class="charts">
-    <section class="chart" aria-labelledby="h1">
-      <h2 id="h1">Траєкторії</h2>
-      <canvas id="c1" role="img" aria-label="Траєкторії"></canvas>
+  <div class="ml-main">
+    <section class="ml-chart" aria-labelledby="h1">
+      <h2 class="ml-chart__title" id="h1">Траєкторії</h2>
+      <canvas class="ml-canvas" id="c1" role="img" aria-label="Траєкторії"></canvas>
       <div class="legend" id="leg1"></div>
     </section>
-    <section class="chart" id="sec2" aria-labelledby="h2">
-      <h2 id="h2">Розподіл</h2>
-      <canvas id="c2" role="img" aria-label="Гістограма"></canvas>
+    <section class="ml-chart" id="sec2" aria-labelledby="h2">
+      <h2 class="ml-chart__title" id="h2">Розподіл</h2>
+      <canvas class="ml-canvas" id="c2" role="img" aria-label="Гістограма"></canvas>
       <div class="legend" id="leg2"></div>
     </section>
   </div>
 
-  <div class="side">
-    <section class="readout panel" aria-labelledby="rTitle">
-      <p class="eyebrow" id="rTitle">Показники</p>
+  <div class="ml-side">
+    <section class="ml-result ml-block" aria-labelledby="rTitle">
+      <div class="ml-block__head"><span class="ml-block__tag" aria-hidden="true">B</span><span class="ml-block__label" id="rTitle">Показники</span></div>
       <dl id="dl"></dl>
       <p class="formula" id="fm1"></p>
       <p class="formula" id="fm2"></p>
       <p class="cmsg" id="rNote"></p>
     </section>
 
-    <section class="explain panel" aria-labelledby="eTitle">
-      <h2 id="eTitle">Що тут відбувається</h2>
+    <section class="ml-explain ml-block" aria-labelledby="eTitle">
+      <div class="ml-block__head"><span class="ml-block__tag" aria-hidden="true">C</span><span class="ml-block__label" id="eTitle">Що тут відбувається</span></div>
       <p class="key"><strong>Модель.</strong> <span class="tex" data-tex="S_0=0">S₀ = 0</span>&#8288;. <span class="tex" data-tex="S_n=X_1+\cdots+X_n">Sₙ = X₁ + … + Xₙ</span>&#8288;. Кроки <span class="tex" data-tex="X_i">Xᵢ</span> незалежні. <span class="tex" data-tex="P(X_i=1)=p">P(Xᵢ = 1) = p</span>&#8288;, <span class="tex" data-tex="P(X_i=-1)=q=1-p">P(Xᵢ = −1) = q = 1 − p</span>&#8288;. Для чесної монети <span class="tex" data-tex="p=\tfrac12">p = ½</span>&#8288;.</p>
-      <details>
+      <details class="ml-details">
         <summary>Докладніше: формули й пояснення</summary>
       <p data-modes="paths"><strong>Положення.</strong> Нехай <span class="tex">K</span> це кількість кроків вгору. Тоді <span class="tex" data-tex="S_n=2K-n">Sₙ = 2K − n</span>&#8288;, де <span class="tex" data-tex="K\sim\mathrm{Bin}(n,p)">K ~ Bin(n, p)</span>&#8288;. <span class="tex" data-tex="E(S_n)=n(p-q)">E(Sₙ) = n(p − q)</span>&#8288;. <span class="tex" data-tex="D(S_n)=4npq">D(Sₙ) = 4npq</span>&#8288;. Для <span class="tex" data-tex="p=\tfrac12">p = ½</span> стандартне відхилення дорівнює <span class="tex" data-tex="\sqrt n">√n</span>&#8288;: 10 при <span class="tex" data-tex="n=100">n = 100</span>&#8288;, 100 при <span class="tex" data-tex="n=10\,000">n = 10 000</span>&#8288;.</p>
       <p data-modes="paths"><strong>Повернення в нуль.</strong> Для <span class="tex" data-tex="p=\tfrac12">p = ½</span> ймовірність бути в нулі в момент <span class="tex" data-tex="2m">2m</span> дорівнює <span class="tex" data-tex="u_{2m}=\dfrac{C_{2m}^{m}}{4^{m}}">u₂ₘ = C₂ₘᵐ/4ᵐ</span>&#8288;. У непарні моменти вона дорівнює 0. За формулою Стірлінга <span class="tex" data-tex="u_{2m}\approx\dfrac{1}{\sqrt{\pi m}}">u₂ₘ ≈ 1/√(πm)</span>&#8288;. Те саме число <span class="tex" data-tex="u_{2m}">u₂ₘ</span> є ймовірністю події <span class="tex" data-tex="S_1\ne0,\ldots,S_{2m}\ne0">S₁ ≠ 0, …, S₂ₘ ≠ 0</span>&#8288;. Ця ймовірність прямує до 0 при <span class="tex" data-tex="m\to\infty">m → ∞</span>&#8288;. Тому з імовірністю 1 траєкторія повертається в нуль.</p>
@@ -140,8 +122,13 @@
   var S = Stat, fmt = S.fmt, clamp = S.clamp;
   function $(id) { return document.getElementById(id); }
   function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; }
-  function btn(text, fn, cls) { var b = el("button", "btn" + (cls ? " " + cls : ""), text); b.type = "button"; b.addEventListener("click", fn); return b; }
+  function btn(text, fn, cls) { var b = el("button", "ml-btn" + (cls ? " ml-btn--" + cls : ""), text); b.type = "button"; b.addEventListener("click", fn); return b; }
   function css(name) { return getComputedStyle(document.documentElement).getPropertyValue(name).trim(); }
+  /* Заповнена частина доріжки повзунка */
+  function setFill(el) {
+    var lo = Number(el.min), hi = Number(el.max);
+    el.style.setProperty("--fill", (hi > lo ? (Number(el.value) - lo) / (hi - lo) * 100 : 0) + "%");
+  }
   function pct(v) { return fmt(v, 4); }
   function fmtP(p) { return p < 0.0001 && p > 0 ? "< 0,0001" : fmt(p, 4); }
 
@@ -157,7 +144,7 @@
   /* ---------- Керування ---------- */
   var chipEls = [];
   MODES.forEach(function (m, i) {
-    var b = el("button", "chip", m.name); b.type = "button"; b.setAttribute("aria-pressed", "false");
+    var b = el("button", "ml-chip", m.name); b.type = "button"; b.setAttribute("aria-pressed", "false");
     b.addEventListener("click", function () { st.mode = i; resetData(); sync(); say(m.name + "."); });
     $("chips").appendChild(b); chipEls.push(b);
   });
@@ -244,6 +231,7 @@
   }
   function update() {
     var id = MODES[st.mode].id, n = st.n, p = st.p, q = 1 - p, i;
+    ["nRange", "pRange", "cRange", "aRange", "bRange"].forEach(function (r) { setFill($(r)); });
     $("dl").textContent = ""; $("fm1").textContent = ""; $("fm2").textContent = ""; $("rNote").textContent = ""; $("note").textContent = "";
     if (id === "paths") {
       var mean = n * (p - q), sd = 2 * Math.sqrt(n * p * q), pos = 0, zero = Walk.positionPmf(n, 0, p), j;
@@ -265,7 +253,7 @@
       z.forEach(function (v, k) { if (v > mx) mx = v; if (v < mn) mn = v; if (k > 0 && v === 0) zeros++; });
       dlRow("Перша траєкторія: максимум і мінімум", String(mx).replace("-", "−") + " і " + String(mn).replace("-", "−"), true);
       dlRow("Перша траєкторія: повернень у нуль", String(zeros), true);
-      $("rNote").textContent = "Сіра смуга: середнє ± 2 стандартні відхилення (нормальне наближення). Гістограма: середнє ± 5 стандартних відхилень.";
+      $("rNote").textContent = "Охриста смуга: середнє ± 2 стандартні відхилення (нормальне наближення). Гістограма: середнє ± 5 стандартних відхилень.";
       $("note").textContent = "Графік показує до " + MAX_DRAWN + " траєкторій. Гістограма використовує всі " + st.count + ".";
       $("c1").setAttribute("aria-label", "Траєкторії блукання: " + n + " кроків, p = " + fmt(p, 2));
       $("c2").setAttribute("aria-label", "Гістограма положень після " + n + " кроків і біноміальна теорія");
@@ -316,7 +304,8 @@
   };
   var c1 = new Chart($("c1")), c2 = new Chart($("c2"));
   function colors() {
-    return { panel: css("--panel"), ink: css("--ink"), muted: css("--muted"), grid: css("--grid"), pos: css("--pos"), neg: css("--neg"), data: css("--font-data"), body: css("--font-body") };
+    return { panel: css("--ml-surface"), ink: css("--ml-ink"), muted: css("--ml-ink-2"), grid: css("--ml-rule-soft"), pos: css("--ml-data"), neg: css("--ml-alert"),
+             bound: css("--ml-bound"), data: css("--ml-font-mono"), body: css("--ml-font-body") };
   }
   /** Осі: xs (від x0 до x1), ys (від y0 до y1); повертає перетворення. */
   function axes(ch, C, x0, x1, y0, y1, M, xl, yl) {
@@ -337,7 +326,7 @@
   }
   function legend(id, items) {
     var box = $(id); box.textContent = "";
-    items.forEach(function (it) { var s = el("span", "", it[0]); s.style.setProperty("--sw", it[1]); box.appendChild(s); });
+    items.forEach(function (it) { var s = el("span", "", it[0]); s.style.setProperty("--sw", it[1]); if (it[2]) s.setAttribute("data-s", it[2]); box.appendChild(s); });
   }
 
   function drawPaths(C) {
@@ -347,19 +336,19 @@
     var pad = (hi - lo) * 0.05 + 1; lo -= pad; hi += pad;
     var A = axes(c1, C, 0, n, lo, hi, M, "k", "Sₖ");
     ctx.save(); ctx.beginPath(); ctx.rect(M.l, M.t, A.pw, A.ph); ctx.clip();
-    ctx.globalAlpha = 0.2; ctx.fillStyle = C.muted; ctx.beginPath();
+    ctx.globalAlpha = 0.28; ctx.fillStyle = C.bound; ctx.beginPath();
     for (k = 0; k <= n; k += Math.max(1, Math.floor(n / 80))) { var s2 = 2 * Math.sqrt(k * p * (1 - p)); ctx.lineTo(A.X(k), A.Y(k * (2 * p - 1) + 2 * s2)); }
     ctx.lineTo(A.X(n), A.Y(mean + sdn));
     for (k = n; k >= 0; k -= Math.max(1, Math.floor(n / 80))) { var s3 = 2 * Math.sqrt(k * p * (1 - p)); ctx.lineTo(A.X(k), A.Y(k * (2 * p - 1) - 2 * s3)); }
     ctx.closePath(); ctx.fill(); ctx.globalAlpha = 1;
     ctx.lineWidth = 1.1; ctx.strokeStyle = C.pos; ctx.globalAlpha = Math.max(0.25, Math.min(0.6, 8 / data.drawn.length));
     data.drawn.forEach(function (s, idx) { if (idx === 0) return; ctx.beginPath(); s.forEach(function (v, t) { if (t === 0) ctx.moveTo(A.X(t), A.Y(v)); else ctx.lineTo(A.X(t), A.Y(v)); }); ctx.stroke(); });
-    ctx.globalAlpha = 1; ctx.lineWidth = 2.2; ctx.strokeStyle = C.neg; ctx.beginPath();
+    ctx.globalAlpha = 1; ctx.lineWidth = 3; ctx.strokeStyle = C.pos; ctx.beginPath();
     data.drawn[0].forEach(function (v, t) { if (t === 0) ctx.moveTo(A.X(t), A.Y(v)); else ctx.lineTo(A.X(t), A.Y(v)); }); ctx.stroke();
     ctx.restore();
     ctx.strokeStyle = C.ink; ctx.lineWidth = 1.4; ctx.beginPath(); ctx.moveTo(M.l, Math.round(A.Y(0)) + 0.5); ctx.lineTo(M.l + A.pw, Math.round(A.Y(0)) + 0.5); ctx.stroke();
-    ctx.setLineDash([6, 4]); ctx.strokeStyle = C.muted; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(A.X(0), A.Y(0)); ctx.lineTo(A.X(n), A.Y(mean)); ctx.stroke(); ctx.setLineDash([]);
-    legend("leg1", [["Перша траєкторія", C.neg], ["Інші траєкторії", C.pos], ["Середнє і смуга ±2 стандартні відхилення (нормальне наближення)", C.muted]]);
+    ctx.setLineDash([6, 4]); ctx.strokeStyle = C.ink; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.moveTo(A.X(0), A.Y(0)); ctx.lineTo(A.X(n), A.Y(mean)); ctx.stroke(); ctx.setLineDash([]);
+    legend("leg1", [["Перша траєкторія", C.pos, "thick"], ["Інші траєкторії", C.pos, "thin"], ["Середнє (теорія)", C.ink, "dash"], ["Смуга ±2 стандартні відхилення (нормальне наближення)", C.bound, "band"]]);
   }
 
   /** Стовпчики: bins [{x0, x1, obs, th}] у вісь x; obs і th це ймовірності (частки). */
@@ -372,10 +361,10 @@
       var x0 = A.X(b.x0) + 1, x1 = A.X(b.x1) - 1, y = A.Y(b.obs || 0);
       ctx.fillStyle = C.pos; ctx.globalAlpha = 0.7; ctx.fillRect(x0, y, Math.max(1, x1 - x0), A.Y(0) - y); ctx.globalAlpha = 1;
     });
-    ctx.strokeStyle = C.neg; ctx.lineWidth = 2; ctx.beginPath();
+    ctx.strokeStyle = C.ink; ctx.lineWidth = 2; ctx.beginPath();
     bins.forEach(function (b, i) { var x = (A.X(b.x0) + A.X(b.x1)) / 2, y = A.Y(b.th); if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y); });
     ctx.stroke();
-    ctx.fillStyle = C.neg; bins.forEach(function (b) { ctx.beginPath(); ctx.arc((A.X(b.x0) + A.X(b.x1)) / 2, A.Y(b.th), 2.6, 0, 2 * Math.PI); ctx.fill(); });
+    ctx.fillStyle = C.ink; bins.forEach(function (b) { ctx.beginPath(); ctx.arc((A.X(b.x0) + A.X(b.x1)) / 2, A.Y(b.th), 2.6, 0, 2 * Math.PI); ctx.fill(); });
     ctx.strokeStyle = C.ink; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(M.l, A.Y(0) + 0.5); ctx.lineTo(M.l + A.pw, A.Y(0) + 0.5); ctx.stroke();
   }
 
@@ -388,20 +377,22 @@
     var mu = n * (2 * p - 1), sd = 2 * Math.sqrt(n * p * (1 - p)), xmin = Math.max(-n - 1, mu - 5 * sd), xmax = Math.min(n + 1, mu + 5 * sd);
     bins = bins.filter(function (bn) { return bn.x1 >= xmin && bn.x0 <= xmax; });
     drawBars(C, bins, "Sₙ", { l: 44, r: 12, t: 14, b: 28 }, xmin, xmax);
-    legend("leg2", [["Частка траєкторій", C.pos], ["Теорія: біноміальний розподіл", C.neg]]);
+    legend("leg2", [["Частка траєкторій (симуляція)", C.pos, "band"], ["Теорія: біноміальний розподіл", C.ink]]);
   }
 
   function drawRuin(C) {
     var ctx = c1.ctx, g = data.last, N = st.a + st.b, steps = g.path.length - 1, M = { l: 44, r: 12, t: 20, b: 28 };
     var A = axes(c1, C, 0, Math.max(steps, 1), 0, N, M, "раунд", "капітал");
-    ctx.lineWidth = 2; ctx.strokeStyle = C.neg; ctx.setLineDash([5, 4]);
+    ctx.lineWidth = 2; ctx.strokeStyle = C.bound; ctx.setLineDash([5, 4]);
     ctx.beginPath(); ctx.moveTo(M.l, A.Y(0)); ctx.lineTo(M.l + A.pw, A.Y(0)); ctx.stroke();
-    ctx.strokeStyle = C.pos; ctx.beginPath(); ctx.moveTo(M.l, A.Y(N)); ctx.lineTo(M.l + A.pw, A.Y(N)); ctx.stroke();
+    ctx.setLineDash([2, 4]); ctx.strokeStyle = C.bound; ctx.beginPath(); ctx.moveTo(M.l, A.Y(N)); ctx.lineTo(M.l + A.pw, A.Y(N)); ctx.stroke();
     ctx.strokeStyle = C.muted; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(M.l, A.Y(st.a)); ctx.lineTo(M.l + A.pw, A.Y(st.a)); ctx.stroke(); ctx.setLineDash([]);
-    ctx.lineWidth = 2.2; ctx.strokeStyle = C.ink; ctx.beginPath();
+    ctx.lineWidth = 2.2; ctx.strokeStyle = C.pos; ctx.beginPath();
     g.path.forEach(function (v, t) { if (t === 0) ctx.moveTo(A.X(t), A.Y(v)); else ctx.lineTo(A.X(t), A.Y(v)); }); ctx.stroke();
-    ctx.fillStyle = g.ruined ? C.neg : C.pos; ctx.beginPath(); ctx.arc(A.X(steps), A.Y(g.path[steps]), 5, 0, 2 * Math.PI); ctx.fill();
-    legend("leg1", [["Розорення (0)", C.neg], ["Усі гроші суперника (a + b)", C.pos], ["Початковий капітал", C.muted]]);
+    /* кінець гри: розорення заповнене червоне коло, виграш порожнє коло з чорнильним контуром */
+    ctx.beginPath(); ctx.arc(A.X(steps), A.Y(g.path[steps]), 5.5, 0, 2 * Math.PI);
+    if (g.ruined) { ctx.fillStyle = C.neg; ctx.fill(); } else { ctx.fillStyle = C.panel; ctx.fill(); ctx.strokeStyle = C.ink; ctx.lineWidth = 2; ctx.stroke(); }
+    legend("leg1", [["Капітал гравця", C.pos], ["Розорення (0)", C.bound, "dash"], ["Усі гроші суперника (a + b)", C.bound, "dot"], ["Початковий капітал", C.muted, "thin"], ["Кінець гри: розорення — заповнене коло, виграш — порожнє", C.neg]]);
   }
 
   function drawArcPath(C) {
@@ -410,17 +401,19 @@
     var pad = (hi - lo) * 0.08 + 1, A = axes(c1, C, 0, n, lo - pad, hi + pad, M, "k", "Sₖ");
     ctx.lineWidth = 2.2;
     for (t = 1; t < s.length; t++) {
-      ctx.strokeStyle = s[t - 1] + s[t] > 0 ? C.pos : C.neg;
+      var up = s[t - 1] + s[t] > 0;
+      ctx.strokeStyle = up ? C.pos : C.muted; ctx.setLineDash(up ? [] : [4, 3]); ctx.lineWidth = up ? 2.6 : 1.8;
       ctx.beginPath(); ctx.moveTo(A.X(t - 1), A.Y(s[t - 1])); ctx.lineTo(A.X(t), A.Y(s[t])); ctx.stroke();
     }
-    ctx.strokeStyle = C.ink; ctx.lineWidth = 1.4; ctx.beginPath(); ctx.moveTo(M.l, Math.round(A.Y(0)) + 0.5); ctx.lineTo(M.l + A.pw, Math.round(A.Y(0)) + 0.5); ctx.stroke();
-    legend("leg1", [["Вище нуля", C.pos], ["Нижче нуля", C.neg]]);
+    ctx.setLineDash([]); ctx.strokeStyle = C.ink; ctx.lineWidth = 1.4; ctx.beginPath(); ctx.moveTo(M.l, Math.round(A.Y(0)) + 0.5); ctx.lineTo(M.l + A.pw, Math.round(A.Y(0)) + 0.5); ctx.stroke();
+    ctx.setLineDash([]);
+    legend("leg1", [["Вище нуля", C.pos, "thick"], ["Нижче нуля", C.muted, "dash"]]);
   }
   function drawArcHist(C) {
     var m = data.m, th = Walk.arcsinePmf(m), bins = [], k;
     for (k = 0; k <= m; k++) bins.push({ x0: Math.max(0, (k - 0.5) / m), x1: Math.min(1, (k + 0.5) / m), obs: data.total ? data.counts[k] / data.total : 0, th: th[k] });
     drawBars(C, bins, "частка часу вище нуля", { l: 44, r: 12, t: 14, b: 28 }, 0, 1);
-    legend("leg2", [["Частка траєкторій", C.pos], ["Теорія: u₂ₖ·u₂ₘ₋₂ₖ", C.neg]]);
+    legend("leg2", [["Частка траєкторій (симуляція)", C.pos, "band"], ["Теорія: u₂ₖ·u₂ₘ₋₂ₖ", C.ink]]);
   }
 
   function draw() {

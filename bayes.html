@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="uk">
+<html lang="uk" data-ui="mathlab">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -16,199 +16,157 @@
 <!-- seo:end -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&family=Source+Serif+4:ital,wght@0,400;1,400&display=swap">
 <link rel="stylesheet" href="common.css">
+<link rel="stylesheet" href="mathlab-tokens.css">
+<link rel="stylesheet" href="mathlab-themes.css">
+<link rel="stylesheet" href="mathlab-typography.css">
+<link rel="stylesheet" href="mathlab-components.css">
 <style>
-.app {
-  max-width: 1100px;
-  margin: 0 auto;
-  display: grid;
-  gap: 16px;
-  grid-template-columns: minmax(0, 1fr);
-  grid-template-areas: "head" "choose" "mode" "dots" "result" "seq" "sim" "explain";
-}
-.head { grid-area: head; }
-.backlink { display: inline-block; margin-bottom: 10px; font-size: 13px; }
-.choose { grid-area: choose; }
-.modebar { grid-area: mode; display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: center; }
-.dots { grid-area: dots; min-width: 0; }
-.result { grid-area: result; }
-.seq { grid-area: seq; min-width: 0; }
-.sim { grid-area: sim; min-width: 0; }
-.explain { grid-area: explain; }
-.main, .side { display: contents; }
-
-.srcnote { margin: 10px 0 0; font-size: 14px; color: var(--muted); max-width: 72ch; text-wrap: pretty; }
-.cfgbar { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; margin-top: 14px; }
-.cfgbar .lbl, .modebar .lbl { font-size: 13.5px; }
-
+/* Лише те, чого немає в mathlab-*.css. Основна колонка містить кілька блоків: крапки, ряд результатів, симуляцію. */
+.srcnote { margin: 10px 0 0; max-width: 72ch; font-size: var(--ml-fs-small); color: var(--ml-ink-2); text-wrap: pretty; }
+.ml-chips { margin-top: 0; }
+.ml-inline { font-size: var(--ml-fs-small); color: var(--ml-ink-2); }
+.ml-btnrow { align-items: center; }
+.ml-btnrow--top { margin: 12px 0 0; }
 .hrows { display: grid; gap: 10px; margin-top: 14px; }
-.hrow {
-  display: grid; gap: 6px 18px; align-items: end;
-  grid-template-columns: minmax(0, 1fr);
-  padding: 10px 12px; border: 1px solid var(--grid-strong); border-radius: 6px; background: var(--bg);
-}
-.hname { display: flex; align-items: baseline; gap: 8px; font-size: 14px; }
-.hname .sw { width: 12px; height: 12px; border-radius: 3px; flex: none; align-self: center; }
-.hname strong { font-weight: 700; }
-.hname span.d { color: var(--muted); }
-.fld { display: grid; gap: 3px; min-width: 0; }
-.fld label { font-size: 13px; color: var(--muted); }
-.fld .row { display: grid; grid-template-columns: minmax(0, 1fr) 64px; gap: 10px; align-items: center; }
-.fld input[type="range"] { width: 100%; margin: 0; }
-.fld output {
-  font-family: var(--font-data); font-size: 13.5px; font-variant-numeric: tabular-nums; text-align: right;
-  color: var(--ink); background: var(--panel); border: 1px solid var(--grid-strong); border-radius: 4px; padding: 5px 7px;
-}
+.hrow { display: grid; gap: 4px 18px; align-items: end; grid-template-columns: minmax(0, 1fr); padding: 10px 12px; border: 1px solid var(--ml-rule); background: var(--ml-surface); }
+.hrow .ml-field { margin: 0; }
 @media (min-width: 700px) { .hrow { grid-template-columns: 190px minmax(0, 1fr) minmax(0, 1fr); } }
-
-.block h2 { margin: 0 0 8px; font-size: 16px; font-weight: 700; text-wrap: balance; }
-.block canvas {
-  display: block; width: 100%; background: var(--panel);
-  border: 1px solid var(--grid-strong); border-radius: 6px;
-}
+.hname { display: flex; align-items: baseline; gap: 8px; font-size: var(--ml-fs-small); min-width: 0; }
+.hname strong { font-weight: 700; }
+.hname .d { color: var(--ml-ink-2); }
+.sq { display: inline-block; width: 12px; height: 12px; border: 1px solid var(--ml-ink); flex: none; opacity: .85; align-self: center; }
+.ml-field__row { grid-template-columns: minmax(0, 1fr) 72px; }
+.ml-field output { font-size: 13px; padding: 5px 6px; white-space: nowrap; overflow: hidden; }
 #cd { aspect-ratio: 50 / 21.5; }
 #cs { aspect-ratio: 4 / 3; max-height: 320px; }
 @media (min-width: 600px) { #cs { aspect-ratio: 16 / 8; } }
-.cmsg { margin: 8px 0 0; font-size: 14px; max-width: 72ch; text-wrap: pretty; }
-.cmsg.muted { font-size: 13px; color: var(--muted); }
-.legend { margin: 8px 0 0; display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 13px; }
-.legend .dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 6px; vertical-align: baseline; }
-.legend .dot.o { opacity: .2; }
-
-.result .eyebrow + .big { margin-top: 6px; }
-.result .big { margin: 0; }
-.result .big dt { font-size: 12px; color: var(--muted); }
-.result .big dd { margin: 0; font-family: var(--font-data); font-size: clamp(30px, 8vw, 40px); line-height: 1.1; letter-spacing: -0.02em; color: var(--pos); font-variant-numeric: tabular-nums; }
+.cmsg { margin: 8px 0 0; }
+.ml-main .ml-chart + .ml-chart { margin-top: 0; }
+.legend { margin: 8px 0 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: var(--ml-fs-caption); }
+.legend .dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 6px; vertical-align: baseline; border: 1px solid var(--ml-ink); }
+.legend .dot.o { opacity: .25; background: var(--ml-ink); }
 .bars { margin: 14px 0 0; display: grid; gap: 10px; padding: 0; list-style: none; }
 .bars li { display: grid; gap: 3px; }
-.bars .top { display: flex; justify-content: space-between; gap: 8px; font-size: 13px; }
-.bars .top .v { font-family: var(--font-data); font-variant-numeric: tabular-nums; color: var(--muted); }
-.bars .top .v b { color: var(--ink); font-weight: 700; }
-.track { height: 8px; background: var(--soft); border-radius: 3px; position: relative; overflow: hidden; }
-.track.post { height: 14px; }
-.track i { display: block; height: 100%; border-radius: 3px; }
+.bars .top { display: flex; justify-content: space-between; gap: 8px; font-size: var(--ml-fs-caption); }
+.bars .top .v { font-family: var(--ml-font-mono); font-variant-numeric: tabular-nums; color: var(--ml-ink-2); }
+.bars .top .v b { color: var(--ml-ink); font-weight: 700; }
+.track { height: 8px; background: var(--ml-rule-soft); position: relative; overflow: hidden; }
+.track.post { height: 14px; border: 1px solid var(--ml-ink); }
+.track i { display: block; height: 100%; }
 .track.prior i { opacity: .45; }
-.sel { margin: 14px 0 0; display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; font-size: 13.5px; }
-.formula { margin: 8px 0 0; font-family: var(--font-data); font-size: 13px; line-height: 1.9; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
-.twrap { margin-top: 12px; overflow: auto; border: 1px solid var(--grid-strong); border-radius: 6px; }
-table { border-collapse: collapse; width: 100%; font-size: 13.5px; font-family: var(--font-data); font-variant-numeric: tabular-nums; }
-th, td { padding: 4px 8px; text-align: right; border-bottom: 1px solid var(--grid); white-space: nowrap; }
-th:first-child, td:first-child { text-align: left; }
-thead th { background: var(--panel); font-weight: 500; color: var(--muted); border-bottom: 1px solid var(--grid-strong); }
-tbody tr:last-child td, tbody tr:last-child th { border-bottom: 0; }
-tfoot td, tfoot th { font-weight: 700; border-top: 1px solid var(--grid-strong); }
-
-.row-actions { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0; }
-.hist { margin: 4px 0 0; font-size: 13.5px; color: var(--muted); min-height: 1.5em; }
-details.tb { margin-top: 10px; }
-details.tb summary { cursor: pointer; font-size: 13.5px; }
-
-.explain h2 { margin: 0 0 8px; font-size: 16px; font-weight: 700; }
-.explain p { margin: 8px 0 0; font-size: 14.5px; max-width: 68ch; text-wrap: pretty; }
-.explain p.key { margin-top: 0; }
-
-@media (min-width: 900px) {
-  .app {
-    grid-template-columns: minmax(0, 1fr) 380px;
-    column-gap: 24px;
-    grid-template-areas: "head head" "choose choose" "mode mode" "main side";
-  }
-  .main { grid-area: main; display: flex; flex-direction: column; gap: 16px; min-width: 0; }
-  .side { grid-area: side; display: flex; flex-direction: column; gap: 16px; align-self: start; min-width: 0; }
+.sel { margin: 14px 0 0; display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; font-size: var(--ml-fs-small); }
+.sel .ml-chips { margin: 0; }
+.formula { margin: 8px 0 0; font: 400 13px/1.9 var(--ml-font-mono); overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+.ml-table tbody th, .ml-table tfoot th { position: static; text-align: left; font: 500 13px/1.3 var(--ml-font-mono); color: var(--ml-ink); }
+.ml-table tbody th { border-bottom: 1px solid var(--ml-rule-soft); }
+.ml-table tfoot th, .ml-table tfoot td { font-weight: 700; border-top: 1px solid var(--ml-ink); border-bottom: 0; }
+.ml-table thead th:first-child { text-align: left; }
+.ml-table td.sim { color: var(--ml-blue-text); }
+.thname { display: inline-flex; align-items: center; gap: 7px; }
+.hist { margin: 4px 0 0; font-size: var(--ml-fs-small); color: var(--ml-ink-2); min-height: 1.5em; }
+.ml-main .ml-block .ml-table-wrap { margin-top: 12px; }
+.ml-metric { margin-top: 0; }
+/* На вузькому екрані результат стоїть одразу після тисячі випадків, а не після симуляції */
+@media (max-width: 899.98px) {
+  .ml-app { grid-template-areas: "head" "controls" "dots" "result" "seq" "sim" "explain"; }
+  .ml-app > .ml-main { display: contents; }
+  .dotsec { grid-area: dots; min-width: 0; }
+  .seqsec { grid-area: seq; min-width: 0; }
+  .simsec { grid-area: sim; min-width: 0; }
 }
+@media (max-width: 520px) { .ml-table th, .ml-table td { padding: 5px 6px; } }
 </style>
 </head>
 <body>
-<main class="app">
-  <header class="head g2">
-    <a class="backlink" href="index.html">← Усі сторінки</a>
-    <p class="kicker">Умовна ймовірність</p>
-    <div class="titlerow">
-      <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h15l-3-3M20 16H5l3 3"/></svg>
-      <h1>Формула Байєса</h1>
-    </div>
-    <p class="lead">Відомо, що подія сталася. Яка ймовірність кожної гіпотези за цієї умови? Змінюйте ймовірності й дивіться, як спостереження змінює оцінку гіпотез.</p>
+<main class="ml-app">
+  <header class="ml-masthead">
+    <a class="backlink ml-masthead__back" href="index.html">← Усі сторінки</a>
+    <p class="ml-masthead__kicker eyebrow">Умовна ймовірність</p>
+    <h1>Формула <em>Байєса</em></h1>
+    <p class="ml-masthead__lead">Відомо, що подія сталася. Яка ймовірність кожної гіпотези за цієї умови? Змінюйте ймовірності й дивіться, як спостереження змінює оцінку гіпотез.</p>
   </header>
 
-  <section class="choose panel" aria-label="Задача">
-    <p class="eyebrow">Приклад</p>
-    <div class="chips" id="chips"></div>
-    <p class="srcnote" id="srcNote"></p>
-    <div class="cfgbar">
-      <span class="lbl" id="kLbl">Скільки гіпотез</span>
-      <div class="seg" role="group" aria-labelledby="kLbl">
-        <button type="button" data-k="2" aria-pressed="false">2</button>
-        <button type="button" data-k="3" aria-pressed="false">3</button>
-        <button type="button" data-k="4" aria-pressed="false">4</button>
+  <div class="ml-controls">
+    <section class="ml-block" aria-labelledby="lbA">
+      <div class="ml-block__head"><span class="ml-block__tag" aria-hidden="true">A</span><span class="ml-block__label" id="lbA">Задача</span></div>
+      <div class="ml-chips" id="chips" role="group" aria-labelledby="lbA"></div>
+      <p class="srcnote" id="srcNote"></p>
+      <div class="ml-btnrow ml-btnrow--top">
+        <span class="ml-inline" id="kLbl">Скільки гіпотез</span>
+        <div class="ml-seg" role="group" aria-labelledby="kLbl">
+          <button type="button" data-k="2" aria-pressed="false">2</button>
+          <button type="button" data-k="3" aria-pressed="false">3</button>
+          <button type="button" data-k="4" aria-pressed="false">4</button>
+        </div>
       </div>
-    </div>
-    <div class="hrows" id="hrows"></div>
-  </section>
-
-  <div class="modebar">
-    <span class="lbl" id="mLbl">Що нам відомо</span>
-    <div class="seg" role="group" aria-labelledby="mLbl">
-      <button type="button" id="mA" aria-pressed="true">A настала</button>
-      <button type="button" id="mN" aria-pressed="false">A не настала</button>
-    </div>
-    <span class="lbl" id="evNote" style="color:var(--muted)"></span>
+      <div class="hrows" id="hrows"></div>
+      <div class="ml-btnrow ml-btnrow--top">
+        <span class="ml-inline" id="mLbl">Що нам відомо</span>
+        <div class="ml-seg" role="group" aria-labelledby="mLbl">
+          <button type="button" id="mA" aria-pressed="true">A настала</button>
+          <button type="button" id="mN" aria-pressed="false">A не настала</button>
+        </div>
+        <span class="ml-inline" id="evNote"></span>
+      </div>
+    </section>
   </div>
 
-  <div class="main">
-    <section class="dots block panel" aria-labelledby="dTitle">
-      <h2 id="dTitle">Тисяча випадків</h2>
-      <canvas id="cd" role="img" aria-label="Тисяча випадків"></canvas>
-      <p class="legend" id="dLegend"></p>
-      <p class="cmsg" id="dMsg"></p>
+  <div class="ml-main">
+    <section class="ml-chart dotsec" aria-labelledby="dTitle">
+      <h2 class="ml-chart__title" id="dTitle">Тисяча випадків</h2>
+      <canvas class="ml-canvas" id="cd" role="img" aria-label="Тисяча випадків"></canvas>
+      <ul class="legend" id="dLegend" aria-label="Легенда"></ul>
+      <p class="ml-chart__note cmsg" id="dMsg"></p>
     </section>
 
-    <section class="seq block panel" aria-labelledby="sTitle">
-      <h2 id="sTitle">Кілька результатів підряд</h2>
-      <p class="cmsg muted" style="margin-top:0">Проводимо ще випробування (наприклад, повторний тест) з тими самими <span class="tex">P(A | H)</span>. Результати вважаємо незалежними за кожної гіпотези. Дивіться, як змінюються ймовірності гіпотез.</p>
-      <div class="row-actions">
-        <button type="button" class="btn primary" id="sPlus">Ще раз: A настала</button>
-        <button type="button" class="btn" id="sMinus">Ще раз: A не настала</button>
-        <button type="button" class="btn" id="sUndo">Прибрати останній</button>
-        <button type="button" class="btn" id="sReset">Скинути</button>
+    <section class="ml-chart seqsec" aria-labelledby="sTitle">
+      <h2 class="ml-chart__title" id="sTitle">Кілька результатів підряд</h2>
+      <p class="ml-chart__note" style="margin-top:0">Проводимо ще випробування (наприклад, повторний тест) з тими самими <span class="tex">P(A | H)</span>. Результати вважаємо незалежними за кожної гіпотези. Дивіться, як змінюються ймовірності гіпотез.</p>
+      <div class="ml-btnrow" style="margin:10px 0">
+        <button type="button" class="ml-btn ml-btn--primary" id="sPlus">Ще раз: A настала</button>
+        <button type="button" class="ml-btn" id="sMinus">Ще раз: A не настала</button>
+        <button type="button" class="ml-btn" id="sUndo">Прибрати останній</button>
+        <button type="button" class="ml-btn" id="sReset">Скинути</button>
       </div>
-      <canvas id="cs" role="img" aria-label="Зміна ймовірностей гіпотез"></canvas>
+      <canvas class="ml-canvas" id="cs" role="img" aria-label="Зміна ймовірностей гіпотез"></canvas>
       <p class="hist" id="sHist"></p>
-      <details class="tb"><summary>Таблиця значень</summary>
-        <div class="twrap"><table>
+      <details class="ml-details"><summary>Таблиця значень</summary>
+        <div class="ml-table-wrap"><table class="ml-table">
           <caption class="sr-only">Ймовірності гіпотез після кожного результату</caption>
           <thead id="sHead"></thead><tbody id="sBody"></tbody>
         </table></div>
       </details>
     </section>
 
-    <section class="sim block panel" aria-labelledby="mTitle">
-      <h2 id="mTitle">Перевірка симуляцією</h2>
-      <p class="cmsg muted" style="margin-top:0">Комп'ютер багато разів «розігрує» випадок: обирає гіпотезу, потім перевіряє, чи настала подія A. Залишаємо лише ті випадки, що відповідають обраному вище, і дивимося, як часто серед них трапилася кожна гіпотеза.</p>
-      <div class="row-actions">
-        <button type="button" class="btn primary" id="sim100">+100</button>
-        <button type="button" class="btn" id="sim1000">+1 000</button>
-        <button type="button" class="btn" id="sim10000">+10 000</button>
-        <button type="button" class="btn" id="simReset">Скинути</button>
+    <section class="ml-chart simsec" aria-labelledby="mTitle">
+      <h2 class="ml-chart__title" id="mTitle">Перевірка симуляцією</h2>
+      <p class="ml-chart__note" style="margin-top:0">Комп'ютер багато разів «розігрує» випадок: обирає гіпотезу, потім перевіряє, чи настала подія A. Залишаємо лише ті випадки, що відповідають обраному вище, і дивимося, як часто серед них трапилася кожна гіпотеза.</p>
+      <div class="ml-btnrow" style="margin:10px 0">
+        <button type="button" class="ml-btn ml-btn--primary" id="sim100">+100</button>
+        <button type="button" class="ml-btn" id="sim1000">+1&nbsp;000</button>
+        <button type="button" class="ml-btn" id="sim10000">+10&nbsp;000</button>
+        <button type="button" class="ml-btn" id="simReset">Скинути</button>
       </div>
-      <div class="twrap"><table>
+      <div class="ml-table-wrap"><table class="ml-table">
         <caption class="sr-only">Результат симуляції</caption>
-        <thead><tr><th scope="col">Гіпотеза</th><th scope="col">Випадків</th><th scope="col">Частка</th><th scope="col">Теорія</th></tr></thead>
+        <thead><tr><th scope="col">Гіпотеза</th><th scope="col">Випадків</th><th scope="col">Симуляція</th><th scope="col">Теорія</th><th scope="col">Різниця</th></tr></thead>
         <tbody id="simBody"></tbody>
       </table></div>
-      <p class="cmsg muted" id="simMsg"></p>
+      <p class="ml-chart__note cmsg" id="simMsg"></p>
     </section>
   </div>
 
-  <div class="side">
-    <section class="result panel" aria-labelledby="rTitle">
-      <p class="eyebrow" id="rTitle">Результат</p>
-      <dl style="margin:0"><div class="big"><dt id="rLbl"></dt><dd id="rVal">—</dd></div></dl>
+  <div class="ml-side">
+    <section class="ml-result ml-block" aria-labelledby="lbR">
+      <div class="ml-block__head"><span class="ml-block__tag" aria-hidden="true">B</span><span class="ml-block__label" id="lbR">Результат</span></div>
+      <dl class="ml-metric ml-metric--live ml-metric--theory"><dt id="rLbl"></dt><dd id="rVal">—</dd></dl>
       <ul class="bars" id="bars" aria-label="Ймовірності гіпотез до і після"></ul>
-      <div class="sel"><span id="selLbl">Розрахунок для</span><div class="chips" id="selChips" style="margin:0"></div></div>
+      <div class="sel"><span id="selLbl">Розрахунок для</span><div class="ml-chips" id="selChips"></div></div>
       <p class="formula" id="formula"></p>
-      <div class="twrap">
-        <table>
+      <div class="ml-table-wrap">
+        <table class="ml-table">
           <caption class="sr-only">Розрахунок за формулою Байєса</caption>
           <thead id="thead"></thead>
           <tbody id="tbody"></tbody>
@@ -217,10 +175,10 @@ details.tb summary { cursor: pointer; font-size: 13.5px; }
       </div>
     </section>
 
-    <section class="explain panel" aria-labelledby="eTitle">
-      <h2 id="eTitle">Що тут відбувається</h2>
+    <section class="ml-explain ml-block" aria-labelledby="eTitle">
+      <div class="ml-block__head"><span class="ml-block__tag" aria-hidden="true">C</span><span class="ml-block__label" id="eTitle">Що тут відбувається</span></div>
       <p class="key"><strong>Питання навпаки.</strong> Формула повної ймовірності йде від гіпотез до події. Формула Байєса відповідає на обернене питання: подія A настала, яка гіпотеза найімовірніша?</p>
-      <details>
+      <details class="ml-details">
         <summary>Докладніше: формули й пояснення</summary>
         <p><strong>Тисяча випадків.</strong> Колір — це гіпотеза. Насичені крапки — випадки, де сталося те, що ми знаємо. Решту відкидаємо. Частка кольору серед насичених крапок — це <span class="tex">P(H | A)</span>&#8288;.</p>
         <p><strong><span class="tex">P(A | H)</span> і <span class="tex">P(H | A)</span> — різні числа.</strong> Нехай гіпотеза рідкісна. Тоді навіть за великої <span class="tex">P(A | H)</span> серед усіх випадків з A більшість належить іншим гіпотезам. Спробуйте приклад «Рідкісна хвороба».</p>
@@ -274,7 +232,9 @@ details.tb summary { cursor: pointer; font-size: 13.5px; }
     clearTimeout(sayTimer);
     sayTimer = setTimeout(function () { $("sr").textContent = ""; $("sr").textContent = text; }, delay || 0);
   }
-  function group(n) { return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, " "); }
+  function group(n) { return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, "\u00a0"); }
+  /* Знаків після коми для часток: три значущі цифри від масштабу похибки (теорія, симуляція й різниця мають однакову кількість знаків) */
+  function decOf(scale) { return scale > 0 && isFinite(scale) ? clamp(Math.floor(-Math.log(scale) / Math.LN10) + 3, 2, 6) : 3; }
   function evText() { return state.obs ? "A" : "не A"; }
   function likObs(i) { return state.obs ? state.lik[i] : 1 - state.lik[i]; }
   function posterior() { return Prob.posterior(state.prior, state.lik, state.obs); }
@@ -284,7 +244,7 @@ details.tb summary { cursor: pointer; font-size: 13.5px; }
   var chipEls = {};
   PRESETS.forEach(function (p) {
     var b = document.createElement("button");
-    b.type = "button"; b.className = "chip"; b.textContent = p.name;
+    b.type = "button"; b.className = "ml-chip"; b.textContent = p.name;
     b.setAttribute("aria-pressed", "false");
     b.addEventListener("click", function () { choosePreset(p.id); });
     $("chips").appendChild(b);
@@ -330,19 +290,18 @@ details.tb summary { cursor: pointer; font-size: 13.5px; }
     for (var i = 0; i < state.k; i++) (function (i) {
       var row = document.createElement("div"); row.className = "hrow";
       var nm = document.createElement("div"); nm.className = "hname";
-      var sw = document.createElement("span"); sw.className = "sw"; sw.style.background = "var(--h" + (i + 1) + ")";
+      var sw = document.createElement("span"); sw.className = "sq"; sw.style.background = "var(--ml-s" + (i + 1) + ")"; sw.setAttribute("aria-hidden", "true");
       var st = document.createElement("strong"); st.textContent = hName(i);
       var d = document.createElement("span"); d.className = "d"; d.textContent = state.hyp[i] || "";
       nm.appendChild(sw); nm.appendChild(st); nm.appendChild(d);
       row.appendChild(nm);
       function field(label, aria, tag, store, outStore, onInput) {
-        var f = document.createElement("div"); f.className = "fld";
+        var f = document.createElement("div"); f.className = "ml-field";
         var id = "s" + tag + i;
         var lb = document.createElement("label"); lb.setAttribute("for", id); Tex.set(lb, label);
-        var r = document.createElement("div"); r.className = "row";
+        var r = document.createElement("div"); r.className = "ml-field__row";
         var inp = document.createElement("input"); inp.type = "range"; inp.min = "0"; inp.max = "1"; inp.step = "0.001"; inp.id = id;
         inp.setAttribute("aria-label", aria);
-        inp.style.accentColor = "var(--h" + (i + 1) + ")";
         var out = document.createElement("output"); out.setAttribute("for", id);
         inp.addEventListener("input", function () { onInput(Number(inp.value)); });
         r.appendChild(inp); r.appendChild(out); f.appendChild(lb); f.appendChild(r);
@@ -358,19 +317,26 @@ details.tb summary { cursor: pointer; font-size: 13.5px; }
       box.appendChild(row);
     })(i);
   }
+  /* Заповнена частина доріжки повзунка */
+  function setFill(el) {
+    var lo = Number(el.min), hi = Number(el.max);
+    el.style.setProperty("--fill", (hi > lo ? (Number(el.value) - lo) / (hi - lo) * 100 : 0) + "%");
+  }
   function syncRows() {
     for (var i = 0; i < state.k; i++) {
       priorEls[i].value = String(state.prior[i]); priorOut[i].textContent = fmtSig(state.prior[i]);
       likEls[i].value = String(state.lik[i]); likOut[i].textContent = fmtSig(state.lik[i]);
+      setFill(priorEls[i]); setFill(likEls[i]);
     }
   }
 
   /* ---------- Полотна ---------- */
   function cssVar(name) { return getComputedStyle(document.documentElement).getPropertyValue(name).trim(); }
+  /* Гіпотези це категорії, не дані: беремо кольори серій s1…s4, а не кольори груп сторінок */
   function colors() {
-    var k = { panel: cssVar("--panel"), grid: cssVar("--grid"), strong: cssVar("--grid-strong"), muted: cssVar("--muted"),
-      ink: cssVar("--ink"), data: cssVar("--font-data"), body: cssVar("--font-body"), h: [] };
-    for (var i = 1; i <= 4; i++) k.h.push(cssVar("--h" + i));
+    var k = { panel: cssVar("--ml-surface"), grid: cssVar("--ml-rule-soft"), strong: cssVar("--ml-rule"), muted: cssVar("--ml-ink-2"),
+      ink: cssVar("--ml-ink"), data: cssVar("--ml-font-mono"), body: cssVar("--ml-font-body"), h: [] };
+    for (var i = 1; i <= 4; i++) k.h.push(cssVar("--ml-s" + i));
     return k;
   }
   function Canvas(el) { this.el = el; this.ctx = el.getContext("2d"); this.W = 0; this.H = 0; }
@@ -399,6 +365,7 @@ details.tb summary { cursor: pointer; font-size: 13.5px; }
         ctx.globalAlpha = selected ? 1 : 0.14;
         ctx.fillStyle = k.h[i];
         ctx.beginPath(); ctx.arc(ox + (col + 0.5) * cell, oy + (row + 0.5) * cell, r, 0, 7); ctx.fill();
+        if (selected) { ctx.strokeStyle = k.ink; ctx.lineWidth = 0.8; ctx.stroke(); }
       }
     }
     ctx.globalAlpha = 1;
@@ -411,17 +378,19 @@ details.tb summary { cursor: pointer; font-size: 13.5px; }
       : "Із 1000 випадків відібрано " + selTotal + ". Серед них гіпотеза " + hName(s) + " у " + selOwn + ", тобто частка " + selOwn + " / " + selTotal + " ≈ " + fmtSig(selOwn / selTotal) + ". (Числа округлені до цілих, точні значення в таблиці.)";
     var leg = $("dLegend"); leg.textContent = "";
     for (i = 0; i < state.k; i++) {
-      var sp = document.createElement("span"), dot = document.createElement("span");
-      dot.className = "dot"; dot.style.background = "var(--h" + (i + 1) + ")";
+      var sp = document.createElement("li"), dot = document.createElement("span");
+      dot.className = "dot"; dot.style.background = "var(--ml-s" + (i + 1) + ")";
       sp.appendChild(dot); sp.appendChild(document.createTextNode(hName(i) + (state.hyp[i] ? " — " + state.hyp[i] : "") + ": " + c.h[i]));
       leg.appendChild(sp);
     }
-    var sp2 = document.createElement("span"), d2 = document.createElement("span");
-    d2.className = "dot o"; d2.style.background = "var(--ink)";
+    var sp2 = document.createElement("li"), d2 = document.createElement("span");
+    d2.className = "dot o";
     sp2.appendChild(d2); sp2.appendChild(document.createTextNode("відкинуті випадки (блідо)")); leg.appendChild(sp2);
     $("cd").setAttribute("aria-label", "Тисяча випадків. Відібрано " + selTotal + ", з них " + hName(s) + " у " + selOwn + ".");
   }
 
+  /* Штрих лінії різний для гіпотез, щоб колір не був єдиним носієм */
+  var DASH = [[], [7, 3], [2, 3], [9, 3, 2, 3]];
   /* Лінії ймовірностей гіпотез після кожного результату */
   function drawSeq() {
     var W = cs.W, H = cs.H, ctx = cs.ctx;
@@ -444,15 +413,17 @@ details.tb summary { cursor: pointer; font-size: 13.5px; }
     ctx.fillText("кількість результатів", W - R, H - 14);
     for (i = 0; i < state.k; i++) {
       ctx.strokeStyle = k.h[i]; ctx.fillStyle = k.h[i]; ctx.lineWidth = 2.2; ctx.lineJoin = "round";
+      ctx.setLineDash(DASH[i]);
       ctx.beginPath();
       for (j = 0; j < seq.length; j++) { var X = px(j), Y = py(seq[j][i]); if (j === 0) ctx.moveTo(X, Y); else ctx.lineTo(X, Y); }
-      ctx.stroke();
+      ctx.stroke(); ctx.setLineDash([]);
       for (j = 0; j < seq.length; j++) { ctx.beginPath(); ctx.arc(px(j), py(seq[j][i]), 3.4, 0, 7); ctx.fill(); }
       var last = seq[seq.length - 1][i];
       ctx.font = "500 11px " + k.data; ctx.textAlign = "left"; ctx.textBaseline = "middle";
       var tx = px(seq.length - 1) + 6, flip = tx + 40 > W;
       if (flip) ctx.textAlign = "right";
-      ctx.fillText(hName(i) + " " + fmtSig(last), flip ? px(seq.length - 1) - 6 : tx, py(last) + (flip ? -9 : 0));
+      var lbl = hName(i) + " " + fmtSig(last), lxp = flip ? px(seq.length - 1) - 6 : tx, lyp = py(last) + (flip ? -9 : 0);
+      ctx.lineJoin = "round"; ctx.lineWidth = 4; ctx.strokeStyle = k.panel; ctx.strokeText(lbl, lxp, lyp); ctx.fillStyle = k.ink; ctx.fillText(lbl, lxp, lyp);
     }
   }
 
@@ -461,12 +432,20 @@ details.tb summary { cursor: pointer; font-size: 13.5px; }
     var d = document.createElement("div");
     parts.forEach(function (t) {
       var s = document.createElement("span");
-      if (typeof t === "string") s.textContent = t; else { s.textContent = t.t; if (t.c) s.style.color = t.c; }
+      if (typeof t === "string") s.textContent = t; else s.textContent = t.t;
       if (/\S/.test(s.textContent)) s.className = "tex";
       d.appendChild(s);
     });
     parent.appendChild(d);
     Tex.render(d);
+  }
+  /* Назва гіпотези в таблиці: квадратик її кольору й підпис */
+  function hCell(tr, i) {
+    var c = document.createElement("th"); c.scope = "row";
+    var w = document.createElement("span"); w.className = "thname";
+    var q = document.createElement("span"); q.className = "sq"; q.style.background = "var(--ml-s" + (i + 1) + ")"; q.setAttribute("aria-hidden", "true");
+    var t = document.createElement("span"); Tex.set(t, hName(i));
+    w.appendChild(q); w.appendChild(t); c.appendChild(w); tr.appendChild(c); return c;
   }
   function td(tr, text, th) {
     var c = document.createElement(th ? "th" : "td"); if (th) c.scope = "row"; c.textContent = text; tr.appendChild(c); return c;
@@ -481,14 +460,15 @@ details.tb summary { cursor: pointer; font-size: 13.5px; }
     for (i = 0; i < n; i++) {
       var li = document.createElement("li");
       var top = document.createElement("div"); top.className = "top";
-      var nm = document.createElement("span"); nm.textContent = hName(i) + (state.hyp[i] ? " " + state.hyp[i] : ""); nm.style.color = "var(--h" + (i + 1) + ")";
+      var nm = document.createElement("span"); nm.className = "thname"; var nsq = document.createElement("span"); nsq.className = "sq"; nsq.style.background = "var(--ml-s" + (i + 1) + ")"; nsq.setAttribute("aria-hidden", "true");
+      var ntx = document.createElement("span"); ntx.textContent = hName(i) + (state.hyp[i] ? " " + state.hyp[i] : ""); nm.appendChild(nsq); nm.appendChild(ntx);
       var v = document.createElement("span"); v.className = "v";
       var b = document.createElement("b"); b.textContent = post ? fmtSig(post[i]) : "—";
       v.appendChild(document.createTextNode("було " + fmtSig(state.prior[i]) + " → стало ")); v.appendChild(b);
       top.appendChild(nm); top.appendChild(v);
       function track(cls, val) {
         var t = document.createElement("div"); t.className = "track " + cls;
-        var f = document.createElement("i"); f.style.width = (100 * clamp(val || 0, 0, 1)) + "%"; f.style.background = "var(--h" + (i + 1) + ")";
+        var f = document.createElement("i"); f.style.width = (100 * clamp(val || 0, 0, 1)) + "%"; f.style.background = "var(--ml-s" + (i + 1) + ")";
         t.appendChild(f); return t;
       }
       li.appendChild(top); li.appendChild(track("prior", state.prior[i])); li.appendChild(track("post", post ? post[i] : 0));
@@ -497,21 +477,21 @@ details.tb summary { cursor: pointer; font-size: 13.5px; }
 
     var sc = $("selChips"); sc.textContent = "";
     for (i = 0; i < n; i++) (function (i) {
-      var bt = document.createElement("button"); bt.type = "button"; bt.className = "chip"; bt.textContent = hName(i);
+      var bt = document.createElement("button"); bt.type = "button"; bt.className = "ml-chip"; bt.textContent = hName(i);
       bt.setAttribute("aria-pressed", String(i === state.sel));
       bt.addEventListener("click", function () { state.sel = i; refresh(true); });
       sc.appendChild(bt);
     })(i);
 
     var f = $("formula"); f.textContent = "";
-    var s = state.sel, cs_ = "var(--h" + (s + 1) + ")", terms = Prob.terms(state.prior, state.lik, state.obs);
+    var s = state.sel, terms = Prob.terms(state.prior, state.lik, state.obs);
     var denomSyms = [], denomNums = [];
     for (i = 0; i < n; i++) { denomSyms.push("P(" + ev + "|" + hName(i) + ")·P(" + hName(i) + ")"); denomNums.push(fmtSig(likObs(i)) + "·" + fmtSig(state.prior[i])); }
-    line(f, [{ t: "P(" + hName(s) + "|" + ev + ") = ", c: cs_ }, { t: "P(" + ev + "|" + hName(s) + ")·P(" + hName(s) + ")", c: cs_ }, " / P(" + ev + ")"]);
+    line(f, [{ t: "P(" + hName(s) + "|" + ev + ") = " }, { t: "P(" + ev + "|" + hName(s) + ")·P(" + hName(s) + ")" }, " / P(" + ev + ")"]);
     line(f, ["P(" + ev + ") = " + denomSyms.join(" + ")]);
     line(f, ["        = " + denomNums.join(" + ")]);
     line(f, ["        = " + terms.map(fmtSig).join(" + ") + " = " + fmtSig(pe)]);
-    line(f, [{ t: "P(" + hName(s) + "|" + ev + ") = " + fmtSig(terms[s]) + " / " + fmtSig(pe) + " = " + (post ? fmtSig(post[s]) : "—"), c: cs_ }]);
+    line(f, [{ t: "P(" + hName(s) + "|" + ev + ") = " + fmtSig(terms[s]) + " / " + fmtSig(pe) + " = " + (post ? fmtSig(post[s]) : "—") }]);
 
     var th = $("thead"); th.textContent = "";
     var hr = document.createElement("tr");
@@ -520,7 +500,7 @@ details.tb summary { cursor: pointer; font-size: 13.5px; }
     var tb = $("tbody"); tb.textContent = "";
     for (i = 0; i < n; i++) {
       var tr = document.createElement("tr");
-      var h0 = td(tr, hName(i), true); Tex.set(h0, hName(i)); h0.style.color = "var(--h" + (i + 1) + ")";
+      hCell(tr, i);
       td(tr, fmtSig(state.prior[i])); td(tr, fmtSig(likObs(i))); td(tr, fmtSig(terms[i])); td(tr, post ? fmtSig(post[i]) : "—");
       tb.appendChild(tr);
     }
@@ -589,14 +569,19 @@ details.tb summary { cursor: pointer; font-size: 13.5px; }
   function renderSim() {
     var post = posterior(), body = $("simBody"), i;
     body.textContent = "";
+    var d = sim.tot ? decOf(Math.sqrt(0.25 / sim.tot)) : 3;
     for (i = 0; i < state.k; i++) {
       var tr = document.createElement("tr");
-      var h0 = td(tr, hName(i), true); Tex.set(h0, hName(i)); h0.style.color = "var(--h" + (i + 1) + ")";
-      td(tr, group(sim.hit[i])); td(tr, sim.tot ? fmtSig(sim.hit[i] / sim.tot) : "—"); td(tr, post ? fmtSig(post[i]) : "—");
+      hCell(tr, i);
+      td(tr, group(sim.hit[i]));
+      var sh = sim.tot ? sim.hit[i] / sim.tot : null;
+      var c1 = td(tr, sh === null ? "—" : S.fmt(sh, d)); c1.className = "sim";
+      td(tr, post ? S.fmt(post[i], d) : "—");
+      td(tr, sh !== null && post ? S.fmtSigned(sh - post[i], d) : "—");
       body.appendChild(tr);
     }
     $("simMsg").textContent = sim.N === 0 ? "Розіграйте випадки кнопками вище."
-      : "Розіграно: " + group(sim.N) + ". Відібрано за умовою (" + evText() + "): " + group(sim.tot) + (sim.tot < 30 ? ". Відібраних поки замало, щоб частки були надійні." : ".");
+      : "Розіграно: " + group(sim.N) + ". Відібрано за умовою (" + evText() + "): " + group(sim.tot) + (sim.tot < 30 ? ". Відібраних поки замало, щоб частки були надійні." : ". Симуляція (синій) лише наближає теорію, різниця зменшується зі зростанням числа відібраних випадків.");
     $("sim100").disabled = $("sim1000").disabled = $("sim10000").disabled = sim.N >= SIM_CAP;
   }
   $("sim100").addEventListener("click", function () { simAdd(100); });

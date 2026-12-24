@@ -1,0 +1,84 @@
+/*
+ * MathLab: токени дизайн-системи (світла тема).
+ * Основа: палітра й шрифти Inkworks (skills/inkworks/kit/css/sheet.css, references/look.md).
+ * Усі токени мають префікс --ml-, тому файл нічого не ламає в наявних сторінках interactive.
+ * Темна тема: mathlab-themes.css. Шрифти й шкала: mathlab-typography.css. Компоненти: mathlab-components.css.
+ *
+ * Порядок підключення на сторінці (після common.css):
+ *   mathlab-tokens.css → mathlab-themes.css → mathlab-typography.css → mathlab-components.css
+ */
+:root {
+  /* ---------- Папір і чорнило (значення Inkworks без змін) ---------- */
+  --ml-paper: #f8f9fb;          /* фон сторінки */
+  --ml-surface: #ffffff;        /* поверхня панелей, полотен, полів */
+  --ml-ink: #161b26;            /* основний текст, лінії теорії, заливка активних кнопок */
+  --ml-ink-2: #4a5263;          /* другорядний текст (контраст 7,4:1) */
+  --ml-ink-3: #8a93a3;          /* лише декор і вимкнені елементи: контраст 2,9:1, для тексту замало */
+  --ml-rule: #cfd6e0;           /* межі */
+  --ml-rule-soft: #e4e9f0;      /* м'які роздільники */
+  --ml-grid: rgba(70, 110, 160, .06);
+  --ml-grid-major: rgba(70, 110, 160, .11);
+
+  /* ---------- Чотири відтінки Inkworks ---------- */
+  --ml-blue: #2f7de1;
+  --ml-ochre: #d98e04;
+  --ml-red: #e5482f;
+  --ml-grey: #7b8494;
+
+  /* ---------- Похідні (нові; потрібні для читабельності й додаткових серій) ---------- */
+  --ml-ochre-line: #bd7600;     /* охра для ліній і маркерів: 3,5:1 замість 2,6:1 */
+  --ml-grey-line: #68717f;      /* сірий для ліній: 4,7:1 */
+  --ml-green: #2a9d6f;
+  --ml-teal: #17939a;
+  --ml-violet: #7a5bd0;
+  /* варіанти для ТЕКСТУ на папері (контраст не менше 4,5:1) */
+  --ml-blue-text: #1f5fb8;
+  --ml-ochre-text: #8a5a00;
+  --ml-red-text: #b8341c;
+  --ml-green-text: #1b7350;
+  --ml-grey-text: #5f6878;
+
+  /* ---------- Семантичні ролі: один колір, одне значення на всій сторінці ---------- */
+  --ml-theory: var(--ml-ink);              /* точне теоретичне значення, крива, опорна лінія μ */
+  --ml-data: var(--ml-blue);               /* дані: вибірка, емпірика, результат симуляції */
+  --ml-bound: var(--ml-ochre-line);        /* наближення, межі, інтервали, пороги, смуга ε */
+  --ml-alert: var(--ml-red);               /* поточне значення, відхилення, похибка, відхилення H₀ */
+  --ml-context: var(--ml-grey-line);       /* допоміжне, фон, неактивне */
+  --ml-ok: var(--ml-green);
+  --ml-warn: var(--ml-ochre-line);
+  --ml-danger: var(--ml-red);
+  --ml-info: var(--ml-blue);
+  /* заливки для смуг і виділень (на полотні додавайте прозорість самі) */
+  --ml-data-fill: color-mix(in srgb, var(--ml-blue) 14%, transparent);
+  --ml-bound-fill: color-mix(in srgb, var(--ml-ochre) 22%, transparent);
+  --ml-alert-fill: color-mix(in srgb, var(--ml-red) 14%, transparent);
+
+  /* ---------- Серії графіка (порядок використання; різнити ще штрихом і маркером) ---------- */
+  --ml-s1: var(--ml-blue);
+  --ml-s2: var(--ml-teal);
+  --ml-s3: var(--ml-violet);
+  --ml-s4: var(--ml-grey-line);
+  --ml-s5: var(--ml-ochre-line);           /* останній: охра означає «межі», див. design-system.md */
+
+  /* ---------- Шрифти ---------- */
+  --ml-font-display: "Instrument Serif", "Source Serif 4", "Iowan Old Style", Georgia, "Times New Roman", serif;
+  --ml-font-body: "Geist", "Helvetica Neue", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --ml-font-mono: "Geist Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+
+  /* ---------- Шкала розмірів ---------- */
+  --ml-fs-display: clamp(34px, 7vw, 46px);   /* h1 */
+  --ml-fs-h2: 26px;
+  --ml-fs-h3: 20px;
+  --ml-fs-body: 15px;
+  --ml-fs-small: 13.5px;
+  --ml-fs-caption: 12.5px;
+  --ml-fs-label: 11px;                       /* моно, великі літери */
+  --ml-fs-readout: 14px;
+  --ml-fs-metric: clamp(32px, 8vw, 44px);    /* велике число */
+
+  /* ---------- Форма й відступи ---------- */
+  --ml-radius: 2px;                          /* поля й кнопки; блоки без заокруглення */
+  --ml-gap: 16px;
+  --ml-touch: 40px;                          /* мінімальна ціль для дотику */
+  --ml-focus: var(--ml-blue);
+}

@@ -39,6 +39,7 @@ export default async function (h) {
       await p.click("#undoBtn");
       assert.equal((await stats())["Кількість точок, n"], "13");
       // клацання по полю додає точку; клавіатура рухає її
+      await p.locator("#c1").scrollIntoViewIfNeeded();
       const box = await p.locator("#c1").boundingBox();
       await p.mouse.click(box.x + box.width * 0.4, box.y + box.height * 0.3);
       assert.equal((await stats())["Кількість точок, n"], "14");
@@ -53,8 +54,10 @@ export default async function (h) {
       await p.click("#clearBtn");
       assert.equal((await p.textContent("#eq")).trim(), "—");
       assert.ok((await p.textContent("#rNote")).includes("щонайменше дві"));
-      await p.mouse.click(box.x + box.width * 0.3, box.y + box.height * 0.3);
-      await p.mouse.click(box.x + box.width * 0.6, box.y + box.height * 0.6);
+      await p.locator("#c1").scrollIntoViewIfNeeded();
+      const box2 = await p.locator("#c1").boundingBox();
+      await p.mouse.click(box2.x + box2.width * 0.3, box2.y + box2.height * 0.3);
+      await p.mouse.click(box2.x + box2.width * 0.6, box2.y + box2.height * 0.6);
       assert.ok((await p.textContent("#eq")).startsWith("y ="), "пряма через дві точки");
       assert.ok((await p.textContent("#rNote")).includes("рівно одна пряма"));
       const text = await p.evaluate(() => document.body.innerText);

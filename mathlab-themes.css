@@ -1,0 +1,56 @@
+/*
+ * MathLab: темна тема і «міст» до змінних common.css.
+ *
+ * 1. Темна тема: похідні кольори, підібрані під темний папір (не інверсія).
+ *    Вмикається так само, як у common.css: prefers-color-scheme або data-theme на <html>.
+ * 2. Міст: якщо <html data-ui="mathlab">, змінні common.css (--bg, --panel, --ink, --pt, --font-body...)
+ *    отримують значення MathLab. Старі компоненти й старий код полотна без змін читають нову палітру.
+ *    Без data-ui="mathlab" сторінка виглядає як раніше.
+ */
+
+/* ---------- 1. Темна тема ---------- */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --ml-paper: #0f131b; --ml-surface: #161b26;
+    --ml-ink: #e8ecf3; --ml-ink-2: #b4bccb; --ml-ink-3: #7d8697;
+    --ml-rule: #2e3646; --ml-rule-soft: #232a38;
+    --ml-grid: rgba(120, 160, 220, .07); --ml-grid-major: rgba(120, 160, 220, .13);
+    --ml-blue: #5b9cf0; --ml-ochre: #f0b429; --ml-red: #ff7a5f; --ml-grey: #9aa3b2;
+    --ml-ochre-line: #f0b429; --ml-grey-line: #9aa3b2;
+    --ml-green: #3cc58f; --ml-teal: #3cc4cb; --ml-violet: #a18cf0;
+    --ml-blue-text: #8bb8f5; --ml-ochre-text: #f0b429; --ml-red-text: #ff9a84;
+    --ml-green-text: #5fd6a6; --ml-grey-text: #aab2c0;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --ml-paper: #0f131b; --ml-surface: #161b26;
+  --ml-ink: #e8ecf3; --ml-ink-2: #b4bccb; --ml-ink-3: #7d8697;
+  --ml-rule: #2e3646; --ml-rule-soft: #232a38;
+  --ml-grid: rgba(120, 160, 220, .07); --ml-grid-major: rgba(120, 160, 220, .13);
+  --ml-blue: #5b9cf0; --ml-ochre: #f0b429; --ml-red: #ff7a5f; --ml-grey: #9aa3b2;
+  --ml-ochre-line: #f0b429; --ml-grey-line: #9aa3b2;
+  --ml-green: #3cc58f; --ml-teal: #3cc4cb; --ml-violet: #a18cf0;
+  --ml-blue-text: #8bb8f5; --ml-ochre-text: #f0b429; --ml-red-text: #ff9a84;
+  --ml-green-text: #5fd6a6; --ml-grey-text: #aab2c0;
+  color-scheme: dark;
+}
+
+/* ---------- 2. Міст до змінних common.css (діє лише з data-ui="mathlab") ---------- */
+:root[data-ui="mathlab"] {
+  --bg: var(--ml-paper);
+  --panel: var(--ml-surface);
+  --ink: var(--ml-ink);
+  --muted: var(--ml-ink-2);
+  --grid: var(--ml-rule-soft);
+  --grid-strong: var(--ml-rule);
+  --soft: var(--ml-rule-soft);
+  --pt: var(--ml-data);
+  --pos: var(--ml-data);
+  --neg: var(--ml-alert);
+  --fit: var(--ml-ink);
+  --font-body: var(--ml-font-body);
+  --font-data: var(--ml-font-mono);
+  /* --h1…--h6 (кольори груп у шапці) лишаються з common.css: вони позначають розділ, а не дані */
+}
+/* Окремий міст для темної теми не потрібен: --ml-* уже темні, а цей блок іде після common.css з тією самою специфічністю. */

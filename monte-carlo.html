@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="uk">
+<html lang="uk" data-ui="mathlab">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -16,129 +16,107 @@
 <!-- seo:end -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&family=Source+Serif+4:ital,wght@0,400;1,400&display=swap">
 <link rel="stylesheet" href="common.css">
+<link rel="stylesheet" href="mathlab-tokens.css">
+<link rel="stylesheet" href="mathlab-themes.css">
+<link rel="stylesheet" href="mathlab-typography.css">
+<link rel="stylesheet" href="mathlab-components.css">
 <style>
-.app {
-  max-width: 1100px; margin: 0 auto; display: grid; gap: 16px;
-  grid-template-columns: minmax(0, 1fr);
-  grid-template-areas: "head" "choose" "charts" "readout" "explain";
-}
-.head { grid-area: head; }
-.backlink { display: inline-block; margin-bottom: 10px; font-size: 13px; }
-.choose { grid-area: choose; }
-.charts { grid-area: charts; min-width: 0; display: flex; flex-direction: column; gap: 16px; }
-.side { display: contents; }
-.readout { grid-area: readout; }
-.explain { grid-area: explain; }
-
-.statement { margin: 10px 0 0; font-size: 15px; max-width: 72ch; text-wrap: pretty; }
-.cfg { display: flex; flex-wrap: wrap; gap: 12px 24px; margin-top: 14px; align-items: end; }
-.fld { display: grid; gap: 4px; min-width: 150px; flex: 1 1 150px; max-width: 360px; }
-.fld .lab { font-size: 13.5px; }
-.fld .seg { display: flex; flex-wrap: wrap; }
-.fld .seg button { flex: 1 1 auto; min-height: 40px; }
-.fld .seg button:disabled { opacity: .45; cursor: not-allowed; }
-.btnrow { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
-.btnrow button { min-height: 40px; }
-.note { margin: 10px 0 0; font-size: 13.5px; color: var(--muted); max-width: 72ch; text-wrap: pretty; }
+/* Лише те, чого немає в mathlab-*.css. Розкладка стандартна: керування, графіки, результат, пояснення.
+   Кольори: функція f(x) і точне значення це теорія (чорнило), точки й оцінка це дані симуляції (синій),
+   довірчий інтервал охрою, фактична похибка червоним; влучання заповнене коло, промах порожнє. */
 [hidden] { display: none !important; }
-
-.chart h2 { margin: 0 0 8px; font-size: 16px; font-weight: 700; text-wrap: balance; }
-.chart canvas { display: block; width: 100%; background: var(--panel); border: 1px solid var(--grid-strong); border-radius: 6px; }
+.statement { margin: 10px 0 0; font-size: var(--ml-fs-body); max-width: 72ch; text-wrap: pretty; }
+.cfg { display: flex; flex-wrap: wrap; gap: 12px 24px; margin-top: 14px; align-items: end; }
+.cfg .ml-field { min-width: 150px; flex: 1 1 150px; max-width: 360px; }
+.cfg .lab { font-size: var(--ml-fs-small); }
+.cfg .ml-seg { max-width: 100%; width: fit-content; }
+.cfg .ml-seg button:disabled { opacity: .6; cursor: not-allowed; }
+.ml-controls .ml-btnrow { margin-top: 14px; }
+.ml-chart canvas { display: block; width: 100%; }
 #c1 { aspect-ratio: 16 / 9; max-height: 46vh; }
 #c2, #c3 { aspect-ratio: 16 / 8; max-height: 38vh; min-height: 170px; }
-.legend { margin: 8px 0 0; display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 13px; }
+.legend { margin: 8px 0 0; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; font-size: var(--ml-fs-small); color: var(--ml-ink-2); }
 .legend .sw { display: inline-block; width: 14px; height: 12px; border-radius: 2px; vertical-align: -1px; margin-right: 6px; }
-.legend .sw.hit { background: var(--pos); }
-.legend .sw.miss { background: var(--neg); }
-.legend .sw.dot { width: 9px; height: 9px; border-radius: 50%; background: var(--pos); }
-.legend .sw.line { width: 22px; height: 0; border-radius: 0; border-top: 2px solid var(--ink); vertical-align: middle; }
-.legend .sw.dash { width: 22px; height: 0; border-radius: 0; border-top: 2px dashed var(--neg); vertical-align: middle; }
-.legend .sw.band { background: var(--pos); opacity: .25; }
-.legend .sw.gray { width: 22px; height: 0; border-radius: 0; border-top: 2px solid var(--muted); vertical-align: middle; }
-.cmsg { margin: 8px 0 0; font-size: 13.5px; color: var(--muted); max-width: 72ch; text-wrap: pretty; }
-
-.readout dl { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 14px; margin: 10px 0 0; }
-.readout dt { font-size: 12px; color: var(--muted); }
-.readout dd { margin: 0; font-family: var(--font-data); font-size: 17px; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
-.readout .wide { grid-column: 1 / -1; }
-.readout .big dd { font-size: clamp(22px, 6vw, 28px); color: var(--neg); }
-.warn { margin: 10px 0 0; font-size: 13.5px; color: var(--muted); text-wrap: pretty; }
-
-.explain h2 { margin: 0 0 8px; font-size: 16px; font-weight: 700; }
-.explain p { margin: 8px 0 0; font-size: 14.5px; max-width: 68ch; text-wrap: pretty; }
-.explain p.key { margin-top: 0; }
-
-@media (min-width: 900px) {
-  .app {
-    grid-template-columns: minmax(0, 1fr) 340px; column-gap: 24px;
-    grid-template-areas: "head head" "choose choose" "charts side";
-  }
-  .side { grid-area: side; display: flex; flex-direction: column; gap: 16px; align-self: start; min-width: 0; }
-}
+.legend .sw.hit { background: var(--ml-data); border-radius: 50%; width: 10px; height: 10px; }
+.legend .sw.miss { border: 2px solid var(--ml-ink-2); border-radius: 50%; width: 10px; height: 10px; box-sizing: border-box; }
+.legend .sw.dot { width: 9px; height: 9px; border-radius: 50%; background: var(--ml-data); }
+.legend .sw.line { width: 22px; height: 0; border-radius: 0; border-top: 2px solid var(--ml-ink); vertical-align: middle; }
+.legend .sw.est { width: 22px; height: 0; border-radius: 0; border-top: 3px solid var(--ml-data); vertical-align: middle; }
+.legend .sw.dash { width: 22px; height: 0; border-radius: 0; border-top: 2px dashed var(--ml-ink); vertical-align: middle; }
+.legend .sw.band { background: var(--ml-bound); opacity: .4; }
+.legend .sw.err { width: 22px; height: 0; border-radius: 0; border-top: 2px solid var(--ml-alert); vertical-align: middle; }
+.cmsg { margin: 8px 0 0; font-size: var(--ml-fs-small); color: var(--ml-ink-2); max-width: 72ch; text-wrap: pretty; }
+.ml-result dl { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 14px; margin: 10px 0 0; }
+.ml-result dl > div { display: flex; flex-direction: column; }
+.ml-result dt { font-size: var(--ml-fs-caption); color: var(--ml-ink-2); }
+.ml-result dd { margin: auto 0 0; font: 500 17px/1.3 var(--ml-font-mono); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.ml-result .wide { grid-column: 1 / -1; }
+.ml-result .big dd { font-size: clamp(20px, 5.5vw, 26px); color: var(--ml-ochre-text); }
+.ml-result .sim dd { color: var(--ml-blue-text); }
+.warn { margin: 10px 0 0; font-size: var(--ml-fs-small); color: var(--ml-ink-2); text-wrap: pretty; }
+.ml-explain p { margin: 8px 0 0; max-width: 68ch; text-wrap: pretty; }
+.ml-explain p.key { margin-top: 0; }
 </style>
 </head>
 <body>
-<main class="app">
-  <header class="head g5">
-    <a class="backlink" href="index.html">← Усі сторінки</a>
-    <p class="kicker">Геометрична ймовірність</p>
-    <div class="titlerow">
-      <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3v18h18"/><path d="M5 18c4-1 6-6 9-9 2-2 4-2 6-2"/><circle cx="8" cy="9" r="1.2" fill="currentColor"/><circle cx="12" cy="15" r="1.2" fill="currentColor"/><circle cx="16" cy="12" r="1.2" fill="currentColor"/><circle cx="18" cy="17" r="1.2" fill="currentColor"/></svg>
-      <h1>Метод Монте-Карло</h1>
-    </div>
-    <p class="lead">Метод Монте-Карло оцінює інтеграл за випадковими точками. Оберіть функцію й метод, додайте точки та стежте, як оцінка наближається до точного значення, а стандартна похибка (за скінченної дисперсії) спадає пропорційно 1/√n.</p>
+<main class="ml-app">
+  <header class="ml-masthead">
+    <a class="backlink ml-masthead__back" href="index.html">← Усі сторінки</a>
+    <p class="ml-masthead__kicker eyebrow">Геометрична ймовірність</p>
+    <h1>Метод <em>Монте-Карло</em></h1>
+    <p class="ml-masthead__lead">Метод Монте-Карло оцінює інтеграл за випадковими точками. Оберіть функцію й метод, додайте точки та стежте, як оцінка наближається до точного значення, а стандартна похибка (за скінченної дисперсії) спадає пропорційно 1/√n.</p>
   </header>
 
-  <section class="choose panel" aria-label="Функція та параметри">
-    <p class="eyebrow">Інтеграл</p>
-    <div class="chips" id="chips" role="group" aria-label="Функції"></div>
+  <section class="ml-controls ml-block" aria-labelledby="lbA">
+    <div class="ml-block__head"><span class="ml-block__tag" aria-hidden="true">A</span><span class="ml-block__label" id="lbA">Інтеграл</span></div>
+    <div class="ml-chips" id="chips" role="group" aria-label="Функції"></div>
     <p class="statement" id="statement"></p>
     <div class="cfg">
-      <div class="fld"><span class="lab" id="mLab">Метод</span><div class="seg" id="mSeg" role="group" aria-labelledby="mLab"></div></div>
-      <div class="fld"><span class="lab" id="lLab">Рівень довіри</span><div class="seg" id="lSeg" role="group" aria-labelledby="lLab"></div></div>
+      <div class="ml-field"><span class="lab" id="mLab">Метод</span><div class="ml-seg" id="mSeg" role="group" aria-labelledby="mLab"></div></div>
+      <div class="ml-field"><span class="lab" id="lLab">Рівень довіри</span><div class="ml-seg" id="lSeg" role="group" aria-labelledby="lLab"></div></div>
     </div>
-    <div class="btnrow">
-      <button type="button" class="btn" id="b10">+10</button>
-      <button type="button" class="btn" id="b100">+100</button>
-      <button type="button" class="btn" id="b1000">+1000</button>
-      <button type="button" class="btn" id="b10000">+10 000</button>
-      <button type="button" class="btn" id="b100000">+100 000</button>
-      <button type="button" class="btn" id="reset">Скинути</button>
+    <div class="ml-btnrow">
+      <button type="button" class="ml-btn" id="b10">+10</button>
+      <button type="button" class="ml-btn" id="b100">+100</button>
+      <button type="button" class="ml-btn" id="b1000">+1000</button>
+      <button type="button" class="ml-btn" id="b10000">+10 000</button>
+      <button type="button" class="ml-btn" id="b100000">+100 000</button>
+      <button type="button" class="ml-btn" id="reset">Скинути</button>
     </div>
   </section>
 
-  <div class="charts">
-    <section class="chart" aria-labelledby="h1">
-      <h2 id="h1">Випадкові точки</h2>
-      <canvas id="c1" role="img" aria-label="Функція та випадкові точки"></canvas>
+  <div class="ml-main">
+    <section class="ml-chart" aria-labelledby="h1">
+      <h2 class="ml-chart__title" id="h1">Випадкові точки</h2>
+      <canvas class="ml-canvas" id="c1" role="img" aria-label="Функція та випадкові точки"></canvas>
       <p class="legend" id="legend1"></p>
       <p class="cmsg" id="c1msg"></p>
     </section>
-    <section class="chart" aria-labelledby="h2">
-      <h2 id="h2">Оцінка інтеграла</h2>
-      <canvas id="c2" role="img" aria-label="Оцінка інтеграла залежно від кількості точок"></canvas>
+    <section class="ml-chart" aria-labelledby="h2">
+      <h2 class="ml-chart__title" id="h2">Оцінка інтеграла</h2>
+      <canvas class="ml-canvas" id="c2" role="img" aria-label="Оцінка інтеграла залежно від кількості точок"></canvas>
       <p class="legend" id="legend2"></p>
     </section>
-    <section class="chart" aria-labelledby="h3">
-      <h2 id="h3">Похибка залежно від n</h2>
-      <canvas id="c3" role="img" aria-label="Похибка залежно від кількості точок у логарифмічному масштабі"></canvas>
+    <section class="ml-chart" aria-labelledby="h3">
+      <h2 class="ml-chart__title" id="h3">Похибка залежно від n</h2>
+      <canvas class="ml-canvas" id="c3" role="img" aria-label="Похибка залежно від кількості точок у логарифмічному масштабі"></canvas>
       <p class="legend" id="legend3"></p>
     </section>
   </div>
 
-  <div class="side">
-    <section class="readout panel" aria-labelledby="rTitle">
-      <p class="eyebrow" id="rTitle">Результат</p>
+  <div class="ml-side">
+    <section class="ml-result ml-block" aria-labelledby="rTitle">
+      <div class="ml-block__head"><span class="ml-block__tag" aria-hidden="true">B</span><span class="ml-block__label" id="rTitle">Результат</span></div>
       <dl id="dl"></dl>
       <p class="warn" id="warn"></p>
     </section>
 
-    <section class="explain panel" aria-labelledby="eTitle">
-      <h2 id="eTitle">Що тут відбувається</h2>
+    <section class="ml-explain ml-block" aria-labelledby="eTitle">
+      <div class="ml-block__head"><span class="ml-block__tag" aria-hidden="true">C</span><span class="ml-block__label" id="eTitle">Що тут відбувається</span></div>
       <p class="key"><strong>Метод Монте-Карло.</strong> Інтеграл є математичним сподіванням: <span class="tex" data-tex="\int_a^b f(x)\,dx=(b-a)\,\mathrm{E}f(U)">∫ₐᵇ f(x)dx = (b − a)·E f(U)</span>&#8288;, де <span class="tex">U</span>&#8288; рівномірно розподілена на <span class="tex" data-tex="[a;b]">[a; b]</span>&#8288;. Тому середнє значення <span class="tex" data-tex="(b-a)f">(b − a)f</span>&#8288; у випадкових точках оцінює інтеграл. Похибка спадає як <span class="tex" data-tex="1/\sqrt n">1/√n</span>&#8288;.</p>
-      <details>
+      <details class="ml-details">
         <summary>Докладніше: формули й пояснення</summary>
         <p><strong>Метод середнього значення.</strong> Візьміть незалежні <span class="tex" data-tex="U_1,\dots,U_n">U₁, …, Uₙ</span>&#8288; рівномірні на <span class="tex" data-tex="[a;b]">[a; b]</span>&#8288;. Оцінка <span class="tex" data-tex="\hat I=\dfrac{b-a}{n}\sum_{i=1}^n f(U_i)">Î = (b − a)/n · Σ f(Uᵢ)</span>&#8288; незміщена: <span class="tex" data-tex="\mathrm{E}\hat I=I">E Î = I</span>&#8288;. Її стандартну похибку оцінюють як <span class="tex" data-tex="s/\sqrt n">s/√n</span>&#8288;, де <span class="tex">s</span>&#8288; — вибіркове стандартне відхилення доданків <span class="tex" data-tex="v_i=(b-a)f(U_i)">vᵢ = (b − a)f(Uᵢ)</span>&#8288;.</p>
         <p><strong>Метод влучання.</strong> Нехай <span class="tex" data-tex="0\le f\le M">0 ≤ f ≤ M</span>&#8288;. Кидайте точки рівномірно в прямокутник <span class="tex" data-tex="[a;b]\times[0;M]">[a; b] × [0; M]</span>&#8288;. Імовірність влучити під криву дорівнює <span class="tex" data-tex="p=\dfrac{I}{(b-a)M}">p = I/((b − a)M)</span>&#8288;. Тому <span class="tex" data-tex="\hat I=(b-a)M\,\hat p">Î = (b − a)M·p̂</span>&#8288;, де <span class="tex" data-tex="\hat p">p̂</span>&#8288; — частка влучань.</p>
@@ -210,7 +188,7 @@
   function update() {
     var a = run.acc, fn = st.fn, n = a.n, dl = $("dl"), lev = Math.round(st.level * 100); dl.textContent = "";
     var se = Mc.se(a), ci = Mc.ci(a, st.level), ex = Mc.seExact(fn, st.method, n);
-    row(dl, "Кількість точок n", n.toLocaleString("uk-UA")); row(dl, "Оцінка Î", n ? fmt(a.mean, 5) : "—");
+    row(dl, "Кількість точок n", n.toLocaleString("uk-UA")); row(dl, "Оцінка Î", n ? fmt(a.mean, 5) : "—", "sim");
     row(dl, "Точне значення I", fmt(fn.I, 5)); row(dl, "Похибка Î − I", n ? S.fmtSigned(a.mean - fn.I, 5) : "—");
     row(dl, "Оцінка стандартної похибки s/√n", se === null ? "—" : fmt(se, 5));
     row(dl, "Точна стандартна похибка σ/√n", ex === null ? "не існує" : fmt(ex, 5));
@@ -237,7 +215,7 @@
   }
   function restart(n0) { reset(); add(n0 === undefined ? 100 : n0); sync(); update(); }
   Mc.FUNCS.forEach(function (fn) {
-    var b = document.createElement("button"); b.type = "button"; b.className = "chip"; b.textContent = fn.name;
+    var b = document.createElement("button"); b.type = "button"; b.className = "ml-chip"; b.textContent = fn.name;
     b.addEventListener("click", function () { st.fn = fn; if (fn.M === null) st.method = "mean"; restart(); }); $("chips").appendChild(b); chipEls.push(b);
   });
   METHODS.forEach(function (m) {
@@ -256,8 +234,9 @@
   /* ---------- Малювання ---------- */
   function cssVar(n) { return getComputedStyle(document.documentElement).getPropertyValue(n).trim(); }
   function colors() {
-    return { panel: cssVar("--panel"), grid: cssVar("--grid"), muted: cssVar("--muted"), ink: cssVar("--ink"), pos: cssVar("--pos"), neg: cssVar("--neg"),
-             data: cssVar("--font-data"), body: cssVar("--font-body") };
+    return { panel: cssVar("--ml-surface"), grid: cssVar("--ml-rule-soft"), muted: cssVar("--ml-ink-2"), ink: cssVar("--ml-ink"), pos: cssVar("--ml-data"),
+             bound: cssVar("--ml-bound"), neg: cssVar("--ml-alert"),
+             data: cssVar("--ml-font-mono"), body: cssVar("--ml-font-body") };
   }
   function setup(cv) {
     var r = cv.getBoundingClientRect(), dpr = window.devicePixelRatio || 1;
@@ -300,7 +279,11 @@
     ctx.save(); ctx.beginPath(); ctx.rect(M.l, M.t, pw, ph); ctx.clip();
     var pts = run.pts;
     if (st.method === "hit") {
-      pts.forEach(function (d) { ctx.fillStyle = d.hit ? k.pos : k.neg; ctx.globalAlpha = 0.75; ctx.beginPath(); ctx.arc(px(d.x), py(d.y), 2.6, 0, 2 * Math.PI); ctx.fill(); });
+      /* влучання заповнене коло (дані), промах порожнє коло: колір не єдиний носій */
+      pts.forEach(function (d) {
+        ctx.globalAlpha = 0.85; ctx.beginPath(); ctx.arc(px(d.x), py(d.y), 2.8, 0, 2 * Math.PI);
+        if (d.hit) { ctx.fillStyle = k.pos; ctx.fill(); } else { ctx.strokeStyle = k.muted; ctx.lineWidth = 1.3; ctx.stroke(); }
+      });
     } else {
       ctx.strokeStyle = k.pos; ctx.globalAlpha = 0.4; ctx.lineWidth = 1.2;
       pts.forEach(function (d) { ctx.beginPath(); ctx.moveTo(px(d.x), py(0)); ctx.lineTo(px(d.x), py(Math.min(d.y, top * 1.2))); ctx.stroke(); });
@@ -334,18 +317,18 @@
     ctx.save(); ctx.beginPath(); ctx.rect(M.l, M.t, pw, ph); ctx.clip();
     var z = Dist.critical("z", st.level), pts = cp.filter(function (q) { return q.se !== null; });
     if (pts.length > 1) {
-      ctx.fillStyle = k.pos; ctx.globalAlpha = 0.2; ctx.beginPath();
+      ctx.fillStyle = k.bound; ctx.globalAlpha = 0.3; ctx.beginPath();
       pts.forEach(function (q, i) { var x = ax.f(q.n), y = py(q.mean + z * q.se); if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y); });
       for (var i = pts.length - 1; i >= 0; i--) ctx.lineTo(ax.f(pts[i].n), py(pts[i].mean - z * pts[i].se));
       ctx.closePath(); ctx.fill(); ctx.globalAlpha = 1;
     }
-    ctx.strokeStyle = k.ink; ctx.lineWidth = 2; ctx.beginPath();
+    ctx.strokeStyle = k.pos; ctx.lineWidth = 2.2; ctx.beginPath();
     cp.forEach(function (q, j) { var x = ax.f(q.n), y = py(q.mean); if (j === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y); }); ctx.stroke();
-    ctx.setLineDash([6, 4]); ctx.strokeStyle = k.neg; ctx.lineWidth = 1.8; ctx.beginPath(); ctx.moveTo(M.l, py(fn.I)); ctx.lineTo(M.l + pw, py(fn.I)); ctx.stroke(); ctx.setLineDash([]);
+    ctx.setLineDash([6, 4]); ctx.strokeStyle = k.ink; ctx.lineWidth = 1.8; ctx.beginPath(); ctx.moveTo(M.l, py(fn.I)); ctx.lineTo(M.l + pw, py(fn.I)); ctx.stroke(); ctx.setLineDash([]);
     ctx.restore(); axisBox(ctx, k, M, pw, ph);
     ctx.fillStyle = k.muted; ctx.font = "11px " + k.data; ctx.textAlign = "right"; ctx.textBaseline = "middle";
     ty.major.forEach(function (v) { ctx.fillText(fmt(v, ty.decimals), M.l - 6, py(v)); });
-    legend("legend2", [["line", "Оцінка Î"], ["band", Math.round(st.level * 100) + " % довірчий інтервал"], ["dash", "Точне значення I"]]);
+    legend("legend2", [["est", "Оцінка Î"], ["band", Math.round(st.level * 100) + " % довірчий інтервал"], ["dash", "Точне значення I"]]);
     $("c2").setAttribute("aria-label", "Оцінка інтеграла для " + nmax + " точок: " + (nmax ? fmt(run.acc.mean, 4) : "немає") + ", точне значення " + fmt(fn.I, 4));
   }
 
@@ -365,14 +348,14 @@
     for (var e = lo; e <= hi; e++) { var y = Math.round(py(Math.pow(10, e))) + 0.5; ctx.strokeStyle = k.grid; ctx.beginPath(); ctx.moveTo(M.l, y); ctx.lineTo(M.l + pw, y); ctx.stroke(); ctx.fillText(e === 0 ? "1" : pow10(e), M.l - 6, y); }
     xTicks(ctx, k, M, ph, ax);
     ctx.save(); ctx.beginPath(); ctx.rect(M.l, M.t, pw, ph); ctx.clip();
-    ctx.strokeStyle = k.muted; ctx.lineWidth = 1.6; ctx.beginPath(); var started = false;
+    ctx.strokeStyle = k.neg; ctx.lineWidth = 1.6; ctx.beginPath(); var started = false;
     errs.forEach(function (q) { var x = ax.f(q.n), yy = py(q.e); if (!started) { ctx.moveTo(x, yy); started = true; } else ctx.lineTo(x, yy); }); ctx.stroke();
     if (ex !== null) {
-      ctx.setLineDash([6, 4]); ctx.strokeStyle = k.neg; ctx.lineWidth = 2; ctx.beginPath();
+      ctx.setLineDash([6, 4]); ctx.strokeStyle = k.ink; ctx.lineWidth = 2; ctx.beginPath();
       ctx.moveTo(ax.f(1), py(ex)); ctx.lineTo(ax.f(Math.pow(10, ax.hi)), py(ex / Math.pow(10, ax.hi / 2))); ctx.stroke(); ctx.setLineDash([]);
     }
     ctx.restore(); axisBox(ctx, k, M, pw, ph);
-    legend("legend3", [["gray", "Похибка |Î − I|"]].concat(ex !== null ? [["dash", "Стандартна похибка σ/√n"]] : []));
+    legend("legend3", [["err", "Похибка |Î − I|"]].concat(ex !== null ? [["dash", "Стандартна похибка σ/√n"]] : []));
     $("c3").setAttribute("aria-label", "Похибка оцінки залежно від n у логарифмічному масштабі" + (ex !== null ? "; пунктир — σ/√n" : "; для цієї функції σ/√n не існує"));
   }
 

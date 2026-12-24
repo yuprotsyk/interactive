@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="uk">
+<html lang="uk" data-ui="mathlab">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -16,27 +16,20 @@
 <!-- seo:end -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&family=Source+Serif+4:ital,wght@0,400;1,400&display=swap">
 <link rel="stylesheet" href="common.css">
+<link rel="stylesheet" href="mathlab-tokens.css">
+<link rel="stylesheet" href="mathlab-themes.css">
+<link rel="stylesheet" href="mathlab-typography.css">
+<link rel="stylesheet" href="mathlab-components.css">
 <style>
-/* Розкладка: на телефоні один стовпчик (задача, графіки, результат, пояснення);
-   від 900px графіки зліва, показники й пояснення справа */
-.app {
-  max-width: 1100px;
-  margin: 0 auto;
-  display: grid;
-  gap: 16px;
-  grid-template-columns: minmax(0, 1fr);
-  grid-template-areas: "head" "choose" "charts" "readout" "explain";
-}
-.head { grid-area: head; }
-.backlink { display: inline-block; margin-bottom: 10px; font-size: 13px; }
-.choose { grid-area: choose; }
-.charts { grid-area: charts; min-width: 0; display: flex; flex-direction: column; gap: 16px; }
-.side { display: contents; }
-.readout { grid-area: readout; }
-.explain { grid-area: explain; }
-
+[hidden] { display: none !important; }
+.ml-app { grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 900px) { .ml-app { grid-template-columns: minmax(0, 1fr) 360px; } }
+.ml-explain p, .ml-explain li { max-width: 68ch; text-wrap: pretty; }
+.fld .ml-seg { display: flex; flex-wrap: wrap; justify-self: start; }
+.fld .ml-seg button { flex: 1 1 auto; }
+.tablebox summary { cursor: pointer; font-weight: 500; }
 .statement { margin: 10px 0 0; font-size: 15px; max-width: 72ch; text-wrap: pretty; }
 .hyp { margin: 8px 0 0; font-size: 15px; font-weight: 500; }
 .cfg { display: flex; flex-wrap: wrap; gap: 12px 24px; margin-top: 14px; align-items: end; }
@@ -51,7 +44,6 @@
 .fld .seg { display: flex; flex-wrap: wrap; }
 .fld .seg button { flex: 1 1 auto; min-height: 40px; }
 .note { margin: 12px 0 0; font-size: 13.5px; color: var(--muted); max-width: 72ch; text-wrap: pretty; }
-
 .chart h2 { margin: 0 0 8px; font-size: 16px; font-weight: 700; text-wrap: balance; }
 .chart canvas {
   display: block; width: 100%; background: var(--panel);
@@ -61,108 +53,94 @@
 #c2 { aspect-ratio: 16 / 5; max-height: 30vh; min-height: 120px; }
 .legend { margin: 8px 0 0; display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 13px; }
 .legend .sw { display: inline-block; width: 14px; height: 12px; border-radius: 2px; vertical-align: -1px; margin-right: 6px; }
-.legend .sw.tail { background: var(--neg); opacity: .8; }
-.legend .sw.line { width: 22px; height: 0; border-radius: 0; border-top: 2px dashed var(--neg); vertical-align: middle; }
-.legend .sw.cur { width: 22px; height: 0; border-radius: 0; border-top: 2.5px solid var(--pos); vertical-align: middle; }
+.legend .sw.tail { background: var(--ml-bound); opacity: .8; }
+.legend .sw.line { width: 22px; height: 0; border-radius: 0; border-top: 2px dashed var(--ml-bound); vertical-align: middle; }
+.legend .sw.cur { width: 22px; height: 0; border-radius: 0; border-top: 2.5px solid var(--ml-ink); vertical-align: middle; }
 .legend .sw.oth { width: 22px; height: 0; border-radius: 0; border-top: 2px dashed var(--muted); vertical-align: middle; }
 .legend .sw.obs { width: 0; height: 14px; border-radius: 0; border-left: 2.5px solid var(--ink); vertical-align: middle; }
 .cmsg { margin: 8px 0 0; font-size: 13.5px; color: var(--muted); max-width: 72ch; text-wrap: pretty; }
-
 .readout dl { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 14px; margin: 10px 0 0; }
 .readout dt { font-size: 12px; color: var(--muted); }
 .readout dd { margin: 0; font-family: var(--font-data); font-size: 18px; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
 .readout .big { grid-column: 1 / -1; }
-.readout .big dd { font-size: clamp(30px, 8vw, 40px); line-height: 1.1; letter-spacing: -0.02em; color: var(--neg); }
+.readout .big dd { font-size: clamp(30px, 8vw, 40px); line-height: 1.1; letter-spacing: -0.02em; color: var(--ml-ink); }
 .readout .wide { grid-column: 1 / -1; }
 .readout .wide dd { font-size: 16px; }
 .readout hr { border: 0; border-top: 1px solid var(--grid-strong); margin: 16px 0 0; }
 .verdict { margin: 12px 0 0; font-size: 15px; font-weight: 500; text-wrap: pretty; }
 .xbtns { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
-
 .explain h2 { margin: 0 0 8px; font-size: 16px; font-weight: 700; }
 .explain p { margin: 8px 0 0; font-size: 14.5px; max-width: 68ch; text-wrap: pretty; }
 .explain p.key { margin-top: 0; }
-
-@media (min-width: 900px) {
-  .app {
-    grid-template-columns: minmax(0, 1fr) 340px;
-    column-gap: 24px;
-    grid-template-areas: "head head" "choose choose" "charts side";
-  }
-  .side { grid-area: side; display: flex; flex-direction: column; gap: 16px; align-self: start; min-width: 0; }
-}
 </style>
 </head>
 <body>
-<main class="app">
-  <header class="head g6">
-    <a class="backlink" href="index.html">← Усі сторінки</a>
-    <p class="kicker">Перевірка гіпотез</p>
-    <div class="titlerow">
-      <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 19h20"/><path d="M3 19c2 0 3-12 6-12s4 12 6 12"/><path d="M9 19c2 0 3-12 6-12s4 12 6 12" stroke-dasharray="2 2.2"/><path d="M15.5 7v12"/></svg>
-      <h1>z- і t-критерій для середнього</h1>
-    </div>
-    <p class="lead">Чи відрізняється математичне сподівання μ від заданого значення μ₀? Це перевіряють за вибіркою: z-критерієм, якщо σ відома, і t-критерієм Стьюдента, якщо σ невідома. Нульовий розподіл, p-значення й довірчий інтервал показують результат і різницю між z та t.</p>
+<main class="ml-app">
+  <header class="ml-masthead">
+    <a class="backlink ml-masthead__back" href="index.html">← Усі сторінки</a>
+    <p class="ml-masthead__kicker eyebrow">Перевірка гіпотез</p>
+    <h1>z- і t-критерій <em>для середнього</em></h1>
+    <p class="ml-masthead__lead">Чи відрізняється математичне сподівання μ від заданого значення μ₀? Це перевіряють за вибіркою: z-критерієм, якщо σ відома, і t-критерієм Стьюдента, якщо σ невідома. Нульовий розподіл, p-значення й довірчий інтервал показують результат і різницю між z та t.</p>
   </header>
 
-  <section class="choose panel" aria-label="Задача і параметри">
-    <p class="eyebrow">Приклади</p>
-    <div class="chips" id="chips" role="group" aria-label="Приклади"></div>
+  <section class="ml-controls ml-block" aria-label="Задача і параметри">
+    <div class="ml-block__head"><span class="ml-block__tag" aria-hidden="true">A</span><span class="ml-block__label">Приклади</span></div>
+    <div class="ml-chips" id="chips" role="group" aria-label="Приклади"></div>
     <p class="eyebrow" style="margin-top:12px">Набори даних</p>
-    <div class="chips" id="chipsData" role="group" aria-label="Набори даних"></div>
+    <div class="ml-chips" id="chipsData" role="group" aria-label="Набори даних"></div>
     <p class="statement" id="statement"></p>
     <p class="hyp" id="hyp"></p>
     <div id="dvBox" hidden>
       <div id="dv"></div>
-      <p class="note"><button type="button" class="btn" id="resetData">Повернути значення з даних</button> Повзунки можна зсунути, але це вже не набір даних.</p>
+      <p class="note"><button type="button" class="ml-btn" id="resetData">Повернути значення з даних</button> Повзунки можна зсунути, але це вже не набір даних.</p>
     </div>
     <div class="cfg">
-      <div class="fld">
+      <div class="fld ml-field">
         <label for="nRange">Обсяг вибірки n</label>
-        <div class="row"><input type="range" id="nRange" min="2" max="200" step="1" value="25"><output id="nOut" for="nRange">25</output></div>
+        <div class="row ml-field__row"><input type="range" id="nRange" min="2" max="200" step="1" value="25"><output id="nOut" for="nRange">25</output></div>
       </div>
-      <div class="fld">
+      <div class="fld ml-field">
         <label for="xRange" id="xLab">Вибіркове середнє x̄</label>
-        <div class="row"><input type="range" id="xRange" min="0" max="1" step="0.01" value="0"><output id="xOut" for="xRange">0</output></div>
+        <div class="row ml-field__row"><input type="range" id="xRange" min="0" max="1" step="0.01" value="0"><output id="xOut" for="xRange">0</output></div>
       </div>
-      <div class="fld">
+      <div class="fld ml-field">
         <label for="sRange" id="sLab">Вибіркове стандартне відхилення s</label>
-        <div class="row"><input type="range" id="sRange" min="0" max="1" step="0.01" value="0"><output id="sOut" for="sRange">0</output></div>
+        <div class="row ml-field__row"><input type="range" id="sRange" min="0" max="1" step="0.01" value="0"><output id="sOut" for="sRange">0</output></div>
       </div>
       <div class="fld">
         <span class="lab" id="kindLab">Критерій</span>
-        <div class="seg" id="kindSeg" role="group" aria-labelledby="kindLab"></div>
+        <div class="ml-seg" id="kindSeg" role="group" aria-labelledby="kindLab"></div>
       </div>
       <div class="fld">
         <span class="lab" id="altLab">Альтернатива</span>
-        <div class="seg" id="altSeg" role="group" aria-labelledby="altLab"></div>
+        <div class="ml-seg" id="altSeg" role="group" aria-labelledby="altLab"></div>
       </div>
       <div class="fld">
         <span class="lab" id="alphaLab">Рівень значущості α</span>
-        <div class="seg" id="alphaSeg" role="group" aria-labelledby="alphaLab"></div>
+        <div class="ml-seg" id="alphaSeg" role="group" aria-labelledby="alphaLab"></div>
       </div>
     </div>
     <p class="note" id="kindNote"></p>
     <p class="note">Альтернативу обирають до експерименту, виходячи з постановки задачі, а не після того, як побачили дані.</p>
   </section>
 
-  <div class="charts">
-    <section class="chart" aria-labelledby="h1">
-      <h2 id="h1">Нульовий розподіл статистики</h2>
-      <canvas id="c1" role="img" aria-label="Нульовий розподіл статистики"></canvas>
+  <div class="ml-main">
+    <section class="ml-chart" aria-labelledby="h1">
+      <h2 class="ml-chart__title" id="h1">Нульовий розподіл статистики</h2>
+      <canvas class="ml-canvas" id="c1" role="img" aria-label="Нульовий розподіл статистики"></canvas>
       <p class="legend" id="legend1"></p>
       <p class="cmsg" id="critMsg"></p>
     </section>
-    <section class="chart" aria-labelledby="h2">
-      <h2 id="h2">Довірчий інтервал для μ</h2>
-      <canvas id="c2" role="img" aria-label="Довірчий інтервал для μ"></canvas>
+    <section class="ml-chart" aria-labelledby="h2">
+      <h2 class="ml-chart__title" id="h2">Довірчий інтервал для μ</h2>
+      <canvas class="ml-canvas" id="c2" role="img" aria-label="Довірчий інтервал для μ"></canvas>
       <p class="cmsg" id="ciMsg"></p>
     </section>
   </div>
 
-  <div class="side">
-    <section class="readout panel" aria-labelledby="rTitle">
-      <p class="eyebrow" id="rTitle">Результат</p>
+  <div class="ml-side">
+    <section class="ml-result ml-block readout" aria-labelledby="rTitle">
+      <div class="ml-block__head"><span class="ml-block__tag" aria-hidden="true">B</span><span class="ml-block__label" id="rTitle">Результат</span></div>
       <dl>
         <div class="big"><dt><span class="tex">p</span>-значення</dt><dd id="rP">—</dd></div>
         <div><dt id="rStatLab">Статистика</dt><dd id="rStat">—</dd></div>
@@ -176,11 +154,11 @@
       <p class="eyebrow" style="margin-top:14px" id="xTitle">Експеримент за істинної H₀</p>
       <p class="cmsg" style="margin-top:6px" id="xIntro"></p>
       <div class="xbtns" role="group" aria-label="Експеримент за H₀">
-        <button type="button" class="btn primary" id="add1">+1</button>
-        <button type="button" class="btn" id="add10">+10</button>
-        <button type="button" class="btn" id="add100">+100</button>
-        <button type="button" class="btn" id="add1000">+1 000</button>
-        <button type="button" class="btn" id="xReset">Скинути</button>
+        <button type="button" class="ml-btn ml-btn--primary" id="add1">+1</button>
+        <button type="button" class="ml-btn" id="add10">+10</button>
+        <button type="button" class="ml-btn" id="add100">+100</button>
+        <button type="button" class="ml-btn" id="add1000">+1 000</button>
+        <button type="button" class="ml-btn" id="xReset">Скинути</button>
       </div>
       <dl>
         <div><dt>Експериментів</dt><dd id="xN">0</dd></div>
@@ -191,10 +169,10 @@
       <p class="cmsg" id="xNote"></p>
     </section>
 
-    <section class="explain panel" aria-labelledby="eTitle">
-      <h2 id="eTitle">Що тут відбувається</h2>
+    <section class="ml-explain ml-block explain" aria-labelledby="eTitle">
+      <div class="ml-block__head"><span class="ml-block__tag" aria-hidden="true">C</span><span class="ml-block__label" id="eTitle">Що тут відбувається</span></div>
       <p class="key"><strong>Постановка.</strong> Вибірка <span class="tex" data-tex="X^n=(X_1,\dots,X_n)">Xⁿ = (X₁, …, Xₙ)</span> із нормального розподілу <span class="tex" data-tex="N(\mu,\sigma^2)">N(μ, σ²)</span>&#8288;. Нульова гіпотеза <span class="tex" data-tex="H_0:\ \mu=\mu_0">H₀: μ = μ₀</span>&#8288;. Альтернатива <span class="tex" data-tex="H_1:\ \mu<\mu_0">H₁: μ &lt; μ₀</span>&#8288;, <span class="tex" data-tex="\mu>\mu_0">μ &gt; μ₀</span> або <span class="tex" data-tex="\mu\ne\mu_0">μ ≠ μ₀</span>&#8288;.</p>
-      <details>
+      <details class="ml-details">
         <summary>Докладніше: формули й пояснення</summary>
         <p><strong>z-критерій</strong>, якщо σ відома: статистика <span class="tex" data-tex="Z=\dfrac{\bar X-\mu_0}{\sigma/\sqrt n}">Z = (x̄ − μ₀)/(σ/√n)</span>&#8288;, нульовий розподіл <span class="tex" data-tex="N(0,1)">N(0, 1)</span>&#8288;.</p>
         <p><strong>t-критерій Стьюдента</strong>, якщо σ невідома: у статистиці σ замінюють вибірковим стандартним відхиленням <span class="tex">S</span>&#8288;, <span class="tex" data-tex="T=\dfrac{\bar X-\mu_0}{S/\sqrt n}">T = (x̄ − μ₀)/(S/√n)</span>&#8288;. Нульовий розподіл тепер — розподіл Стьюдента з <span class="tex" data-tex="n-1">n − 1</span> ступенями свободи.</p>
@@ -217,6 +195,16 @@
 <script src="summary.js"></script>
 <script src="datasets.js"></script>
 <script src="dataview.js"></script>
+<script>
+/* Заповнена частина доріжки повзунків (--fill) для всіх input[type=range], зокрема коли значення задає код */
+(function () {
+  function setFill(el) { var lo = Number(el.min), hi = Number(el.max); el.style.setProperty("--fill", (hi > lo ? (Number(el.value) - lo) / (hi - lo) * 100 : 0) + "%"); }
+  var d = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value");
+  Object.defineProperty(HTMLInputElement.prototype, "value", { configurable: true, get: d.get, set: function (v) { d.set.call(this, v); if (this.type === "range") setFill(this); } });
+  document.addEventListener("input", function (e) { if (e.target && e.target.type === "range") setFill(e.target); }, true);
+  var rs = document.querySelectorAll('input[type="range"]'); for (var i = 0; i < rs.length; i++) setFill(rs[i]);
+})();
+</script>
 <script>
 (function () {
   "use strict";
@@ -327,7 +315,7 @@
   function buildControls() {
     SCENARIOS.forEach(function (s, i) {
       var b = document.createElement("button");
-      b.type = "button"; b.className = "chip"; b.textContent = s.name;
+      b.type = "button"; b.className = "ml-chip"; b.textContent = s.name;
       b.setAttribute("aria-pressed", "false");
       if (s.src) b.setAttribute("data-src", " · " + s.src);
       b.addEventListener("click", function () {
@@ -472,7 +460,7 @@
   function colors() {
     return {
       panel: cssVar("--panel"), grid: cssVar("--grid"), strong: cssVar("--grid-strong"),
-      muted: cssVar("--muted"), ink: cssVar("--ink"), pos: cssVar("--pos"), neg: cssVar("--neg"),
+      muted: cssVar("--muted"), ink: cssVar("--ink"), pos: cssVar("--ml-ink"), neg: cssVar("--ml-bound"), blue: cssVar("--ml-data"),
       data: cssVar("--font-data"), body: cssVar("--font-body")
     };
   }
@@ -565,7 +553,7 @@
     halo(ctx, k, "μ₀", px(state.mu0), M.t - 12 < 0 ? 0 : M.t - 12);
     /* інтервал */
     var x0 = isFinite(b.lo) ? px(b.lo) : M.l, x1 = isFinite(b.hi) ? px(b.hi) : M.l + pw;
-    ctx.strokeStyle = k.pos; ctx.fillStyle = k.pos; ctx.lineWidth = 5; ctx.lineCap = "butt";
+    ctx.strokeStyle = k.neg; ctx.fillStyle = k.neg; ctx.lineWidth = 5; ctx.lineCap = "butt";
     ctx.beginPath(); ctx.moveTo(x0, yc); ctx.lineTo(x1, yc); ctx.stroke();
     ctx.lineWidth = 2;
     if (isFinite(b.lo)) { ctx.beginPath(); ctx.moveTo(x0, yc - 9); ctx.lineTo(x0, yc + 9); ctx.stroke(); }
@@ -573,7 +561,7 @@
     if (isFinite(b.hi)) { ctx.beginPath(); ctx.moveTo(x1, yc - 9); ctx.lineTo(x1, yc + 9); ctx.stroke(); }
     else { ctx.beginPath(); ctx.moveTo(M.l + pw - 9, yc - 8); ctx.lineTo(M.l + pw, yc); ctx.lineTo(M.l + pw - 9, yc + 8); ctx.closePath(); ctx.fill(); }
     /* x̄ */
-    ctx.fillStyle = k.ink; ctx.strokeStyle = k.panel; ctx.lineWidth = 2;
+    ctx.fillStyle = k.blue; ctx.strokeStyle = k.panel; ctx.lineWidth = 2;
     ctx.beginPath(); ctx.arc(px(state.xbar), yc, 5.5, 0, 2 * Math.PI); ctx.fill(); ctx.stroke();
   }
 

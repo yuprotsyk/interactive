@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="uk">
+<html lang="uk" data-ui="mathlab">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -16,185 +16,149 @@
 <!-- seo:end -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&family=Source+Serif+4:ital,wght@0,400;1,400&display=swap">
 <link rel="stylesheet" href="common.css">
+<link rel="stylesheet" href="mathlab-tokens.css">
+<link rel="stylesheet" href="mathlab-themes.css">
+<link rel="stylesheet" href="mathlab-typography.css">
+<link rel="stylesheet" href="mathlab-components.css">
 <style>
-/* Розкладка: на телефоні один стовпчик (вибір, керування, графіки, показники, пояснення, таблиця);
-   від 900px графіки зліва, показники й пояснення справа */
-.app {
-  max-width: 1100px;
-  margin: 0 auto;
-  display: grid;
-  gap: 16px;
-  grid-template-columns: minmax(0, 1fr);
-  grid-template-areas: "head" "choose" "run" "charts" "readout" "explain" "table";
-}
-.head { grid-area: head; }
-.backlink { display: inline-block; margin-bottom: 10px; font-size: 13px; }
-.choose { grid-area: choose; }
-.run { grid-area: run; display: flex; flex-wrap: wrap; gap: 10px 12px; align-items: center; }
-.charts { grid-area: charts; min-width: 0; display: flex; flex-direction: column; gap: 16px; }
-.readout { grid-area: readout; }
-.explain { grid-area: explain; }
-.tablebox { grid-area: table; }
-.side { display: contents; }
-
-.srcnote { margin: 10px 0 0; font-size: 14px; color: var(--muted); max-width: 70ch; text-wrap: pretty; }
-.cfg { display: flex; flex-wrap: wrap; gap: 12px 24px; margin-top: 14px; align-items: end; }
-.fld { display: grid; gap: 4px; min-width: 190px; flex: 1 1 190px; max-width: 320px; }
-.fld label { font-size: 13.5px; }
-.fld .row { display: grid; grid-template-columns: minmax(0, 1fr) 72px; gap: 10px; align-items: center; }
-.fld input[type="range"] { width: 100%; margin: 0; accent-color: var(--pos); }
-.fld output, .fld input[type="number"], select {
-  font-family: var(--font-data); font-size: 13.5px; font-variant-numeric: tabular-nums;
-  color: var(--ink); background: var(--bg); border: 1px solid var(--grid-strong); border-radius: 4px; padding: 5px 7px;
-}
-.fld output { text-align: right; }
-select { font-family: var(--font-body); padding: 7px 9px; border-radius: 6px; }
-
-.chart h2 { margin: 0 0 8px; font-size: 16px; font-weight: 700; text-wrap: balance; }
-.chart canvas {
-  display: block; width: 100%; background: var(--panel);
-  border: 1px solid var(--grid-strong); border-radius: 6px;
-}
+/* Лише те, чого немає в mathlab-*.css: блок керування складається з двох блоків, а під графіками лежить таблиця. */
+.ml-controls { display: flex; flex-direction: column; gap: var(--ml-gap); }
+.srcnote { margin: 10px 0 0; max-width: 70ch; font-size: var(--ml-fs-small); color: var(--ml-ink-2); text-wrap: pretty; }
+.ml-chips { margin-top: 0; }
+.ml-block .ml-params { margin-top: 2px; }
+.ml-block .ml-btnrow { align-items: center; margin-top: 4px; }
+.ml-inline { font-size: var(--ml-fs-small); color: var(--ml-ink-2); }
 #c1 { aspect-ratio: 16 / 10; max-height: 60vh; }
 #c2 { aspect-ratio: 16 / 7; max-height: 40vh; }
-.legend { margin: 8px 0 0; display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 13px; }
-.legend .sw { display: inline-block; width: 22px; height: 0; border-top: 3px solid var(--pos); vertical-align: middle; margin-right: 6px; }
-.legend .sw.o { border-top: 2px solid var(--pt); opacity: .45; }
-.legend .sw.m { border-top: 2px dashed var(--ink); }
-.legend .sw.b { height: 10px; border: 0; background: var(--pos); opacity: .18; }
-.cmsg { margin: 8px 0 0; font-size: 13.5px; color: var(--muted); max-width: 70ch; text-wrap: pretty; }
-
-.readout dl { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 14px; margin: 10px 0 0; }
-.readout dt { font-size: 12px; color: var(--muted); }
-.readout dd { margin: 0; font-family: var(--font-data); font-size: 18px; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
-.readout .big { grid-column: 1 / -1; }
-.readout .big dd { font-size: clamp(30px, 8vw, 40px); line-height: 1.1; letter-spacing: -0.02em; color: var(--pos); }
-
-.explain h2 { margin: 0 0 8px; font-size: 16px; font-weight: 700; }
-.explain p { margin: 8px 0 0; font-size: 14.5px; max-width: 68ch; text-wrap: pretty; }
-.explain p.key { margin-top: 0; }
-
-.tablebox summary { cursor: pointer; font-weight: 500; }
-.tablebox .tnote { margin: 8px 0 10px; font-size: 13px; color: var(--muted); }
-.twrap { overflow: auto; max-height: 340px; border: 1px solid var(--grid-strong); border-radius: 6px; }
-table { border-collapse: collapse; width: 100%; font-size: 13.5px; font-family: var(--font-data); font-variant-numeric: tabular-nums; }
-th, td { padding: 4px 10px; text-align: right; border-bottom: 1px solid var(--grid); white-space: nowrap; }
-thead th { position: sticky; top: 0; background: var(--panel); font-weight: 500; color: var(--muted); border-bottom: 1px solid var(--grid-strong); }
-
-@media (min-width: 900px) {
-  .app {
-    grid-template-columns: minmax(0, 1fr) 340px;
-    column-gap: 24px;
-    grid-template-areas: "head head" "choose choose" "run run" "charts side" "table side";
-  }
-  .side { grid-area: side; display: flex; flex-direction: column; gap: 16px; align-self: start; min-width: 0; }
-}
+.ml-sw--faint { opacity: .45; }
+.cmsg { margin: 0; }
+.ml-table tbody th { position: static; font: 400 13px/1.3 var(--ml-font-mono); color: var(--ml-ink); border-bottom: 1px solid var(--ml-rule-soft); }
+.tnote { margin: 8px 0 10px; font-size: var(--ml-fs-caption); color: var(--ml-ink-2); }
+.ml-main > .ml-details { margin-top: 0; padding-top: 10px; border-top: 2px solid var(--ml-ink); }
 </style>
 </head>
 <body>
-<main class="app">
-  <header class="head g1">
-    <a class="backlink" href="index.html">← Усі сторінки</a>
-    <p class="kicker">Розподіли та граничні теореми</p>
-    <div class="titlerow">
-      <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h18" stroke-dasharray="2 2.5"/><path d="M4 4l3 15 3-12 3 9 3-6 3 3"/></svg>
-      <h1>Закон великих чисел</h1>
-    </div>
-    <p class="lead">Підкидайте монету, кидайте кубик або беріть випадкові числа. Зі зростанням кількості дослідів середнє результатів наближається до математичного сподівання, хоча й не монотонно.</p>
+<main class="ml-app">
+  <header class="ml-masthead">
+    <a class="backlink ml-masthead__back" href="index.html">← Усі сторінки</a>
+    <p class="ml-masthead__kicker eyebrow">Розподіли та граничні теореми</p>
+    <h1>Закон <em>великих</em> чисел</h1>
+    <p class="ml-masthead__lead">Підкидайте монету, кидайте кубик або беріть випадкові числа. Зі зростанням кількості дослідів середнє результатів наближається до математичного сподівання, хоча й не монотонно.</p>
   </header>
 
-  <section class="choose panel" aria-label="Що випробовуємо">
-    <p class="eyebrow">Що випробовуємо</p>
-    <div class="chips" id="chips"></div>
-    <p class="srcnote" id="srcNote"></p>
-    <div class="cfg">
-      <div class="fld" id="pFld" hidden>
-        <label for="pRange">p, ймовірність орла</label>
-        <div class="row"><input type="range" id="pRange" min="0" max="1" step="0.01" value="0.5"><output id="pOut" for="pRange">0,5</output></div>
+  <div class="ml-controls">
+    <section class="ml-block" aria-labelledby="lbA">
+      <div class="ml-block__head"><span class="ml-block__tag" aria-hidden="true">A</span><span class="ml-block__label" id="lbA">Що випробовуємо</span></div>
+      <div class="ml-chips" id="chips" role="group" aria-labelledby="lbA"></div>
+      <p class="srcnote" id="srcNote"></p>
+      <div class="ml-params">
+        <div class="ml-field" id="pFld" hidden>
+          <label for="pRange">p, ймовірність орла</label>
+          <div class="ml-field__row"><input type="range" id="pRange" min="0" max="1" step="0.01" value="0.5"><output id="pOut" for="pRange">0,5</output></div>
+        </div>
+        <div class="ml-field">
+          <label for="serRange">Скільки серій дослідів одночасно</label>
+          <div class="ml-field__row"><input type="range" id="serRange" min="1" max="30" step="1" value="12"><output id="serOut" for="serRange">12</output></div>
+        </div>
       </div>
-      <div class="fld">
-        <label for="serRange">Скільки серій дослідів одночасно</label>
-        <div class="row"><input type="range" id="serRange" min="1" max="30" step="1" value="12"><output id="serOut" for="serRange">12</output></div>
-      </div>
-    </div>
-  </section>
+    </section>
 
-  <div class="run" role="group" aria-label="Керування дослідами">
-    <button type="button" class="btn primary" id="play">▶ Запустити</button>
-    <button type="button" class="btn" id="add10">+10</button>
-    <button type="button" class="btn" id="add100">+100</button>
-    <button type="button" class="btn" id="add1000">+1 000</button>
-    <button type="button" class="btn" id="add10000">+10 000</button>
-    <label class="sr-only" for="speed">Швидкість</label>
-    <select id="speed" aria-label="Швидкість запуску">
-      <option value="0.012">Повільно</option>
-      <option value="0.025" selected>Звичайно</option>
-      <option value="0.06">Швидко</option>
-    </select>
-    <button type="button" class="btn" id="fresh">Нова симуляція</button>
-    <label class="check"><input type="checkbox" id="logScale" checked> Логарифмічна шкала по n</label>
-    <label class="check"><input type="checkbox" id="showBand" checked> Типовий розкид</label>
+    <section class="ml-block" aria-labelledby="lbB">
+      <div class="ml-block__head">
+        <span class="ml-block__tag" aria-hidden="true">B</span><span class="ml-block__label" id="lbB">Дослід</span>
+        <span class="ml-block__aside"><span class="ml-status" id="status">Готово</span></span>
+      </div>
+      <div class="ml-btnrow" role="group" aria-labelledby="lbB">
+        <button type="button" class="ml-btn ml-btn--primary" id="play">▶ Запустити</button>
+        <button type="button" class="ml-btn" id="add10">+10</button>
+        <button type="button" class="ml-btn" id="add100">+100</button>
+        <button type="button" class="ml-btn" id="add1000">+1 000</button>
+        <button type="button" class="ml-btn" id="add10000">+10 000</button>
+        <label class="ml-inline" for="speed">Швидкість</label>
+        <select class="ml-select" id="speed">
+          <option value="0.012">Повільно</option>
+          <option value="0.025" selected>Звичайно</option>
+          <option value="0.06">Швидко</option>
+        </select>
+        <button type="button" class="ml-btn" id="fresh">Нова симуляція</button>
+      </div>
+      <div class="ml-btnrow">
+        <label class="ml-check"><input type="checkbox" id="logScale" checked> Логарифмічна шкала по n</label>
+        <label class="ml-check"><input type="checkbox" id="showBand" checked> Типовий розкид</label>
+      </div>
+    </section>
   </div>
 
-  <div class="charts">
-    <section class="chart" aria-labelledby="h1">
-      <h2 id="h1">Середнє перших n дослідів</h2>
-      <canvas id="c1" role="img" aria-label="Графік середніх"></canvas>
-      <p class="legend" id="legend1"></p>
+  <div class="ml-main">
+    <section class="ml-chart" aria-labelledby="h1c">
+      <h2 class="ml-chart__title" id="h1c">Середнє перших n дослідів</h2>
+      <canvas class="ml-canvas" id="c1" role="img" aria-label="Графік середніх"></canvas>
+      <ul class="ml-legend" id="legend1" aria-label="Легенда графіка середніх"></ul>
     </section>
-    <section class="chart" id="chart2" aria-labelledby="h2">
-      <h2 id="h2">Відхилення суми від <span class="tex">n · μ</span> (перша серія)</h2>
-      <canvas id="c2" role="img" aria-label="Графік відхилення суми"></canvas>
-      <p class="legend" id="legend2"></p>
+    <section class="ml-chart" id="chart2" aria-labelledby="h2c">
+      <h2 class="ml-chart__title" id="h2c">Відхилення суми від <span class="tex">n · μ</span> (перша серія)</h2>
+      <canvas class="ml-canvas" id="c2" role="img" aria-label="Графік відхилення суми"></canvas>
+      <ul class="ml-legend" id="legend2" aria-label="Легенда графіка відхилення"></ul>
     </section>
-    <p class="cmsg" id="noChart2" hidden>Для розподілу Коші математичного сподівання немає, тому відхилення від <span class="tex">n · μ</span> порахувати неможливо.</p>
+    <p class="ml-chart__note cmsg" id="noChart2" hidden>Для розподілу Коші математичного сподівання немає, тому відхилення від <span class="tex">n · μ</span> порахувати неможливо.</p>
+
+    <details class="ml-details" id="tableBox">
+      <summary>Таблиця за контрольними n</summary>
+      <p class="tnote">Середнє першої серії та найменше й найбільше середнє серед усіх серій для кожного досягнутого n.</p>
+      <div class="ml-table-wrap">
+        <table class="ml-table">
+          <caption class="sr-only">Середні за контрольними n</caption>
+          <thead><tr><th scope="col">n</th><th scope="col">Перша серія</th><th scope="col">Найменше</th><th scope="col">Найбільше</th></tr></thead>
+          <tbody id="tbody"></tbody>
+        </table>
+      </div>
+    </details>
   </div>
 
-  <div class="side">
-    <section class="readout panel" aria-labelledby="rTitle">
-      <p class="eyebrow" id="rTitle">Зараз</p>
-      <dl>
-        <div class="big"><dt>Дослідів у кожній серії, n</dt><dd id="rN">0</dd></div>
-        <div><dt>Середнє першої серії</dt><dd id="rMean">—</dd></div>
-        <div><dt>Математичне сподівання <span class="tex">μ</span></dt><dd id="rMu">—</dd></div>
-        <div><dt>Розкид між серіями</dt><dd id="rSpread">—</dd></div>
-        <div><dt>Очікуваний розкид <span class="tex">σ/√n</span></dt><dd id="rTheory">—</dd></div>
-      </dl>
+  <div class="ml-side">
+    <section class="ml-result ml-block" aria-labelledby="lbR">
+      <div class="ml-block__head"><span class="ml-block__tag" aria-hidden="true">C</span><span class="ml-block__label" id="lbR">Зараз</span></div>
+      <dl class="ml-metric ml-metric--live"><dt>Дослідів у кожній серії, n</dt><dd id="rN">0</dd></dl>
+      <div class="ml-result-card" style="margin-top:14px">
+        <div class="ml-result-card__head">Середнє результатів</div>
+        <div class="ml-result-card__body">
+          <div><span>Теорія</span><b id="rMu">—</b></div>
+          <div><span>Перша серія</span><b id="rMean">—</b></div>
+          <div><span>Різниця</span><b id="rDiff">—</b></div>
+        </div>
+      </div>
+      <div class="ml-result-card" style="margin-top:12px">
+        <div class="ml-result-card__head">Розкид середніх між серіями</div>
+        <div class="ml-result-card__body">
+          <div><span>Теорія</span><b id="rTheory">—</b></div>
+          <div><span>Симуляція</span><b id="rSpread">—</b></div>
+          <div><span>Різниця</span><b id="rDiff2">—</b></div>
+        </div>
+      </div>
+      <p class="tnote">Теорія для середнього це <span class="tex">μ</span>, для розкиду це <span class="tex">σ/√n</span>. Симуляція дає вибіркове середнє першої серії й стандартне відхилення середніх усіх серій.</p>
     </section>
 
-    <section class="explain panel" aria-labelledby="eTitle">
-      <h2 id="eTitle">Що тут відбувається</h2>
+    <section class="ml-explain ml-block" aria-labelledby="eTitle">
+      <div class="ml-block__head"><span class="ml-block__tag" aria-hidden="true">D</span><span class="ml-block__label" id="eTitle">Що тут відбувається</span></div>
       <div id="expMain">
       <p class="key"><strong>Кожна лінія — окрема серія дослідів.</strong> Вона показує середнє результатів перших n дослідів. На початку лінії стрибають. Потім вони дедалі точніше тримаються біля математичного сподівання <span class="tex">μ</span> (штрихова лінія). Це і є закон великих чисел.</p>
-      <details>
+      <details class="ml-details">
         <summary>Докладніше: формули й пояснення</summary>
         <p><strong>Розкид між серіями зменшується повільно</strong>, приблизно як <span class="tex">1/√n</span>&#8288;. Щоб розкид став удвічі меншим, дослідів потрібно вчетверо більше.</p>
         <p><strong>Закон не «вирівнює» минулі відхилення.</strong> Після серії з десяти орлів поспіль наступний кидок усе одно 50 на 50. Нижній графік показує: сума результатів типово відходить від <span class="tex">n · μ</span> дедалі далі (приблизно як <span class="tex">√n</span>&#8288;). Середнє все одно наближається до <span class="tex">μ</span>&#8288;, бо цю суму ділять на дедалі більше n.</p>
       </details>
       </div>
       <div id="cauchyNote" hidden>
-        <p class="key"><strong>Кожна лінія — окрема серія дослідів</strong> Вона показує середнє результатів перших n дослідів. Тут лінії не заспокоюються: щоразу, коли випадає дуже велике число, середнє різко стрибає.</p>
-        <details>
+        <p class="key"><strong>Кожна лінія — окрема серія дослідів.</strong> Вона показує середнє результатів перших n дослідів. Тут лінії не заспокоюються: щоразу, коли випадає дуже велике число, середнє різко стрибає.</p>
+        <details class="ml-details">
           <summary>Докладніше: формули й пояснення</summary>
           <p><strong>Чому Коші виняток.</strong> Це розподіл, схожий на нормальний, але в нього іноді трапляються дуже великі значення. Через них математичного сподівання не існує. Закон великих чисел спирається саме на нього. Тому середнє не наближається ні до чого, навіть після багатьох дослідів.</p>
         </details>
       </div>
     </section>
   </div>
-
-  <details class="tablebox panel" id="tableBox">
-    <summary>Таблиця за контрольними n</summary>
-    <p class="tnote">Середнє першої серії та найменше й найбільше середнє серед усіх серій для кожного досягнутого n.</p>
-    <div class="twrap">
-      <table>
-        <caption class="sr-only">Середні за контрольними n</caption>
-        <thead><tr><th scope="col">n</th><th scope="col">Перша серія</th><th scope="col">Найменше</th><th scope="col">Найбільше</th></tr></thead>
-        <tbody id="tbody"></tbody>
-      </table>
-    </div>
-  </details>
 </main>
 <div class="sr-only" id="sr" role="status" aria-live="polite"></div>
 <script src="common.js"></script>
@@ -203,7 +167,7 @@ thead th { position: sticky; top: 0; background: var(--panel); font-weight: 500;
 <script>
 (function () {
   "use strict";
-  var S = Stat, fmt = S.fmt, fmtSig = S.fmtSig, clamp = S.clamp;
+  var S = Stat, fmt = S.fmt, fmtSig = S.fmtSig, fmtSigned = S.fmtSigned, clamp = S.clamp;
   var CAP = 100000, START_N = 50;
 
   /* ---------- Що випробовуємо ----------
@@ -253,7 +217,16 @@ thead th { position: sticky; top: 0; background: var(--panel); font-weight: 500;
     clearTimeout(sayTimer);
     sayTimer = setTimeout(function () { $("sr").textContent = ""; $("sr").textContent = text; }, delay || 0);
   }
-  function group(n) { return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, " "); }
+  /* Нерозривний пропуск між тисячами: число не розривається між рядками */
+  function group(n) { return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, " "); }
+
+  /* Скільки знаків після коми показувати для середніх при n дослідах.
+     Орієнтир — очікуваний розкид σ/√n: беремо три значущі цифри від нього, тож теорія, симуляція й різниця мають однакову кількість знаків. */
+  function decFor(n) {
+    var sg = sd();
+    if (!sg) return 3;
+    return clamp(Math.floor(-Math.log(sg / Math.sqrt(n)) / Math.LN10) + 3, 2, 6);
+  }
 
   /* ---------- Симуляція ---------- */
   function newSim(seed) {
@@ -282,7 +255,7 @@ thead th { position: sticky; top: 0; background: var(--panel); font-weight: 500;
   function buildChips() {
     SOURCES.forEach(function (s) {
       var b = document.createElement("button");
-      b.type = "button"; b.className = "chip"; b.textContent = s.name;
+      b.type = "button"; b.className = "ml-chip"; b.textContent = s.name;
       b.setAttribute("aria-pressed", "false");
       b.addEventListener("click", function () { choose(s.id); });
       $("chips").appendChild(b);
@@ -308,11 +281,17 @@ thead th { position: sticky; top: 0; background: var(--panel); font-weight: 500;
   }
 
   /* ---------- Керування ---------- */
+  function setStatus(kind, text) {
+    var el = $("status");
+    el.className = "ml-status" + (kind ? " ml-status--" + kind : "");
+    el.textContent = text;
+  }
   function stop() {
     state.running = false;
     cancelAnimationFrame(raf);
     $("play").textContent = "▶ Запустити";
-    $("play").classList.add("primary");
+    $("play").classList.add("ml-btn--primary");
+    if (sim && sim.n >= CAP) setStatus("warn", "Межу досягнуто"); else setStatus("", "Пауза");
   }
   function frame() {
     if (!state.running) return;
@@ -327,19 +306,26 @@ thead th { position: sticky; top: 0; background: var(--panel); font-weight: 500;
     if (sim.n >= CAP) return;
     state.running = true;
     $("play").textContent = "❚❚ Пауза";
-    $("play").classList.remove("primary");
+    $("play").classList.remove("ml-btn--primary");
+    setStatus("run", "Виконується");
     raf = requestAnimationFrame(frame);
   }
   function step(k) {
     stop();
     if (sim.n >= CAP) { say("Досягнуто межу: " + group(CAP) + " дослідів."); return; }
     advance(k);
+    if (sim.n >= CAP) setStatus("warn", "Межу досягнуто");
     update(true);
     say(announce(), 400);
   }
   function announce() {
-    var m = mu(), ser = sim.series[0], mean = ser.S[sim.n] / sim.n;
-    return "Дослідів: " + group(sim.n) + ". Середнє першої серії " + fmtSig(mean) + (m === null ? "." : ", математичне сподівання " + fmtSig(m) + ".");
+    var m = mu(), ser = sim.series[0], mean = ser.S[sim.n] / sim.n, d = decFor(sim.n);
+    return "Дослідів: " + group(sim.n) + ". Середнє першої серії " + fmt(mean, d) + (m === null ? "." : ", математичне сподівання " + fmt(m, d) + ".");
+  }
+  /* Заповнена частина доріжки повзунка */
+  function setFill(el) {
+    var lo = Number(el.min), hi = Number(el.max);
+    el.style.setProperty("--fill", ((Number(el.value) - lo) / (hi - lo) * 100) + "%");
   }
   $("play").addEventListener("click", play);
   $("add10").addEventListener("click", function () { step(10); });
@@ -349,6 +335,7 @@ thead th { position: sticky; top: 0; background: var(--panel); font-weight: 500;
   $("fresh").addEventListener("click", function () {
     stop();
     newSim(Math.floor(Math.random() * 1e9));
+    setStatus("", "Готово");
     update(true);
     say("Нова симуляція.");
   });
@@ -358,12 +345,14 @@ thead th { position: sticky; top: 0; background: var(--panel); font-weight: 500;
   $("pRange").addEventListener("input", function (e) {
     state.p = Number(e.target.value);
     $("pOut").textContent = fmt(state.p, 2);
-    stop(); newSim(state.seed); update(true);
+    setFill(e.target);
+    stop(); newSim(state.seed); setStatus("", "Готово"); update(true);
   });
   $("serRange").addEventListener("input", function (e) {
     state.series = Number(e.target.value);
     $("serOut").textContent = String(state.series);
-    stop(); newSim(state.seed); update(true);
+    setFill(e.target);
+    stop(); newSim(state.seed); setStatus("", "Готово"); update(true);
   });
 
   /* ---------- Малювання ---------- */
@@ -377,19 +366,21 @@ thead th { position: sticky; top: 0; background: var(--panel); font-weight: 500;
   };
   var c1 = new Chart($("c1")), c2 = new Chart($("c2"));
 
+  function cssVar(name) { return getComputedStyle(document.documentElement).getPropertyValue(name).trim(); }
+  /* Кольори читаємо з токенів MathLab у момент малювання, тож тема й палітра змінюються в одному місці */
   function colors() {
     return {
-      panel: cssVar("--panel"), grid: cssVar("--grid"), strong: cssVar("--grid-strong"),
-      muted: cssVar("--muted"), ink: cssVar("--ink"), pt: cssVar("--pt"), pos: cssVar("--pos"),
-      data: cssVar("--font-data"), body: cssVar("--font-body")
+      surface: cssVar("--ml-surface"), soft: cssVar("--ml-rule-soft"), rule: cssVar("--ml-rule"),
+      muted: cssVar("--ml-ink-2"), ink: cssVar("--ml-ink"),
+      theory: cssVar("--ml-theory"), data: cssVar("--ml-data"), bound: cssVar("--ml-bound"),
+      mono: cssVar("--ml-font-mono"), body: cssVar("--ml-font-body")
     };
   }
-  function cssVar(name) { return getComputedStyle(document.documentElement).getPropertyValue(name).trim(); }
 
   /* Спільні осі: x це n (логарифмічна чи лінійна шкала), y задається діапазоном */
   function frameChart(ch, nv, y0, y1, ylabel, k) {
     var ctx = ch.ctx, M = ch.M, W = ch.W, H = ch.H;
-    ctx.font = "11px " + k.data;
+    ctx.font = "11px " + k.mono;
     var ty = S.ticksFor(y0, y1, clamp((H - M.t - M.b) / 48, 3, 8));
     var wmax = 0;
     ty.major.forEach(function (v) { wmax = Math.max(wmax, ctx.measureText(fmt(v, ty.decimals)).width); });
@@ -401,7 +392,7 @@ thead th { position: sticky; top: 0; background: var(--panel); font-weight: 500;
     ch.px = px; ch.py = py; ch.nv = nv;
 
     ctx.clearRect(0, 0, W, H);
-    ctx.fillStyle = k.panel; ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = k.surface; ctx.fillRect(0, 0, W, H);
     ctx.lineWidth = 1;
 
     var xmaj = [], xmin = [];
@@ -415,11 +406,11 @@ thead th { position: sticky; top: 0; background: var(--panel); font-weight: 500;
       xmaj = tx.major.filter(function (v) { return v >= 1; });
       xmin = tx.minor.filter(function (v) { return v >= 1; });
     }
-    ctx.strokeStyle = k.grid; ctx.beginPath();
+    ctx.strokeStyle = k.soft; ctx.beginPath();
     xmin.forEach(function (v) { var x = Math.round(px(v)) + 0.5; ctx.moveTo(x, M.t); ctx.lineTo(x, H - M.b); });
     ty.minor.forEach(function (v) { var yy = Math.round(py(v)) + 0.5; ctx.moveTo(M.l, yy); ctx.lineTo(W - M.r, yy); });
     ctx.stroke();
-    ctx.strokeStyle = k.strong; ctx.beginPath();
+    ctx.strokeStyle = k.rule; ctx.beginPath();
     xmaj.forEach(function (v) { var x = Math.round(px(v)) + 0.5; ctx.moveTo(x, M.t); ctx.lineTo(x, H - M.b); });
     ty.major.forEach(function (v) { var yy = Math.round(py(v)) + 0.5; ctx.moveTo(M.l, yy); ctx.lineTo(W - M.r, yy); });
     ctx.stroke();
@@ -428,8 +419,8 @@ thead th { position: sticky; top: 0; background: var(--panel); font-weight: 500;
     ctx.moveTo(M.l + 0.5, M.t); ctx.lineTo(M.l + 0.5, H - M.b + 0.5); ctx.lineTo(W - M.r, H - M.b + 0.5);
     ctx.stroke();
 
-    ctx.fillStyle = k.muted; ctx.font = "11px " + k.data;
-    ctx.textAlign = "center"; ctx.textBaseline = "top";
+    ctx.fillStyle = k.muted; ctx.font = "11px " + k.mono;
+    ctx.textBaseline = "top";
     xmaj.forEach(function (v) {
       var label = group(v), w = ctx.measureText(label).width, x = px(v);
       if (x + w / 2 > W - 2) { ctx.textAlign = "right"; x = W - 2; }
@@ -437,7 +428,6 @@ thead th { position: sticky; top: 0; background: var(--panel); font-weight: 500;
       else ctx.textAlign = "center";
       ctx.fillText(label, x, H - M.b + 8);
     });
-    ctx.textAlign = "center";
     ctx.textAlign = "right"; ctx.textBaseline = "middle";
     ty.major.forEach(function (v) { ctx.fillText(fmt(v, ty.decimals), M.l - 7, py(v)); });
     ctx.fillStyle = k.ink; ctx.font = "500 12px " + k.body;
@@ -470,8 +460,36 @@ thead th { position: sticky; top: 0; background: var(--panel); font-weight: 500;
     ctx.stroke(); ctx.globalAlpha = 1;
   }
 
+  /* Смуга ±halfWidth(n) навколо centre: напівпрозора заливка й пунктирні межі (колір «межі й наближення») */
+  function band(ch, nv, centre, halfWidth, k) {
+    var ctx = ch.ctx, steps = 160, i, nn;
+    function at(i) { return state.log ? Math.exp(i / steps * Math.log(nv)) : 1 + i * (nv - 1) / steps; }
+    ctx.beginPath();
+    for (i = 0; i <= steps; i++) {
+      nn = at(i);
+      if (i === 0) ctx.moveTo(ch.px(nn), ch.py(centre + halfWidth(nn))); else ctx.lineTo(ch.px(nn), ch.py(centre + halfWidth(nn)));
+    }
+    for (i = steps; i >= 0; i--) { nn = at(i); ctx.lineTo(ch.px(nn), ch.py(centre - halfWidth(nn))); }
+    ctx.closePath(); ctx.fillStyle = k.bound; ctx.globalAlpha = 0.16; ctx.fill(); ctx.globalAlpha = 1;
+    ctx.strokeStyle = k.bound; ctx.lineWidth = 1.5; ctx.setLineDash([2, 3]);
+    [1, -1].forEach(function (sign) {
+      ctx.beginPath();
+      for (i = 0; i <= steps; i++) {
+        nn = at(i);
+        if (i === 0) ctx.moveTo(ch.px(nn), ch.py(centre + sign * halfWidth(nn))); else ctx.lineTo(ch.px(nn), ch.py(centre + sign * halfWidth(nn)));
+      }
+      ctx.stroke();
+    });
+    ctx.setLineDash([]);
+  }
+
+  function dashedLine(ctx, x0, x1, y, k) {
+    ctx.strokeStyle = k.theory; ctx.lineWidth = 1.5; ctx.setLineDash([6, 5]);
+    ctx.beginPath(); ctx.moveTo(x0, y); ctx.lineTo(x1, y); ctx.stroke(); ctx.setLineDash([]);
+  }
+
   function draw() {
-    if (!sim || !c1.W) return;
+    if (!sim || !c1.W || !c1.H) return;                 // полотно ще не має розмірів
     var k = colors(), s = src(), n = sim.n, nv = Math.max(100, n), m = mu(), sg = sd();
     var idx = sampleIdx(n), hasMu = m !== null;
 
@@ -480,60 +498,31 @@ thead th { position: sticky; top: 0; background: var(--panel); font-weight: 500;
     frameChart(c1, nv, y[0], y[1], "Середнє перших n дослідів", k);
     var ctx = c1.ctx, M = c1.M;
     ctx.save(); ctx.beginPath(); ctx.rect(M.l, M.t, c1.pw, c1.ph); ctx.clip();
-    if (hasMu && state.band) {
-      var xs = [], i;
-      var steps = 160;
-      ctx.beginPath();
-      for (i = 0; i <= steps; i++) {
-        var nn = state.log ? Math.exp(i / steps * Math.log(nv)) : 1 + i * (nv - 1) / steps;
-        var X = c1.px(nn), Y = c1.py(m + 2 * sg / Math.sqrt(nn));
-        if (i === 0) ctx.moveTo(X, Y); else ctx.lineTo(X, Y);
-      }
-      for (i = steps; i >= 0; i--) {
-        var n2 = state.log ? Math.exp(i / steps * Math.log(nv)) : 1 + i * (nv - 1) / steps;
-        ctx.lineTo(c1.px(n2), c1.py(m - 2 * sg / Math.sqrt(n2)));
-      }
-      ctx.closePath(); ctx.fillStyle = k.pos; ctx.globalAlpha = 0.14; ctx.fill(); ctx.globalAlpha = 1;
-    }
+    if (hasMu && state.band) band(c1, nv, m, function (nn) { return 2 * sg / Math.sqrt(nn); }, k);
     for (var si = sim.series.length - 1; si >= 0; si--) {
       var arr = sim.series[si].S;
       var f = function (nIdx) { return arr[nIdx] / nIdx; };
-      if (si === 0) lineOf(c1, idx, f, k.pos, 2.4, 1);
-      else lineOf(c1, idx, f, k.pt, 1.2, 0.42);
+      if (si === 0) lineOf(c1, idx, f, k.data, 2.4, 1);
+      else lineOf(c1, idx, f, k.data, 1.2, 0.42);
     }
-    if (hasMu) {
-      ctx.strokeStyle = k.ink; ctx.lineWidth = 1.5; ctx.setLineDash([6, 5]);
-      ctx.beginPath(); ctx.moveTo(M.l, c1.py(m)); ctx.lineTo(M.l + c1.pw, c1.py(m)); ctx.stroke(); ctx.setLineDash([]);
-    }
+    if (hasMu) dashedLine(ctx, M.l, M.l + c1.pw, c1.py(m), k);
     ctx.restore();
 
     /* --- графік 2: відхилення суми --- */
-    if (hasMu) {
+    if (hasMu && c2.W && c2.H) {
       var arr0 = sim.series[0].S;
       var dev = function (nIdx) { return arr0[nIdx] - nIdx * m; };
       var maxAbs = 0;
       for (var q = 0; q < idx.length; q++) maxAbs = Math.max(maxAbs, Math.abs(dev(idx[q])));
       var lim = Math.max(2.4 * sg * Math.sqrt(nv), maxAbs * 1.1);
+      if (!(lim > 0)) lim = 1;                          // p = 0 чи 1: усі результати однакові, відхилення нульове
       lim = S.niceStep(lim, 1) * Math.ceil(lim / S.niceStep(lim, 1));
       frameChart(c2, nv, -lim, lim, "Сума мінус n · μ", k);
       var c = c2.ctx, M2 = c2.M;
       c.save(); c.beginPath(); c.rect(M2.l, M2.t, c2.pw, c2.ph); c.clip();
-      if (state.band) {
-        var st2 = 160, j;
-        c.beginPath();
-        for (j = 0; j <= st2; j++) {
-          var a = state.log ? Math.exp(j / st2 * Math.log(nv)) : 1 + j * (nv - 1) / st2;
-          if (j === 0) c.moveTo(c2.px(a), c2.py(2 * sg * Math.sqrt(a))); else c.lineTo(c2.px(a), c2.py(2 * sg * Math.sqrt(a)));
-        }
-        for (j = st2; j >= 0; j--) {
-          var b = state.log ? Math.exp(j / st2 * Math.log(nv)) : 1 + j * (nv - 1) / st2;
-          c.lineTo(c2.px(b), c2.py(-2 * sg * Math.sqrt(b)));
-        }
-        c.closePath(); c.fillStyle = k.pos; c.globalAlpha = 0.14; c.fill(); c.globalAlpha = 1;
-      }
-      c.strokeStyle = k.ink; c.lineWidth = 1.5; c.setLineDash([6, 5]);
-      c.beginPath(); c.moveTo(M2.l, c2.py(0)); c.lineTo(M2.l + c2.pw, c2.py(0)); c.stroke(); c.setLineDash([]);
-      lineOf(c2, idx, dev, k.pos, 2.4, 1);
+      if (state.band) band(c2, nv, 0, function (nn) { return 2 * sg * Math.sqrt(nn); }, k);
+      dashedLine(c, M2.l, M2.l + c2.pw, c2.py(0), k);
+      lineOf(c2, idx, dev, k.data, 2.4, 1);
       c.restore();
     }
   }
@@ -543,35 +532,42 @@ thead th { position: sticky; top: 0; background: var(--panel); font-weight: 500;
     function build(el, items) {
       el.textContent = "";
       items.forEach(function (it) {
-        var span = document.createElement("span");
-        var sw = document.createElement("span"); sw.className = "sw " + it[0];
-        span.appendChild(sw); var lt = document.createElement("span"); Tex.text(lt, it[1]); span.appendChild(lt);
-        el.appendChild(span);
+        var li = document.createElement("li");
+        var sw = document.createElement("span"); sw.className = "ml-sw " + it[0];
+        var lt = document.createElement("span"); Tex.text(lt, it[1]);
+        li.appendChild(sw); li.appendChild(lt);
+        el.appendChild(li);
       });
     }
-    var l1 = [["", "перша серія"]];
-    if (state.series > 1) l1.push(["o", "інші серії"]);
-    if (hasMu) { l1.push(["m", "математичне сподівання μ"]); l1.push(["b", "μ ± 2σ/√n (туди потрапляє приблизно 95 % серій)"]); }
+    var l1 = [["ml-sw--data ml-sw--thick", "перша серія"]];
+    if (state.series > 1) l1.push(["ml-sw--data ml-sw--faint", "інші серії"]);
+    if (hasMu) {
+      l1.push(["ml-sw--theory ml-sw--dashed", "математичне сподівання μ"]);
+      l1.push(["ml-sw--bound ml-sw--band", "μ ± 2σ/√n (за центральною граничною теоремою туди потрапляє приблизно 95 % серій)"]);
+    }
     build($("legend1"), l1);
-    build($("legend2"), [["", "сума результатів мінус n · μ"], ["b", "± 2σ√n (приблизно 95 % серій)"], ["m", "нуль"]]);
+    build($("legend2"), [["ml-sw--data ml-sw--thick", "сума результатів мінус n · μ"], ["ml-sw--bound ml-sw--band", "± 2σ√n (за центральною граничною теоремою приблизно 95 % серій)"], ["ml-sw--theory ml-sw--dashed", "нуль"]]);
   }
 
   /* ---------- Показники ---------- */
   function update(full) {
-    var n = sim.n, m = mu(), sg = sd();
+    var n = sim.n, m = mu(), sg = sd(), d = decFor(n);
     $("rN").textContent = group(n);
     var mean0 = sim.series[0].S[n] / n;
-    $("rMean").textContent = fmtSig(mean0);
-    $("rMu").textContent = m === null ? "не існує" : fmtSig(m);
-    var sp = "—";
+    $("rMean").textContent = fmt(mean0, d);
+    $("rMu").textContent = m === null ? "не існує" : fmt(m, d);
+    $("rDiff").textContent = m === null ? "—" : fmtSigned(mean0 - m, d);
+    var sp = null;
     if (sim.series.length > 1) {
       var ms = sim.series.map(function (s) { return s.S[n] / n; });
       var avg = ms.reduce(function (a, b) { return a + b; }, 0) / ms.length;
       var v = ms.reduce(function (a, b) { return a + (b - avg) * (b - avg); }, 0) / (ms.length - 1);
-      sp = fmtSig(Math.sqrt(v));
+      sp = Math.sqrt(v);
     }
-    $("rSpread").textContent = sp;
-    $("rTheory").textContent = sg === null ? "не існує" : fmtSig(sg / Math.sqrt(n));
+    var th = sg === null ? null : sg / Math.sqrt(n);
+    $("rSpread").textContent = sp === null ? "—" : fmt(sp, d);
+    $("rTheory").textContent = th === null ? "не існує" : fmt(th, d);
+    $("rDiff2").textContent = sp === null || th === null ? "—" : fmtSigned(sp - th, d);
     draw();
     if (full || ticks % 20 === 0) renderTable();
     if (full) {
@@ -585,8 +581,8 @@ thead th { position: sticky; top: 0; background: var(--panel); font-weight: 500;
     var marks = [10, 100, 1000, 10000, 100000];
     marks.forEach(function (nn) {
       if (nn > sim.n) return;
-      var ms = sim.series.map(function (s) { return s.S[nn] / nn; });
-      var cells = [group(nn), fmtSig(ms[0]), fmtSig(Math.min.apply(null, ms)), fmtSig(Math.max.apply(null, ms))];
+      var ms = sim.series.map(function (s) { return s.S[nn] / nn; }), d = decFor(sim.n);
+      var cells = [group(nn), fmt(ms[0], d), fmt(Math.min.apply(null, ms), d), fmt(Math.max.apply(null, ms), d)];
       var tr = document.createElement("tr");
       cells.forEach(function (t, i) {
         var cell = document.createElement(i === 0 ? "th" : "td");
@@ -610,7 +606,9 @@ thead th { position: sticky; top: 0; background: var(--panel); font-weight: 500;
 
   /* ---------- Старт ---------- */
   buildChips();
+  setFill($("pRange")); setFill($("serRange"));
   choose("coin");
+  setStatus("", "Готово");
   resizeAll();
 })();
 </script>

@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="uk">
+<html lang="uk" data-ui="mathlab">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -16,141 +16,138 @@
 <!-- seo:end -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&family=Source+Serif+4:ital,wght@0,400;1,400&display=swap">
 <link rel="stylesheet" href="common.css">
+<link rel="stylesheet" href="mathlab-tokens.css">
+<link rel="stylesheet" href="mathlab-themes.css">
+<link rel="stylesheet" href="mathlab-typography.css">
+<link rel="stylesheet" href="mathlab-components.css">
 <style>
-/* Розкладка: на телефоні один стовпчик (показник r, поле, інструменти, набори, свої дані, таблиця, деталі);
-   від 900px поле зліва, показники справа */
-.app {
-  max-width: 1100px;
-  margin: 0 auto;
-  display: grid;
-  gap: 16px;
-  grid-template-columns: minmax(0, 1fr);
-  grid-template-areas: "head" "readout" "plot" "tools" "presets" "mydata" "table" "details" "explain";
-}
-.head { grid-area: head; }
-.backlink { display: inline-block; margin-bottom: 10px; font-size: 13px; }
-.readout { grid-area: readout; }
-.details { grid-area: details; }
-.explain { grid-area: explain; }
-.explain h2 { margin: 0 0 8px; font-size: 16px; font-weight: 700; }
-.explain p { margin: 8px 0 0; font-size: 14.5px; max-width: 68ch; text-wrap: pretty; }
-.explain p.key { margin-top: 0; }
-.presets { grid-area: presets; }
-.mydata { grid-area: mydata; }
-.tablebox { grid-area: table; }
-.side { display: contents; }
-
-.rline { display: flex; align-items: baseline; gap: 14px; flex-wrap: wrap; margin-top: 4px; }
-.rval {
-  font-family: var(--font-data);
-  font-weight: 500;
-  font-size: clamp(40px, 11vw, 56px);
-  line-height: 1.05;
-  letter-spacing: -0.03em;
-  font-variant-numeric: tabular-nums;
-}
-.rval.pos { color: var(--pos); }
-.rval.neg { color: var(--neg); }
-.rval.none { color: var(--muted); }
-.verdict { font-weight: 500; font-size: 16px; min-width: 0; text-wrap: balance; }
-.sig { margin: 8px 0 0; font-size: 14px; min-height: 1.5em; text-wrap: pretty; }
-.hint { margin: 2px 0 0; color: var(--muted); font-size: 13px; min-height: 1.5em; }
-
-.gauge { margin-top: 10px; }
-.track { position: relative; height: 10px; background: var(--soft); border-radius: 2px; }
-.fill {
-  position: absolute; top: 0; bottom: 0; left: 50%; width: 0;
-  background: var(--pos); border-radius: 2px;
-  transition: left .18s ease, width .18s ease;
-}
-.fill.neg { background: var(--neg); }
-.mid { position: absolute; left: 50%; top: -3px; bottom: -3px; width: 1px; background: var(--ink); opacity: .55; }
-.knob {
-  position: absolute; top: -4px; width: 4px; height: 18px; margin-left: -2px;
-  background: var(--ink); border-radius: 1px; transition: left .18s ease;
-}
-.ticks { display: flex; justify-content: space-between; margin-top: 8px; font-family: var(--font-data); font-size: 11px; color: var(--muted); }
-
-.plotwrap { grid-area: plot; min-width: 0; }
-#plot {
-  display: block; width: 100%; aspect-ratio: 1 / 1; max-height: 82vh;
-  background: var(--panel); border: 1px solid var(--grid-strong); border-radius: 6px;
-  touch-action: none; cursor: crosshair; user-select: none; -webkit-user-select: none;
-}
-.caption { display: flex; justify-content: space-between; gap: 4px 12px; flex-wrap: wrap; margin-top: 6px; font-size: 12px; color: var(--muted); }
-.caption .coords { font-family: var(--font-data); font-variant-numeric: tabular-nums; min-width: 9ch; text-align: right; }
-.keys { margin: 4px 0 0; font-size: 12px; color: var(--muted); max-width: 80ch; text-wrap: pretty; }
-kbd { font-family: var(--font-data); font-size: 11.5px; padding: 0 4px; border: 1px solid var(--grid-strong); border-radius: 3px; background: var(--panel); }
-
-.tools { grid-area: tools; display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: center; }
+/* Лише те, чого немає в mathlab-*.css. Стандартна розкладка: керування, поле, показники, пояснення.
+   Колір: точки це дані (синій), пряма регресії чорнилом пунктиром, відхилення червоним, напрям r: додатний синім, від'ємний фіолетовим
+   (колір не єдиний носій: знак числа, слова «додатний/від'ємний», положення на шкалі). */
+[hidden] { display: none !important; }
+.ml-app { grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 900px) { .ml-app { grid-template-columns: minmax(0, 1fr) 360px; } }
+.tools { display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: center; margin-top: 14px; }
 .group + .group { margin-top: 14px; }
-
-.mydata p.how { margin: 6px 0 10px; color: var(--muted); font-size: 13.5px; max-width: 70ch; text-wrap: pretty; }
-#pasteArea {
-  display: block; width: 100%; min-height: 116px; resize: vertical;
-  font-family: var(--font-data); font-size: 13px; line-height: 1.45;
-  color: var(--ink); background: var(--bg);
-  border: 1px solid var(--grid-strong); border-radius: 6px; padding: 10px 12px;
-}
-#pasteArea::placeholder { color: var(--muted); opacity: .8; }
+.ml-chip .ml-num { margin-left: 6px; }
+.rline { display: flex; align-items: baseline; gap: 14px; flex-wrap: wrap; margin-top: 4px; }
+.rval { font-family: var(--ml-font-mono); font-weight: 500; font-size: clamp(40px, 11vw, 52px); line-height: 1.05; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; color: var(--ml-ink); }
+.rval.none { color: var(--ml-ink-2); }
+.verdict { font-weight: 500; font-size: 16px; min-width: 0; text-wrap: balance; }
+.sig { margin: 8px 0 0; font-size: var(--ml-fs-small); min-height: 1.5em; text-wrap: pretty; }
+.hint { margin: 2px 0 0; color: var(--ml-ink-2); font-size: var(--ml-fs-caption); min-height: 1.5em; }
+.gauge { margin-top: 10px; }
+.track { position: relative; height: 10px; background: var(--ml-rule-soft); border-radius: 2px; }
+.fill { position: absolute; top: 0; bottom: 0; left: 50%; width: 0; background: var(--ml-data); border-radius: 2px; transition: left .18s ease, width .18s ease; }
+.fill.neg { background: var(--ml-s3); }
+.mid { position: absolute; left: 50%; top: -3px; bottom: -3px; width: 1px; background: var(--ml-ink); opacity: .55; }
+.knob { position: absolute; top: -4px; width: 4px; height: 18px; margin-left: -2px; background: var(--ml-ink); border-radius: 1px; transition: left .18s ease; }
+.ticks { display: flex; justify-content: space-between; margin-top: 8px; font-family: var(--ml-font-mono); font-size: 11px; color: var(--ml-ink-2); }
+.note { margin: 0 0 14px; padding-bottom: 14px; border-bottom: 1px solid var(--ml-rule); }
+.note h3 { margin: 2px 0 4px; font-size: 16px; font-weight: 600; }
+.note p { margin: 0; color: var(--ml-ink-2); font-size: var(--ml-fs-small); text-wrap: pretty; }
+.eq { margin: 14px 0 0; font-family: var(--ml-font-mono); font-size: 13px; color: var(--ml-ink-2); overflow-wrap: anywhere; }
+#plot { display: block; width: 100%; aspect-ratio: 1 / 1; max-height: 82vh; touch-action: none; cursor: crosshair; user-select: none; -webkit-user-select: none; }
+.caption { display: flex; justify-content: space-between; gap: 4px 12px; flex-wrap: wrap; margin-top: 6px; font-size: 12px; color: var(--ml-ink-2); }
+.caption .coords { font-family: var(--ml-font-mono); font-variant-numeric: tabular-nums; min-width: 9ch; text-align: right; }
+.keys { margin: 4px 0 0; font-size: 12px; color: var(--ml-ink-2); max-width: 80ch; text-wrap: pretty; }
+kbd { font-family: var(--ml-font-mono); font-size: 11.5px; padding: 0 4px; border: 1px solid var(--ml-rule); border-radius: 3px; background: var(--ml-surface); }
+.how { margin: 6px 0 10px; color: var(--ml-ink-2); font-size: var(--ml-fs-small); max-width: 70ch; text-wrap: pretty; }
+#pasteArea { display: block; width: 100%; min-height: 116px; resize: vertical; font-family: var(--ml-font-mono); font-size: 13px; line-height: 1.45; color: var(--ml-ink); background: var(--ml-surface); border: 1px solid var(--ml-rule); border-radius: var(--ml-radius); padding: 10px 12px; }
 .datarow { display: flex; flex-wrap: wrap; gap: 8px 10px; margin-top: 10px; }
-.msg { margin: 10px 0 0; font-size: 13.5px; min-height: 1.5em; color: var(--muted); }
-.msg.err { color: var(--neg); }
-
+.msg { margin: 10px 0 0; font-size: var(--ml-fs-small); min-height: 1.5em; color: var(--ml-ink-2); }
+.msg.err { color: var(--ml-red-text); }
 .tablebox summary { cursor: pointer; font-weight: 500; }
-.tablebox .tnote { margin: 8px 0 10px; font-size: 13px; color: var(--muted); }
-.twrap { overflow-x: auto; max-height: 340px; overflow-y: auto; border: 1px solid var(--grid-strong); border-radius: 6px; }
-table { border-collapse: collapse; width: 100%; font-size: 13.5px; }
-th, td { padding: 4px 8px; text-align: left; border-bottom: 1px solid var(--grid); }
-thead th { position: sticky; top: 0; background: var(--panel); font-weight: 500; color: var(--muted); border-bottom: 1px solid var(--grid-strong); }
-td input {
-  width: 100%; min-width: 7ch; font-family: var(--font-data); font-size: 13px;
-  color: var(--ink); background: var(--bg); border: 1px solid var(--grid-strong); border-radius: 4px; padding: 4px 6px;
-}
-.rowbtn { font: inherit; font-size: 12.5px; padding: 3px 8px; color: var(--ink); background: var(--panel); border: 1px solid var(--grid-strong); border-radius: 4px; cursor: pointer; }
-.tablebox .btn { margin-top: 10px; }
-
-.note { margin: 0 0 14px; padding-bottom: 14px; border-bottom: 1px solid var(--grid-strong); }
-.note h2 { margin: 2px 0 4px; font-size: 16px; font-weight: 700; }
-.note p { margin: 0; color: var(--muted); font-size: 14px; text-wrap: pretty; }
-.stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 16px; margin: 0; }
-.stats div { min-width: 0; }
-.stats .wide { grid-column: 1 / -1; }
-.stats dt { font-size: 12px; color: var(--muted); }
-.stats dd { margin: 0; font-family: var(--font-data); font-size: 17px; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
-.eq { margin: 14px 0 0; font-family: var(--font-data); font-size: 13px; color: var(--muted); overflow-wrap: anywhere; }
-
-@media (min-width: 900px) {
-  .app {
-    grid-template-columns: minmax(0, 1fr) 340px;
-    column-gap: 24px;
-    grid-template-areas: "head head" "plot side" "tools side" "presets side" "mydata side" "table side" ". side";
-    grid-template-rows: auto auto auto auto auto auto 1fr;
-    align-items: start;
-  }
-  .app > :not(.side) { align-self: start; }
-  .side { grid-area: side; display: flex; flex-direction: column; gap: 16px; align-self: start; min-width: 0; }
-}
+.tablebox .tnote { margin: 8px 0 10px; font-size: var(--ml-fs-caption); color: var(--ml-ink-2); }
+.ml-table th, .ml-table td { text-align: left; }
+.ml-table thead th { white-space: normal; }
+.ml-table tbody th { position: static; font: 500 13px/1.3 var(--ml-font-mono); color: var(--ml-ink); border-bottom: 1px solid var(--ml-rule-soft); }
+tr.sel td, tr.sel th { background: color-mix(in srgb, var(--ml-data) 14%, transparent); }
+td input { width: 100%; min-width: 7ch; font-family: var(--ml-font-mono); font-size: 13px; color: var(--ml-ink); background: var(--ml-surface); border: 1px solid var(--ml-rule); border-radius: 4px; padding: 4px 6px; }
+.rowbtn { font: inherit; font-size: 12.5px; padding: 3px 8px; color: var(--ml-ink); background: var(--ml-surface); border: 1px solid var(--ml-rule); border-radius: 4px; cursor: pointer; }
+.tablebox .ml-btn { margin-top: 10px; }
+.ml-explain p { margin: 8px 0 0; max-width: 68ch; text-wrap: pretty; }
+.ml-explain p.key { margin-top: 0; }
 @media (prefers-reduced-motion: reduce) { .fill, .knob { transition: none; } }
 </style>
 </head>
 <body>
-<main class="app">
-  <header class="head g4">
-    <a class="backlink" href="index.html">← Усі сторінки</a>
-    <p class="kicker">Оцінювання та залежність</p>
-    <div class="titlerow">
-      <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3v18h18"/><path d="M6 17 19 7"/><circle cx="8" cy="15" r="1.2" fill="currentColor"/><circle cx="12" cy="13" r="1.2" fill="currentColor"/><circle cx="14" cy="9" r="1.2" fill="currentColor"/><circle cx="17" cy="10" r="1.2" fill="currentColor"/></svg>
-      <h1>Коефіцієнт кореляції</h1>
-    </div>
-    <p class="lead">Клацайте по полю, щоб ставити точки, і перетягуйте їх. Коефіцієнт кореляції Пірсона перераховується одразу. Власні дані можна вставити знизу.</p>
+<main class="ml-app">
+  <header class="ml-masthead">
+    <a class="backlink ml-masthead__back" href="index.html">← Усі сторінки</a>
+    <p class="ml-masthead__kicker eyebrow">Оцінювання та залежність</p>
+    <h1>Коефіцієнт <em>кореляції</em></h1>
+    <p class="ml-masthead__lead">Клацайте по полю, щоб ставити точки, і перетягуйте їх. Коефіцієнт кореляції Пірсона перераховується одразу. Власні дані можна вставити знизу.</p>
   </header>
 
-  <div class="side">
-    <section class="readout panel" aria-labelledby="rTitle">
-      <p class="eyebrow" id="rTitle">Коефіцієнт кореляції r</p>
+  <section class="ml-controls ml-block" aria-labelledby="lbA">
+    <div class="ml-block__head"><span class="ml-block__tag" aria-hidden="true">A</span><span class="ml-block__label" id="lbA">Готові набори й інструменти</span></div>
+    <div class="group">
+      <p class="eyebrow">Сила зв'язку</p>
+      <div class="ml-chips" id="chipsStrength"></div>
+    </div>
+    <div class="group">
+      <p class="eyebrow">Пастки та винятки</p>
+      <div class="ml-chips" id="chipsTraps"></div>
+    </div>
+    <div class="tools">
+      <div class="ml-seg" role="group" aria-label="Режим клацання">
+        <button type="button" id="modeAdd" aria-pressed="true">Додати / рухати</button>
+        <button type="button" id="modeDel" aria-pressed="false">Видалити</button>
+      </div>
+      <button type="button" class="ml-btn" id="undo" disabled>Скасувати</button>
+      <button type="button" class="ml-btn" id="clear">Очистити</button>
+      <label class="ml-check"><input type="checkbox" id="showFit" checked> Лінія регресії</label>
+      <label class="ml-check"><input type="checkbox" id="showRes"> Відхилення</label>
+    </div>
+  </section>
+
+  <div class="ml-main">
+    <section class="ml-chart" aria-label="Діаграма розсіювання">
+      <h2 class="ml-chart__title">Діаграма розсіювання</h2>
+      <canvas class="ml-canvas" id="plot" tabindex="0" role="application" aria-describedby="keysHelp" aria-label="Діаграма розсіювання"></canvas>
+      <div class="caption">
+        <span id="rangeNote">Обидві осі від 0 до 100</span>
+        <span class="coords" id="coords"></span>
+      </div>
+      <p class="keys" id="keysHelp">З клавіатури: перейдіть на поле клавішею <kbd>Tab</kbd>. <kbd>←</kbd><kbd>↑</kbd><kbd>→</kbd><kbd>↓</kbd> рухають курсор (з <kbd>Shift</kbd> швидше), <kbd>Enter</kbd> додає точку, <kbd>[</kbd> і <kbd>]</kbd> вибирають точку, стрілки тоді рухають її, <kbd>Delete</kbd> видаляє, <kbd>Esc</kbd> скасовує вибір. Усі точки також є в таблиці нижче.</p>
+    </section>
+
+    <section class="mydata ml-block" aria-labelledby="lbB">
+      <div class="ml-block__head"><span class="ml-block__tag" aria-hidden="true">B</span><span class="ml-block__label" id="lbB">Свої дані</span></div>
+      <p class="how">Вставте два стовпчики чисел, наприклад з Excel чи Google Таблиць: x і y в одному рядку, через табуляцію, крапку з комою, пробіл або кому. Перший рядок може містити назви осей. Поточні точки буде замінено, дію можна скасувати.</p>
+      <label class="sr-only" for="pasteArea">Дані: два стовпчики чисел</label>
+      <textarea id="pasteArea" spellcheck="false" placeholder="Температура;Продажі
+12;98
+15;118
+17;133"></textarea>
+      <div class="datarow">
+        <button type="button" class="ml-btn ml-btn--primary" id="applyData">Показати на полі</button>
+        <button type="button" class="ml-btn" id="sampleData">Вставити приклад</button>
+        <button type="button" class="ml-btn" id="copyData">Скопіювати точки</button>
+      </div>
+      <p class="msg" id="dataMsg" role="status"></p>
+    </section>
+
+    <details class="tablebox ml-block" id="tableBox">
+      <summary>Таблиця точок</summary>
+      <p class="tnote" id="tableNote">Тут можна читати, змінювати й видаляти точки без миші.</p>
+      <div class="ml-table-wrap">
+        <table class="ml-table">
+          <caption class="sr-only">Точки діаграми</caption>
+          <thead><tr><th scope="col">№</th><th scope="col" id="thX">x</th><th scope="col" id="thY">y</th><th scope="col"><span class="sr-only">Дія</span></th></tr></thead>
+          <tbody id="tbody"></tbody>
+        </table>
+      </div>
+      <button type="button" class="ml-btn" id="addRow">Додати точку</button>
+    </details>
+  </div>
+
+  <div class="ml-side">
+    <section class="ml-result ml-block" aria-labelledby="rTitle">
+      <div class="ml-block__head"><span class="ml-block__tag" aria-hidden="true">C</span><span class="ml-block__label" id="rTitle">Коефіцієнт кореляції</span></div>
       <div class="rline">
         <div class="rval none" id="rval">—</div>
         <div class="verdict" id="verdict">Поставте щонайменше дві точки</div>
@@ -165,16 +162,13 @@ td input {
         </div>
         <div class="ticks"><span>−1</span><span>0</span><span>+1</span></div>
       </div>
-    </section>
-
-    <section class="details panel" aria-labelledby="dTitle">
-      <div class="note">
+      <div class="note" style="margin-top:14px">
         <p class="eyebrow" id="noteKicker">Набір</p>
-        <h2 id="noteTitle"></h2>
+        <h3 id="noteTitle"></h3>
         <p id="noteText"></p>
       </div>
-      <h2 class="sr-only" id="dTitle">Показники</h2>
-      <dl class="stats">
+      <h3 class="sr-only" id="dTitle">Показники</h3>
+      <dl class="ml-readout">
         <div><dt>Кількість точок, n</dt><dd id="sN">0</dd></div>
         <div><dt>Коефіцієнт детермінації <span class="tex">r²</span></dt><dd id="sR2">—</dd></div>
         <div><dt>Ранговий <span class="tex">ρ</span> Спірмена</dt><dd id="sRho">—</dd></div>
@@ -187,11 +181,10 @@ td input {
       <p class="eq" id="eq">Пряма регресії y на x: y = a + b·x</p>
     </section>
 
-
-  <section class="explain panel" aria-labelledby="eTitle">
-      <h2 id="eTitle">Що тут відбувається</h2>
+    <section class="ml-explain ml-block" aria-labelledby="eTitle">
+      <div class="ml-block__head"><span class="ml-block__tag" aria-hidden="true">D</span><span class="ml-block__label" id="eTitle">Що тут відбувається</span></div>
       <p class="key"><strong>Що вимірює <span class="tex">r</span>&#8288;.</strong> Коефіцієнт кореляції Пірсона <span class="tex">r</span> показує силу лінійного зв'язку між <span class="tex">x</span> і <span class="tex">y</span>&#8288;. Значення <span class="tex">−1</span> означає, що всі точки лежать на спадній прямій, <span class="tex">0</span> — що лінійного зв'язку немає, <span class="tex">+1</span> — що точки лежать на висхідній прямій. Знак показує напрям зв'язку, модуль — його тісноту.</p>
-      <details>
+      <details class="ml-details">
         <summary>Докладніше: формули й пояснення</summary>
         <p><strong>Формула.</strong> <span class="tex" data-tex="r=\dfrac{\sum (x_i-\bar x)(y_i-\bar y)}{\sqrt{\sum (x_i-\bar x)^2\,\sum (y_i-\bar y)^2}}">r = Σ(xᵢ − x̄)(yᵢ − ȳ) / √(Σ(xᵢ − x̄)² · Σ(yᵢ − ȳ)²)</span>&#8288;. Якщо всі <span class="tex">x</span> або всі <span class="tex">y</span> однакові, знаменник дорівнює нулю й <span class="tex">r</span> не визначений.</p>
         <p><strong>Регресія й <span class="tex">r²</span>&#8288;.</strong> Пряма <span class="tex" data-tex="y=a+bx">y = a + b·x</span> найкраще наближає точки за методом найменших квадратів: <span class="tex" data-tex="b=\dfrac{\sum (x_i-\bar x)(y_i-\bar y)}{\sum (x_i-\bar x)^2}">b = Σ(xᵢ − x̄)(yᵢ − ȳ) / Σ(xᵢ − x̄)²</span>&#8288;, <span class="tex" data-tex="a=\bar y-b\bar x">a = ȳ − b·x̄</span>&#8288;. Коефіцієнт детермінації <span class="tex">r²</span> — частка розкиду <span class="tex">y</span>&#8288;, яку пояснює ця пряма.</p>
@@ -202,67 +195,6 @@ td input {
       </details>
     </section>
   </div>
-
-
-  <section class="plotwrap">
-    <canvas id="plot" tabindex="0" role="application" aria-describedby="keysHelp" aria-label="Діаграма розсіювання"></canvas>
-    <div class="caption">
-      <span id="rangeNote">Обидві осі від 0 до 100</span>
-      <span class="coords" id="coords"></span>
-    </div>
-    <p class="keys" id="keysHelp">З клавіатури: перейдіть на поле клавішею <kbd>Tab</kbd>. <kbd>←</kbd><kbd>↑</kbd><kbd>→</kbd><kbd>↓</kbd> рухають курсор (з <kbd>Shift</kbd> швидше), <kbd>Enter</kbd> додає точку, <kbd>[</kbd> і <kbd>]</kbd> вибирають точку, стрілки тоді рухають її, <kbd>Delete</kbd> видаляє, <kbd>Esc</kbd> скасовує вибір. Усі точки також є в таблиці нижче.</p>
-  </section>
-
-  <div class="tools">
-    <div class="seg" role="group" aria-label="Режим клацання">
-      <button type="button" id="modeAdd" aria-pressed="true">Додати / рухати</button>
-      <button type="button" id="modeDel" aria-pressed="false">Видалити</button>
-    </div>
-    <button type="button" class="btn" id="undo" disabled>Скасувати</button>
-    <button type="button" class="btn" id="clear">Очистити</button>
-    <label class="check"><input type="checkbox" id="showFit" checked> Лінія регресії</label>
-    <label class="check"><input type="checkbox" id="showRes"> Відхилення</label>
-  </div>
-
-  <section class="presets panel" aria-label="Готові набори">
-    <div class="group">
-      <p class="eyebrow">Сила зв'язку</p>
-      <div class="chips" id="chipsStrength"></div>
-    </div>
-    <div class="group">
-      <p class="eyebrow">Пастки та винятки</p>
-      <div class="chips" id="chipsTraps"></div>
-    </div>
-  </section>
-
-  <section class="mydata panel" aria-label="Свої дані">
-    <p class="eyebrow">Свої дані</p>
-    <p class="how">Вставте два стовпчики чисел, наприклад з Excel чи Google Таблиць: x і y в одному рядку, через табуляцію, крапку з комою, пробіл або кому. Перший рядок може містити назви осей. Поточні точки буде замінено, дію можна скасувати.</p>
-    <label class="sr-only" for="pasteArea">Дані: два стовпчики чисел</label>
-    <textarea id="pasteArea" spellcheck="false" placeholder="Температура;Продажі
-12;98
-15;118
-17;133"></textarea>
-    <div class="datarow">
-      <button type="button" class="btn primary" id="applyData">Показати на полі</button>
-      <button type="button" class="btn" id="sampleData">Вставити приклад</button>
-      <button type="button" class="btn" id="copyData">Скопіювати точки</button>
-    </div>
-    <p class="msg" id="dataMsg" role="status"></p>
-  </section>
-
-  <details class="tablebox panel" id="tableBox">
-    <summary>Таблиця точок</summary>
-    <p class="tnote" id="tableNote">Тут можна читати, змінювати й видаляти точки без миші.</p>
-    <div class="twrap">
-      <table>
-        <caption class="sr-only">Точки діаграми</caption>
-        <thead><tr><th scope="col">№</th><th scope="col" id="thX">x</th><th scope="col" id="thY">y</th><th scope="col"><span class="sr-only">Дія</span></th></tr></thead>
-        <tbody id="tbody"></tbody>
-      </table>
-    </div>
-    <button type="button" class="btn" id="addRow">Додати точку</button>
-  </details>
 </main>
 <div class="sr-only" id="sr" role="status" aria-live="polite"></div>
 <script src="common.js"></script>
@@ -492,9 +424,9 @@ td input {
 
   function draw() {
     if (!W) return;
-    var cPanel = cssVar("--panel"), cGrid = cssVar("--grid"), cStrong = cssVar("--grid-strong");
-    var cMuted = cssVar("--muted"), cInk = cssVar("--ink"), cPt = cssVar("--pt"), cNeg = cssVar("--neg");
-    var fData = cssVar("--font-data"), fBody = cssVar("--font-body");
+    var cPanel = cssVar("--ml-surface"), cGrid = cssVar("--ml-rule-soft"), cStrong = cssVar("--ml-rule");
+    var cMuted = cssVar("--ml-ink-2"), cInk = cssVar("--ml-ink"), cPt = cssVar("--ml-data"), cNeg = cssVar("--ml-alert");
+    var fData = cssVar("--ml-font-mono"), fBody = cssVar("--ml-font-body");
 
     ctx.font = "11px " + fData;
     var ty = S.ticksFor(view.ymin, view.ymax, clamp(ph() / 60, 3, 8));
@@ -557,7 +489,7 @@ td input {
       ctx.globalAlpha = 1;
     }
     if (showFit && st.slope !== null) {
-      ctx.strokeStyle = cssVar("--fit");
+      ctx.strokeStyle = cInk;
       ctx.lineWidth = 1.8;
       ctx.setLineDash([7, 5]);
       ctx.beginPath();
@@ -638,7 +570,7 @@ td input {
     } else {
       var r = st.r, a = Math.abs(r);
       rv.textContent = fmtSigned(r, 3);
-      rv.className = "rval " + (a < 0.0005 ? "none" : r > 0 ? "pos" : "neg");
+      rv.className = "rval" + (a < 0.0005 ? " none" : "");
       var w = strengthWord(a);
       $("verdict").textContent = w ? w + " " + (r > 0 ? "додатний" : "від'ємний") + " зв'язок" : "Лінійного зв'язку майже немає";
       knob.hidden = false;
@@ -767,12 +699,12 @@ td input {
       pair[0].forEach(function (p) {
         var b = document.createElement("button");
         b.type = "button";
-        b.className = "chip";
+        b.className = "ml-chip";
         b.setAttribute("aria-pressed", "false");
         var name = document.createElement("span");
         name.textContent = p.name;
         var cr = document.createElement("span");
-        cr.className = "cr";
+        cr.className = "ml-num";
         cr.textContent = fmt(S.analyze(p.pts).r, 2);
         cr.setAttribute("aria-label", "r " + cr.textContent);
         b.appendChild(name); b.appendChild(cr);

@@ -1,3 +1,14 @@
+# Залежності та результати тестів
 node_modules/
-package-lock.json
 test-results/
+__pycache__/
+
+# Секрети й локальні налаштування
+.env
+.env.*
+*.pem
+*.key
+.claude/settings.local.json
+
+# Системні файли
+.DS_Store
